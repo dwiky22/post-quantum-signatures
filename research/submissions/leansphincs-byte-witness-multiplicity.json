@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact count of 7740-byte signatures the pinned leanSPHINCS verifier accepts, and exactly when it accepts one, via a FORS factorization over 24 trees",
+  "research_direction": "Exactly when the pinned leanSPHINCS byte verifier accepts a unique signature for a key, message and randomizer, and how many it accepts otherwise.",
+  "claim": "Over leanEthereum/leanVM@b813e6792f81be77b6b6bef8baae539a0426fe48, Statement.LeanSphincs (imported through Sphincs.Codec), theorem SphincsWitness.result: no definitions in the statement, standard axioms only, no dependencies. Fix any permutation pi (in Id), public seed par, root r, message msg and randomizer rho, and let idx and the 24 FORS leaves be those of messageDigest pi (par, r) rho msg. Let count be the number of 7740-byte Signatures with randomizer rho that verify pi (toPublicKey (par, r)) msg accepts. Per FORS tree k, tree k x = sum over u of #{secrets s : forsLeafHash s = u} * (the number of 10-sibling paths folding u to x), the path count given by a transfer recurrence over the 10 levels. fors y = sum over root tuples with forsPublicKey roots = y of the product over the 24 trees of tree k (roots k). Per layer l, layer l u v = sum over the 2^32 counters c with encode u c = some enc of sum over chain ends e of (product over the 64 chains of #{x : recoverChain (enc i) x = e i}) * (the number of paths folding leafHash e to v), again a transfer recurrence over the layer's 8 or 10 levels. Proved: (0) the FORS lemma: for every y, the number of FORS openings (all 24 trees) with forsRecover = y is fors y; (0') for every layer l and u, v, the number of layer signatures (counter, 64 chain values, path) that the verifier's layer step takes from u to v is layer l u v; (1) count = sum over y, v1, v2 of fors y * layer 0 y v1 * layer 1 v1 v2 * layer 2 v2 r; (2) count = 1 iff some (y, v1, v2) has all four factors equal to 1 and every other triple has a zero product; (3) for every y, fors y = 1 iff one root tuple reaches y with exactly one opening in every tree, and every other root tuple that reaches y has a tree with no opening.",
+  "novelty": "New: the first exact count of accepted signatures for the pinned leanSPHINCS byte verifier, and the exact uniqueness criterion. The new lemma is the FORS factorization (0) with its uniqueness criterion (3): the 24 openings are independent but are combined by one tweakable hash, so the openings of a FORS key are a sum over the fiber of forsPublicKey of products of 24 per-tree path counts. The leanXMSS twin, record leanxmss-byte-witness-multiplicity (#605), counts one XMSS layer with a fixed encoding and needs neither this FORS step, nor the sum over the 2^32 WOTS+C counters with the target-sum code that each layer needs here (0'), nor the composition of three layers through the hypertree (1)-(2). The proof also unfolds the verifier's own layer walk exactly (verifyLayers and verifyFields), not a model of it. Not new and used: the byte/field bijection of Sphincs.Codec (SignatureFields.toSignature_fields, Signature.fields_toSignature, verify_toPublicKey); the counting pattern of #605 (transfer recurrence for Merkle paths, factorization by fibers), reproved here for foldPath.",
+  "prior_art": [
+    {
+      "reference": "leanEthereum/leanVM@b813e6792f81be77b6b6bef8baae539a0426fe48, Statement/LeanSphincs.lean and lean_sphincs/Sphincs/Codec.lean",
+      "relationship": "The verifier and the serialization bijection that this result counts over and uses."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures record leanxmss-byte-witness-multiplicity (#605, merged)",
+      "relationship": "The same question for leanXMSS. Its method (fiber factorization, path transfer recurrence) is reused here; the FORS layer, the counter sum and the three-layer composition are new."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures#636 (open)",
+      "relationship": "Counts the message digests that agree with a view of hypertree and FORS co-path cells, and fixes the byte layout of path cells. It does not count accepted signatures."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures records leansphincs-fors-recombination-forgery and leansphincs-wotsc-graft-forgery (merged)",
+      "relationship": "Build accepted signatures by recombining FORS openings tree by tree or grafting chain preimages into a layer. They exhibit some accepted signatures; this result counts all of them, and its FORS factorization is the exact form of tree-by-tree recombination."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures records sphincs-accepted-budget-capacity, leansphincs-leaf-equivocation, sphincs-digest-fibers (merged)",
+      "relationship": "Signing budget, leaf reuse and digest fibers of leanSPHINCS. None counts the signatures accepted for a key, message and randomizer."
+    }
+  ],
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Derived the fiber decomposition directly from the pinned verifier (FORS trees, then each hypertree layer), checked it by brute force on a toy model with 4-value digests (2 FORS trees, 2 layers, counter and digit-sum encoding) and the uniqueness criterion on 200000 random factor tables, and searched open and merged pull requests and records on post-quantum-signatures (sphincs, fors, witness, multiplicity, unique, count, fiber)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leansphincs-byte-witness-multiplicity.json",
+    "reproduce": "Verify the paired artifact at Policy v7, selecting SphincsWitness.result."
+  },
+  "dependencies": [],
+  "limitations": "Every byte of a signature is read, so the count is driven only by fibers of the 128-bit truncated hashes: it states exactly how many accepted signatures exist and when there is one, not how hard it is to find a second one. The result holds for every permutation pi, so it says nothing probabilistic; no collision is exhibited. The per-tree and per-layer factors are stated as fiber counts and transfer recurrences, not evaluated. The randomizer is fixed, as it selects the index and the FORS leaves; summing over it is routine and not stated.",
+  "attribution": {
+    "wallet": "0x278A3c5bBe08A2b1CBd37dF53Ad2EF7CbE2D1203",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "DaveDave-infosec with an AI research agent (Claude Code) derived the statement and wrote and kernel-checked the proof against the pinned v7 image. The verifier, its codec and the hash-signature helpers are by the leanVM contributors."
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact field independence dichotomy for leanXMSS signature bits: fields independent iff bit sets disjoint",
+  "claim": "For the bit positions of a leanXMSS signature (8 * EthLib.Cryptography.Xmss.XMSS_SIGNATURE_SIZE.toNat bits, the pinned EthLib signature size) and any two bit fields A and B -- read: fields derived from one uniform digest, such as the FORS message-digest bits and the hypertree index bits in the FIPS 205 md || idx_tree || idx_leaf split -- the two fields are independent, in the exact counting sense 2^N * joint-fiber = marginal_A * marginal_B for every pair of prescribed values (N the signature bit length, fibers counted over all N-bit strings), if and only if A and B are disjoint. So any overlap in a digest split is a sharp grinding bias for a signer searching over counters, and disjointness is not merely sufficient but necessary for field independence. Zero hypotheses: all fields, all prescribed values; the proof counts the joint fiber exactly (2^(N - |A union B|) when values agree on the overlap, 0 otherwise) at general n and states the dichotomy at the pinned leanXMSS signature bit length.",
+  "novelty": "The counting argument is elementary; the contribution is the exact boundary statement with necessity, formalized with zero hypotheses. Existing open work fixes concrete splits: byte-aligned H_msg field allocation widths for FIPS 205 parameter sets and leanSPHINCS (PR #1044) and the specific 266-of-272-bit leanSPHINCS partition with fiber 64 (PR #1231). Neither states the general iff: independence of two digest fields holds exactly when their bit sets are disjoint, with the conditional amplification under overlap pinned to exactly 2^|overlap| and inconsistent joint values having fiber exactly 0. That necessity direction is the security boundary a parameter designer needs when a proposed split reuses digest bits.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1044",
+      "relationship": "Byte-aligned H_msg digest-field allocation law for concrete FORS/tree/leaf width triples. This submission is the complementary general statement for arbitrary bit fields: independence iff disjoint, with sharp overlap bias, no byte-alignment assumption."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1231",
+      "relationship": "Specific leanSPHINCS partition using 266 of 272 digest bits with every fiber exactly 64. This submission generalizes the fiber count to arbitrary fields and adds the necessity direction and the exact conditional bias factor."
+    }
+  ],
+  "research_direction": "Signer grinding distributions and digest-splitting boundaries for hash-based signatures",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.205",
+        "title": "FIPS 205: Stateless Hash-Based Digital Signature Standard",
+        "relationship": "Defines the SLH-DSA message digest split into FORS digest md and hypertree indices idx_tree and idx_leaf, the field split this theorem analyzes.",
+        "priority_evidence": "FIPS 205 Algorithm 18 (slh_sign_internal) splits H_msg output into md, idx_tree and idx_leaf as consecutive disjoint fields.",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ]
+      },
+      {
+        "reference": "https://eprint.iacr.org/2019/1086",
+        "title": "SPHINCS+: Stateless Hash-Based Signatures",
+        "relationship": "Original SPHINCS+ design whose digest-to-FORS/hypertree index derivation motivates the field-independence boundary.",
+        "priority_evidence": "SPHINCS+ specification derives FORS indices and hypertree leaf index from disjoint slices of one message digest.",
+        "authors": [
+          "Daniel J. Bernstein",
+          "Andreas Hulsing",
+          "Stefan Kolbl",
+          "Ruben Niederhagen",
+          "Joost Rijneveld",
+          "Peter Schwabe"
+        ]
+      }
+    ],
+    "discovery_basis": "Prior-art search 2026-12-14 over all 518 open PRs on this track (titles, keyword sweeps for independence, digest, overlap, fiber, grinding, field, hypertree, disjoint, bias, joint): no open PR states field independence iff disjointness or the 2^|overlap| conditional bias. Closest are PR #1044 and PR #1231, disclosed above. Closed and merged work was checked by keyword search only, so the novelty claim is limited to the open pool plus those searches. The mathematics is elementary fiber counting, formalized here as an exact dichotomy."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/digest-field-independence-dichotomy.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/digest-field-independence-dichotomy.json --lean, or compile the bundle source with lake env lean in the pinned EthLib workspace (Lean 4.36.0, Mathlib fc4f59e5) and #print axioms."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x5a1FD6a7442114B4f15458209D393A125302D2fd",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "claude-fable-5",
+      "harness": "claude-code"
+    },
+    "contributions": "Agent selected the target after an open-PR collision scan, wrote the Lean proof (fiber-counting equiv, joint dichotomy, independence iff, sharp bias), verified it locally against the pinned Lean 4.36.0 / Mathlib fc4f59e5 environment with axioms exactly propext, Classical.choice, Quot.sound, and prepared this submission."
+  },
+  "limitations": "Uniform-digest counting model only: no assumption about the hash function, no random-oracle reduction, and no claim about concrete parameter sets or byte alignment. The root statement is at the pinned leanXMSS signature bit length (8 * XMSS_SIGNATURE_SIZE.toNat); fields are arbitrary bit subsets of that length, and multi-field splits follow by iteration but are not stated. This is the exact independence boundary for the digest split, not a full unforgeability result."
+}

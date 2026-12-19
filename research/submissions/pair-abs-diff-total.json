@@ -1,0 +1,44 @@
+{
+  "attribution": {
+    "contributions": "I chose the statement after a live gap-check of bricks.json and open PRs on the track; wrote the full Lean proof from scratch; verified the identity numerically for all small (w, k, T); ran pnp format/check.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x4bbB4F919628E295355980970a4447D7Ad870821"
+  },
+  "claim": "PairAbsDiffTotal.total_pair_abs_diff proves, in Lean 4.36.0 with Mathlib, the exact total pairwise digit distance over every constant-sum WOTS+C layer: for all radices w, chain counts k and digit sums T, the sum over layer codewords a and ordered chain pairs (i,j), i != j, of |a_i - a_j| equals k*(k-1) times the sum over digit values u,v < w with u+v <= T of |u-v| times the size of the constant-sum layer of radix w on k-2 chains with digit sum T-u-v. This is the exact aggregate spread of chain positions inside one signature. The proof double-counts ordered pairs, uses ordered-pair symmetry for the factor k*(k-1), and identifies each fiber (first two digits u and v) with the radix-w layer on the remaining chains by deleting both coordinates. No restriction on (w, k, T) is needed. Self-contained: Mathlib only.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/pair-abs-diff-total.json",
+    "kind": "formal",
+    "reproduce": "Run pnp check research/submissions/pair-abs-diff-total.json --lean for isolated Lean 4.36.0 verification, or pnp preflight PR_NUMBER --wait on the opened PR."
+  },
+  "kind": "lemma",
+  "limitations": "Proves the exact total (hence mean) pairwise digit distance, not its distribution. The identity expresses the total through layer sizes on k-2 chains; it gives no closed form for those layer sizes. Within-codeword spread statistic, disjoint from between-codeword Hamming/agreement statistics and from shared-positive pair moments (credited pr-463/pr-582).",
+  "novelty": "No exact pairwise digit-distance total over a constant-sum layer existed: gap-check 2026-12-13 of bricks.json (1829 bricks) and open/merged PRs found no within-codeword absolute-difference result; neighbouring work covers between-codeword distance variance, which does not determine spread inside one codeword.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/463",
+      "relationship": "Credited first moment (150 pts): exact total of the shared-positive-digit count over all codeword pairs. This lemma is a single-codeword extremal statistic (maximum digit) proved by tail sum and radix truncation; no pair count appears and neither result determines the other."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/582",
+      "relationship": "Credited second moment of the shared-positive-digit count over codeword pairs. Disjoint statistic and disjoint proof technique from this maximum-digit total; the pair moments do not determine the extremal total."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/244",
+      "relationship": "Credited shared-vector leak definition via the coordinatewise maximum of two constant-sum encodings. That is a pair construction characterising a leak set; this lemma totals the maximum digit of single codewords over the layer, a different quantity."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/693",
+      "relationship": "Merged reflection-symmetry law for constant-sum WOTS+C layers. Reflection relates maximum digits at digit sum T to minimum digits at the reflected sum but computes no extremal total; this lemma gives the exact total for every (w, k, T) directly."
+    }
+  ],
+  "problem": "post-quantum-signatures",
+  "provenance": {
+    "discovery_basis": "Live gap-check on 2026-12-13: bricks.json and gh PR search for 'absolute difference' / 'pairwise difference' digit layer returned no matching brick or PR; identity verified numerically by full enumeration for w<6, k<5, T<13 (390 triples, 0 failures) before formalizing.",
+    "mode": "discovery",
+    "sources": []
+  },
+  "research_direction": "Exact aggregate statistics of WOTS+C leak, exposure and chain-depth quantities over constant-sum layers.",
+  "schema_version": 3,
+  "title": "Exact total pairwise digit distance over every constant-sum WOTS+C layer"
+}

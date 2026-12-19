@@ -1,0 +1,42 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact DAG disclosure cost law for OptimalOTS evaluated sets",
+  "claim": "For any OptimalOTS.Dag.Graph and disclosure sets A subset B, the evaluated set is antitone, reconstructCost A equals reconstructCost B plus the exact nodeCost sum over evaluated A minus evaluated B, revealBits B equals revealBits A plus the exact len sum over B minus A, root membership in evaluated A is equivalent to root not in A, evaluated univ is empty, A is disjoint from evaluated A, and Scheme verifyCost is antitone in the cut sets. This pins the exact disclosure-versus-reconstruction tradeoff used by DAG one-time signature encodings, with zero custom definitions.",
+  "novelty": "The pinned OptimalOTS.Dag module defines Graph.evaluated, reconstructCost, revealBits and Scheme.verifyCost but this exact combined disclosure law, with equality rather than only inequality for both cost directions, was not found in the track submissions or open PRs searched on 2026-12-13. The proof is a new formalization over the pinned definitions, proved by induction on the Visited relation and Finset sum splitting.",
+  "prior_art": [
+    {
+      "reference": "leanEthereum/ots.golf-dev OptimalOTS.Dag pinned module (Policy v7 OptimalOTS@8b140a99)",
+      "relationship": "Defines Graph, Visited, evaluated, reconstructCost, revealBits, Scheme and verifyCost; this submission proves properties of those definitions and adds no new definitions."
+    }
+  ],
+  "research_direction": "OptimalOTS whole-word DAG encoding cost accounting: exact disclosure and reconstruction costs",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/ots.golf-dev OptimalOTS.Dag (pinned OptimalOTS@8b140a99)",
+        "title": "OptimalOTS Dag module",
+        "authors": [
+          "leanEthereum ots.golf-dev contributors"
+        ],
+        "relationship": "Defines Graph, Visited, evaluated, reconstructCost, revealBits, Scheme and verifyCost; this submission formalizes properties of those pinned definitions.",
+        "priority_evidence": "Pinned in track Policy v7 verifier stack as OptimalOTS@8b140a99."
+      }
+    ],
+    "discovery_basis": "Searched track open PRs and GitHub code/PR search for dag_disclosure_exact, dag disclosure and reconstructCost on 2026-12-13; no matching contribution found. The mathematics is elementary monotonicity and sum splitting formalized over the pinned DAG definitions; no claim of new cryptographic security."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/dag-disclosure-exact.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/dag-disclosure-exact.json --lean, or open the PR and run pnp preflight for the hosted 6-checker verification."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x65ba277cC12aE05035f28F285C969714f00c6474",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Statement selection, Lean proof by Visited induction and Finset sum splitting, and submission packaging were performed by the contributor agent for this wallet; no other contributor work is claimed."
+  },
+  "limitations": "This is an exact accounting law for the pinned DAG model only. It does not prove a new lower bound, a new encoding record, or cryptographic security, and it does not change any live OptimalOTS record. Its value is as a reusable machine-checked lemma for disclosure-cost arguments in DAG one-time signature encodings."
+}

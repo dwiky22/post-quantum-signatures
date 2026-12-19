@@ -1,0 +1,60 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "One parity bit is exactly the price of single-bit-flip detection for XMSS leaf-index storage, at every width",
+  "claim": "XmssParityStorage.result proves, in core Lean 4.36.0 with imports [], the exact storage law for detecting a single-bit flip of a persisted XMSS leaf index, for every index width b. (1) Necessity: any single-bit-flip-detecting code in b+1 bits (no flip of a codeword is a codeword) has at most 2^b codewords, by pairing each codeword with its bit-0 flip to get a disjoint copy of the code inside the 2^(b+1) stored words. (2) Sufficiency: appending one parity bit attains the bound: parityEncode xors the parity of the low b bits into bit b, encoding all 2^b leaf indices injectively into b+1 bits so that every single-bit flip of a stored word leaves the code and is therefore detected before signing. (3) Full-capacity impossibility: for b >= 1, every injective encoding of all 2^b indices into b bits has an undetected flip landing on another index's word, so detection cannot be had for free inside the index width. (4) Gray incompatibility: no detecting encoding can increment by single-bit flips, since consecutive codewords would be adjacent in the code; flip detection and Gray/torn-write-style one-bit increments are mutually exclusive design choices. Security consequence: an undetected flip of the persisted counter can move the signer to an already-consumed leaf, and leaf reuse is forgery for one-time schemes; exactly one redundant bit, no more and no less, makes every single-bit storage corruption detectable at full 2^b capacity. The stored word is signer state only: signature bytes, verifier hashes, EIP-7623 gas, signing hashes and q_s are unchanged, and no FORS predicate is involved.",
+  "novelty": "Checked 2026-12-13 against post-quantum-signatures PRs (searches: parity, bit flip, single-bit, leaf index, Gray code, error detecting, checksum, Hamming distance, torn write, detecting code, minimum distance, counter storage, redundancy; slug absent from research submissions, 404). Credited signer-state work covers different failure modes: #917 thermometer counter (torn writes decode to n or n+1, no-erase increments), #925 Gray counter (one-bit increments, torn-write safety), #1035 erase-budget frontier for one-bit counters, and open #1073 torn-write ambiguity 2^hamming for bijective encodings. None states a flip-detection capacity law: those encodings are bijective or one-bit-incrementing, so a flipped stored word is still a valid word by construction. This bundle proves the complementary exact bound for the detection failure mode (bit rot / single-event upset in the persisted word): capacity at most half the word space, attained by one parity bit, full-capacity detection impossible, and detection provably incompatible with the Gray one-bit increments of #925. Unlike the same author's rejected #907 (single-regime parameter evaluation) this evaluates no parameter: it is a bound attained at every width with impossibility and incompatibility corollaries; unlike credited keccak-proving #802 (affine RMFE normalization) it is a signatures-track signer-state law, not a packing invariance.",
+  "prior_art": [
+    {
+      "reference": "post-quantum-signatures PR #925 (merged): Erase-capable XMSS leaf-index counter: Gray code attains 2^b capacity with one-bit increments and torn-write safety",
+      "relationship": "Credited Gray counter: bijective, consecutive words adjacent. This bundle proves such one-bit increments are incompatible with single-bit-flip detection; detection needs one redundant bit instead."
+    },
+    {
+      "reference": "post-quantum-signatures PR #917 (merged): Flash thermometer XMSS leaf-index counter: torn writes decode to n or n+1 and b bits allow exactly b no-erase increments",
+      "relationship": "Credited torn-write/no-erase encoding law. Different failure mode: interrupted persist mixing old/new words, not a flipped bit in a completed stored word."
+    },
+    {
+      "reference": "post-quantum-signatures PR #1035 (merged): Erase-budget XMSS counter frontier exact: capacity min(2^b, b+2E+1), Gray code not erase-optimal for b >= 3",
+      "relationship": "Credited frontier for one-bit-increment counters under erase budget. No detection capacity bound; its encodings accept flipped words as valid states."
+    },
+    {
+      "reference": "post-quantum-signatures PR #1073 (open): XMSS counter torn-write ambiguity is exactly 2^hamming: Gray frontier, whole-space worst case, total budget",
+      "relationship": "Open torn-write ambiguity law for bijective encodings. Ambiguity counting, not detection: it assumes the flipped/mixed word still decodes to candidate indices."
+    },
+    {
+      "reference": "post-quantum-signatures PR #547 (merged): leanXMSS leaf-index reuse: k signatures at one leaf forge on the pinned verifier",
+      "relationship": "Credited consequence that makes undetected counter corruption fatal: leaf reuse forges. This bundle prices the storage redundancy that detects the flip before reuse."
+    },
+    {
+      "reference": "post-quantum-signatures PR #907 (rejected): leanSPHINCS WOTS+C target sum 136 grinding-budget optimum",
+      "relationship": "Same author's rejected first attempt: single-regime parameter evaluation without security argument. This bundle is a general exact law with attained bound and impossibility corollaries."
+    },
+    {
+      "reference": "keccak-proving PR #802 (merged, credited): Affine RMFE packings gain exactly zero width: constant offsets normalize to additive packings",
+      "relationship": "Same author's credited second attempt in another track: packing invariance law. No overlap with signer-state storage detection."
+    }
+  ],
+  "research_direction": "Stateful hash-based signer state: exact redundancy price of detecting single-bit corruption of the persisted XMSS leaf index",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Gap in credited signer-state encodings: thermometer (#917), Gray (#925) and erase-budget (#1035) counters are bijective or one-bit-incrementing, so a single flipped bit in the persisted word always lands on another valid word and is undetectable; open #1073 counts torn-write ambiguity under the same bijectivity. Detection therefore needs redundancy, and the exact price is one bit: pairing codewords with their bit-0 flips bounds any detecting code in b+1 bits by 2^b, and the parity encoding attains it. Formalized from scratch in core Lean: flip/parity/Detecting definitions, parity toggles under any flip, pairing bound via nodup subset counting, parity encoding injectivity/detection, full-capacity impossibility, Gray incompatibility. Duplicate check 2026-12-13 via gh search on post-quantum-signatures (parity, bit flip, leaf index, Gray code, torn write, Hamming distance, checksum, redundancy) plus slug 404 check; nearest records in prior_art."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/xmss-parity-bit-index-storage.json",
+    "reproduce": "pnp check research/submissions/xmss-parity-bit-index-storage.json --lean under Policy v7; locally the artifact source compiles with Lean 4.36.0 (core only, imports []) in about a second on a throttled VM, zero sorry/admit/native_decide/axiom (axioms: propext, Classical.choice, Quot.sound), no decide enumeration. The theorem is XmssParityStorage.result; supporting lemmas detecting_length_le, parity_flip, parityEncode_detecting are in the same source."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x4B7457E50B6226A0c973A96236cB50b82d124365",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    },
+    "contributions": "AI-assisted: identification of the flip-detection gap in credited XMSS counter encodings, pairing bound and parity construction, core-Lean formalization (necessity, sufficiency, full-capacity impossibility, Gray incompatibility), and duplicate check against open/credited post-quantum-signatures records."
+  },
+  "limitations": "Single-bit flips only: multi-bit corruption, torn writes mixing old/new words (covered by #917/#925/#1073), whole-word rollback, and adversarial rewriting of signer state are out of scope; parity detects but does not correct or authenticate. The model is the stored word as a Nat below 2^(b+1) with bit flips as xor with 2^i, not an import of EthLib Xmss types; instantiation to a concrete signer is argued in prose. The bound is for detection at full 2^b capacity: codes storing fewer indices can detect flips inside b bits, and the equality-case classification of maximum detecting codes is not proved. Signature size, verifier work, gas and signing hashes are unaffected because only persisted signer state grows by one bit."
+}

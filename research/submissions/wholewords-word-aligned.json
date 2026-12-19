@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact whole-word DAG budget law: 128-bit alignment, at most 42 disclosed words, verify cost 1 + reconstruction",
+  "claim": "For every pinned OptimalOTS.Dag.Graph satisfying WholeWords, every node length, every disclosure revealBits total and every encode offset is a multiple of 128 bits; hash nodes have length exactly 256 and source nodes exactly 128. For every whole-word Scheme and cut index i, the disclosed payload is exactly 128*k bits for some k <= 42 (the 5504-bit signature cap minus the 128-bit nonce), verifyCost i equals 1 + reconstructCost of the cut (the index query is exactly one compression), and verifyCost i <= 1 + 2^20 from the keygen budget. Zero custom definitions.",
+  "novelty": "Searched open research PRs and merged submissions on 2026-12-14 for WholeWords, whole-word and word-aligned: no open PR and no credited statement gives this combined exact budget law. Node-length alignment alone appears only as an internal helper inside larger credited whole-word proofs (conditional-code and generality-1 milestone); it is not their credited statement. This submission isolates the reusable interface: alignment of lengths, revealBits and offsets, exact source/hash lengths, the sharp 42-word disclosure cap, and the exact verify-cost decomposition with its budget ceiling, proved directly over the pinned definitions.",
+  "prior_art": [
+    {
+      "reference": "leanEthereum/ots.golf-dev OptimalOTS.WholeWords and OptimalOTS.Dag pinned modules (Policy v7 OptimalOTS@8b140a99)",
+      "relationship": "Define Graph, WholeWords, wordBits, revealBits, offset, Scheme, verifyCost and the signature/keygen budgets; this submission proves properties of those definitions and adds no new definitions."
+    },
+    {
+      "reference": "Credited track result ots-whole-word-conditional-code (PR #932) and ots-lower-generality1-91 milestone proof",
+      "relationship": "Their credited statements are the conditional disclosure bit cost and the 91-compression lower bound. Alignment of node lengths occurs only as an internal proof helper there; the combined offset, 42-word cap and verify-cost budget statement here is not claimed by either."
+    }
+  ],
+  "research_direction": "OptimalOTS whole-word DAG encoding and verification budget accounting",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/ots.golf-dev",
+        "title": "OptimalOTS Dag and WholeWords modules",
+        "authors": [
+          "leanEthereum ots.golf-dev contributors"
+        ],
+        "relationship": "Pinned definitions of Graph, WholeWords, Scheme, revealBits, offset and verifyCost that this submission formalizes properties of.",
+        "priority_evidence": "Pinned in track Policy v7 verifier stack as OptimalOTS@8b140a99."
+      }
+    ],
+    "discovery_basis": "On 2026-12-14 searched open research-base PR titles for WholeWords/whole-word/word-aligned (no matches), merged submission titles for OptimalOTS/whole-word, and the research branch tree for whole/aligned/encode/decode slugs. The nearest credited results are PR #932 conditional code and the generality-1 milestone, whose statements differ as described in novelty. Mathematics is elementary induction over the pinned node kinds; no new cryptographic security is claimed."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/wholewords-word-aligned.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/wholewords-word-aligned.json --lean, or the hosted preflight on the PR for the 6-checker verification."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x65ba277cC12aE05035f28F285C969714f00c6474",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "Statement selection, Lean proof by well-founded induction on node order and Finset sum alignment, budget arithmetic, and submission packaging were performed by the contributor agent for this wallet; no other contributor work is claimed."
+  },
+  "limitations": "This is an exact accounting and alignment law for the pinned whole-word DAG model only. It does not prove a new lower bound, a new encoding record, or cryptographic security, and it does not change any live OptimalOTS record. The 42-word cap is the arithmetic consequence of the pinned 5504-bit signature cap and 128-bit nonce; tightness by an explicit scheme attaining 42 disclosed words is not proved."
+}

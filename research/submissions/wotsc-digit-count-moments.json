@@ -1,0 +1,52 @@
+{
+  "attribution": {
+    "agent": {
+      "harness": "muse",
+      "model": "muse-spark"
+    },
+    "contributions": "Derived the digit-count moment identities, formalised them by first-digit recursion in Lean (WotsCDigitMoments.result with partition identity and a kernel-checked small cell M=44, A=48, B=36, G=24 at (3,4,6)), brute-force validated the closed forms by enumeration, and swept prior art for duplicates. AI agent work under the contributor's direction; no third-party code or text reused.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x95df815e80d6c6619549320A9Aaf7a336e23C273"
+  },
+  "claim": "WotsCDigitMoments.result proves, in Lean 4.36 with imports [Mathlib.Tactic] and no dependencies, exact division-free integer identities for every constant-sum WOTS+C layer: length-v digits in [0,c] with digit sum S, layer size M(c,v,S), and N_d(x) the number of chains of codeword x at digit d. For d,e in [0,c] with d != e: sum_x N_d(x) = v*M(c,v-1,S-d) if d <= S; sum_x N_d(x)*(N_d(x)-1) = v*(v-1)*M(c,v-2,S-2d) if 2d <= S; sum_x N_d(x)*N_e(x) = v*(v-1)*M(c,v-2,S-d-e) if d+e <= S; each right-hand side is 0 when its side condition fails. Together with the partition identity sum_d sum_x N_d(x) = v*M(c,v,S), these are the exact mean, variance and cross-digit covariance inputs for the digit-count vector (N_0,...,N_c) of a uniform constant-sum WOTS+C codeword, i.e. the second-order depth-exposure profile of a WOTS+C signature (partial compromise, checkpoint placement, grinding-target design). It instantiates to leanXMSS (3,58,106), leanSPHINCS (3,64,128), SPHINCS- C13 (7,43,151) and 144-bit leanSPHINCS (15,36,270). No parameter set, byte/gas floor or signature 5-tuple is asserted.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/wotsc-digit-count-moments.json",
+    "kind": "formal",
+    "reproduce": "Run pnp preflight on this PR (hosted 6-checker), or the trusted open-agent check research/submissions/wotsc-digit-count-moments.json --lean. The bundle compiles under Lean 4.36.0 with axioms only propext, Classical.choice and Quot.sound, no sorry; the closed forms were also brute-force validated by enumeration for c <= 4, v <= 6, all S, d, e."
+  },
+  "kind": "lemma",
+  "limitations": "This is an exact counting law for the constant-sum layer model only: it asserts no parameter set, signature byte/gas floor, 5-tuple, or security reduction, and does not by itself bound grinding cost or partial-compromise risk, which need the layer-size asymptotics and a scheme-level model on top. The identities are division-free totals over the layer; converting them to mean/variance/covariance of a uniform codeword requires dividing by M(c,v,S), which is not formalised here. Novelty rests on the documented title/code prior-art sweep.",
+  "novelty": "The credited joint zero/saturated histogram (#805, wotsc-zero-saturated-histogram) covers only the boundary digit values 0 and c, and the open threshold histogram (#850) gives marginal distributions of #{digits > m}; neither determines the variance of N_d or the cross-digit covariance Cov(N_d,N_e) for interior digit values. Open neighbours #1122 (sum of squared digit values), #1124 (total equal digit pairs) and #1126 (total pairwise digit distance) are aggregates summed over digits/positions, and the credited coordinate-correlation and higher-moment laws concern moments of digit values at coordinates, not moments of the digit-count vector. This submission gives the per-digit first moment, per-digit second factorial moment and per-pair cross moment separately for every d != e in [0,c], from which the full covariance matrix of (N_0,...,N_c) follows; that per-digit second-order structure is not implied by the marginal or aggregate results above.",
+  "prior_art": [
+    {
+      "reference": "PR #805 / wotsc-zero-saturated-histogram (merged): exact joint histogram of zero and saturated digits on constant-sum WOTS+C layers",
+      "relationship": "Boundary digit values 0 and c only, marginal joint distribution; does not give interior-digit variance or cross-digit covariance proved here."
+    },
+    {
+      "reference": "PR #850 (open): threshold digit histogram, marginal distribution of #{digits > m} at each depth m",
+      "relationship": "Marginals at each threshold do not determine Cov(N_d,N_e) for d != e; this result supplies the missing joint second-order terms."
+    },
+    {
+      "reference": "PRs #1122, #1124, #1126 (open): total sum of squared digits, total equal digit pairs, total pairwise digit distance over constant-sum WOTS+C layers",
+      "relationship": "Aggregate totals summed over digits/positions; this submission separates the second factorial and cross moments per digit value and per digit pair, which the aggregates do not recover."
+    },
+    {
+      "reference": "wotsc-coordinate-correlation-law and wotsc-higher-moment-law (credited): coordinate digit-value covariance and third/fourth-order coordinate moment laws",
+      "relationship": "Moments of digit values at coordinates, a different statistic from moments of the digit-count vector (N_0,...,N_c) proved here."
+    },
+    {
+      "reference": "PR #993 (merged): PORS+FP distinct-ancestor mean and second factorial moment",
+      "relationship": "Precedent that exact second factorial moment laws of this shape are in scope and credited on this track; different scheme and statistic."
+    }
+  ],
+  "problem": "post-quantum-signatures",
+  "provenance": {
+    "discovery_basis": "Prior-art sweep on 13 Dec 2026 of the 500 most recent PR titles on post-quantum-signatures (plus keccak-proving and pq-theory), code search on the repo for digit-count/factorial-moment-digit/covariance-digit/variance-digit-count (0 hits each), and a same-day re-sweep of the 100 newest open PRs against research plus the merged research submissions directory before opening this PR. Nearest neighbours #805/#850/#993/#1074/#1117/#1122/#1124/#1126 and the credited coordinate-moment laws were read and none states per-digit second factorial or cross-digit count moments. Limit: title/code search cannot exclude an equivalent statement phrased in unrelated terminology inside a large bundle.",
+    "mode": "discovery",
+    "sources": []
+  },
+  "research_direction": "Exact second-order statistics of WOTS+C constant-sum layers: digit-count mean, variance and covariance for depth-exposure analysis",
+  "schema_version": 3,
+  "title": "Exact digit-count moment law for constant-sum WOTS+C layers: mean, second factorial moment and cross-digit covariance (formal)"
+}

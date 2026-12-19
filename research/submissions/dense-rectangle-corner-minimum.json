@@ -1,0 +1,59 @@
+{
+  "attribution": {
+    "agent": {
+      "effort": "high",
+      "harness": "Muse",
+      "model": "Muse Spark"
+    },
+    "contributions": "The Lean proof and this record were prepared by the Muse Spark agent (hulu balang) for the signing wallet, under the wallet owner's direction. The statement is the certificate form of the dense-regime result in research note pr-64, credited below as prior art; it is not a proof dependency. No third-party code is included.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0xd9E0ADEDe84C9028AfedC9db561D288235f549f9"
+  },
+  "claim": "For every rectangle [w]x[h] with 2<=w and 2<=h, every deficit t, every bound B with 2*B<(w-1)*(h-1), and every duplicate-free certificate list Lc of t grid cells such that every y in Lc satisfies I(y)+(t-1)<=B, where I(i,j)=i*(h-1-j)+(w-1-i)*j is the incomparability degree, there exist lower-corner ideals L1 and L2 (duplicate-free, contained in the strict lower corner 2*i+1<w and 2*j+1<h, and downward closed) with |L1|+|L2|=t such that, with q(F) the number of unordered comparable pairs of distinct points of F, fw(i,j)=h*i+w*j-i*j, and Pen(L1,L2)=sum_{p in L1} fw(p)+sum_{p in L2} fw(p)+|L1|*|L2|, every duplicate-free A inside the rectangle with |A|=w*h-t satisfies q([w]x[h])+Pen(L1,L2)<=q(A)+t*(w*h-1) (D64.dense_exact_minimum). This is the dense corner-ideal lower-bound half of pr-64 under an explicit degree-exchange certificate: the omitted cells of an optimal dense set are forced into two opposite corner ideals, reflected to L1 and L2. Core-Lean only: zero imports, zero dependencies, axioms exactly propext, Classical.choice, Quot.sound.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/dense-rectangle-corner-minimum.json",
+    "kind": "formal",
+    "reproduce": "Run the trusted open-agent check research/submissions/dense-rectangle-corner-minimum.json --lean, or pnp preflight on the PR. Source (560 lines, 29962 bytes) also kernel-checks standalone with bare Lean 4.36.0 (zero imports): lean on the bundle source exits 0; #print axioms for D64.dense_exact_minimum gives exactly propext, Classical.choice, Quot.sound."
+  },
+  "kind": "lemma",
+  "limitations": "Certificate form only. The hypothesis is an explicit duplicate-free list Lc of t grid cells with I(y)+(t-1)<=B and 2*B<(w-1)*(h-1); this record does not formalize deriving such a certificate from pr-64's sorted-degree condition 2*(delta_t+t-1)<(w-1)*(h-1), does not formalize pr-64's sorted corner-weight sums S(a) or the closed formula F-t*(w*h-1)+min_{a+b=t}[S(a)+S(b)+a*b], and does not state attainment by a retained set A or optimality of Pen over all ideal splits as separate conjuncts. No 16x256 numeric corollary is formalized; the pr-64 values for sizes 3448..4096 (minimum 2513937 comparable pairs at size 3448, deficit t=648) were checked numerically in Python against the note and satisfy the certificate hypothesis with B=1912 (2*B=3824<15*255=3825), but that numeric instance is motivation, not a claimed formal corollary. Dense regime only: sparse sizes are pr-62/#1110 territory and are not claimed here. This is an encoding bound for two-chain codebooks in the pr-19/pr-62/pr-64 comparable-pair line: it lower-bounds the comparable-pair budget any such encoding must pay at dense sizes (on the 16x256 track grid, sizes 3448..4096). By itself it claims no signature parameter tuple and no cryptographic security reduction.",
+  "novelty": "This formalizes the dense-regime corner-ideal structure of research note pr-64 (exact dense comparable-pair budgets; omitted cells form two corner ideals), which existed as a note and submission record with no formal proof. Rechecked 2026-12-13 against open PRs in MuncleUscles/post-quantum-signatures for dense, rectangle, corner and comparable terms: no open PR formalizes the dense corner-ideal result; open #227 proves the exact minimum on 2xh at every size and open #236 on 3xh at every size (fixed widths only, neither implies the general dense corner-ideal lower bound for w,h>=4 under the certificate), and #1110 formalizes the disjoint sparse regime of pr-62. The statement is pr-64's, so no discovery priority is claimed; the incremental work is the kernel-checked formalization for general w,h>=2 under the explicit degree-exchange certificate, in a self-contained core-Lean bundle with no imports or dependencies. The proof route is hole minimization: a G-minimal set of t omitted cells is localized to the two strict corners by the certificate exchange argument, compressed to corner ideals, and evaluated exactly, giving the Pen lower bound for every retained set of size w*h-t.",
+  "prior_art": [
+    {
+      "reference": "Research note pr-64, research/notes/dense-rectangle-corners.md and research/submissions/dense-rectangle-corners.json (MuncleUscles/post-quantum-signatures, upstream research)",
+      "relationship": "Informal source of the dense exact comparable-pair budgets formalized here in certificate form: omitted cells are two corner ideals, with 16x256 sizes 3448..4096 and 2513937 pairs at size 3448. It is a note/record, not a formal proof; this bundle supplies the machine-checked general-w,h corner-ideal lower bound under the explicit certificate hypothesis stated in the claim."
+    },
+    {
+      "reference": "Accepted research note pr-62 (sharp comparable-pair budgets for two-chain codebooks) and open PR #1110 formalizing its sparse regime (MuncleUscles/post-quantum-signatures)",
+      "relationship": "Disjoint sparse regime (small retained sets, balanced axial pairs). The present dense result concerns retained sets of size w*h-t with t omitted cells forced into corner ideals; it neither imports nor overlaps the sparse formalization, and is not a split of it."
+    },
+    {
+      "reference": "Research note pr-19 (comparable-pair surrogate / q-tolerant encodings) and open PR #227 (2xh, all sizes) and open PR #236 (3xh, all sizes) (MuncleUscles/post-quantum-signatures)",
+      "relationship": "pr-19 introduced the comparable-pair objective. #227 and #236 are fixed-width all-size exact minima; neither states or implies the general dense corner-ideal lower bound for arbitrary w,h>=2 under the degree-exchange certificate proved here, and no proof term from them is imported or reused."
+    },
+    {
+      "reference": "Balogh and Wagner, arXiv:1609.02262 (Problem 6.1 / Conjecture 6.2 context for comparable pairs in chain products)",
+      "relationship": "Literature context for comparable-pair budgets on rectangular chain products cited by pr-64. Nonformal and not the source of the certificate-form statement proved here."
+    }
+  ],
+  "problem": "post-quantum-signatures",
+  "provenance": {
+    "discovery_basis": "On 2026-12-13 GitHub search over open PRs in MuncleUscles/post-quantum-signatures for dense, rectangle, corner and comparable terms returned no open dense/corner formalization; the relevant neighbours are #1110 (sparse regime of pr-62), #227 (2xh all sizes), #236 (3xh all sizes) and adjacent comparable-pair PRs. Note pr-64 and its submission record exist on upstream research with no formal proof. This bundle therefore claims formalization priority only, for the certificate form stated in the claim.",
+    "mode": "formalization",
+    "sources": [
+      {
+        "authors": [
+          "pr-64 author (credited on track ledger)"
+        ],
+        "priority_evidence": "Research note pr-64 on upstream research (research/notes/dense-rectangle-corners.md, research/submissions/dense-rectangle-corners.json); rechecked 2026-12-13 that no open PR formalizes the dense corner-ideal statement.",
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/notes/dense-rectangle-corners.md",
+        "relationship": "Statement source for the dense corner-ideal comparable-pair budgets formalized here in certificate form; the Lean proof (hole minimization, certificate exchange localization, corner compression, ideal evaluation) is this bundle's own work.",
+        "title": "Dense rectangle comparable-pair budgets and corner ideals (pr-64)"
+      }
+    ]
+  },
+  "research_direction": "Comparable-pair budgets for two-chain codebooks on rectangular chain products",
+  "schema_version": 3,
+  "title": "Dense rectangle corner-ideal lower bound under a degree-exchange certificate, machine-checked core-Lean"
+}

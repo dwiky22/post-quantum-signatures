@@ -1,0 +1,56 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact pattern total-variation law of constant-sum WOTS+C layers: half-layer TV 0.874/0.657 from uniform (formal)",
+  "claim": "Exact pattern total-variation law for radix-4 constant-sum WOTS+C layers (core Lean 4.36, imports [], theorem PTV.result). M v s counts digit words of v chains with digits in [0,3] and digit sum s; fiber v S k t is the number of completions of a fixed pattern on k distinguished chains with digit sum t inside the layer (v,S), so each such pattern has probability fiber v S k t / M v S for a uniform grinding-accepted digest, against uniform probability 4^-k over all patterns. tv v S k / (2 * 4^k * M v S) is the total variation distance between the pattern distribution and uniform, and ov v S k / (4^k * M v S) is the overlap sum_patterns min(p,u) = 1 - TV. General results: the exact identity tv v S k + 2 * ov v S k = 2 * 4^k * M v S for all k <= v (TV + overlap = 1); and the stratum deviation bound: both M k t * (4^k * fiber v S k t - M v S) and M k t * (M v S - 4^k * fiber v S k t) are at most tv v S k for every digit-sum stratum t, so no single stratum event deviates from its uniform probability by more than TV. Exact deployed half-layer values: leanSPHINCS (v,S,k)=(64,128,32), M=23195210617839120199658819909693679, tv 748124648041015215146661491852706898239668058839030260 (TV between 87/100 and 88/100), overlap numerator 53813789982561050214608273030648977534556661579920134 (overlap between 12/100 and 13/100); leanXMSS (v,S,k)=(58,106,29), M=323504418562481994618807509487594, tv 122462612897209806063496017138046504435818267780528 (TV between 65/100 and 66/100), overlap numerator 32012493800400081302280972934427436202094298213672 (overlap between 34/100 and 35/100). This is a conditional encoding bound for 144-bit WOTS+C steering: the half-layer pattern of a grinding-accepted digest is at total variation distance about 0.874 (leanSPHINCS) resp. 0.657 (leanXMSS) from uniform over patterns, so any argument treating half-layer patterns as uniform digits incurs exactly this statistical error, certified exactly. The 5-tuple (sig_bytes, verifier_hashes, eip7623_total_gas, signing_hashes, q_s) is unchanged from the deployed leanSPHINCS/leanXMSS profiles: this result bounds pattern statistical distance and proposes no new parameters.",
+  "novelty": "First exact total-variation law for WOTS+C constant-sum layer patterns: the statistical distance between the k-chain pattern distribution of a uniform grinding-accepted digest and uniform over all 4^k patterns, with the general identity tv + 2 * ov = 2 * 4^k * M v S, the per-stratum deviation bound, and exact deployed half-layer numerators and percent brackets for both leanSPHINCS and leanXMSS (half-layer TV about 0.874 resp. 0.657, overlap about 0.126 resp. 0.343). Total variation is a different functional of the fiber distribution from the companion laws: min-entropy is the largest fiber, collision (Renyi-2) sums squared fibers, guessing entropy is the expected enumeration rank, and q-guess success is the enumeration CDF at q_s; none of those exact values determine the L1 distance to uniform, which governs the worst-case event-probability error of the uniform-digit model. Prior-art search 2026-12-14: paged 916 ledger records via pnp list (673 credited) and swept 457 open PR titles against research for total variation, statistical distance, distinguishing, overlap, pattern, fiber and entropy; the only total-variation records are sampling-map and modulo-reduction bias laws, not pattern-marginal distance. Nearest records are disclosed in prior_art.",
+  "prior_art": [
+    {
+      "reference": "post-quantum-signatures PR #1226 (credited), exact pattern-guessing (partial min-entropy) law of constant-sum WOTS+C layers (same contributor)",
+      "relationship": "Largest pattern fiber (optimal single-guess success). Total variation is the L1 distance of the whole pattern distribution to uniform; the maximum fiber alone does not determine it."
+    },
+    {
+      "reference": "post-quantum-signatures PR #1258 (credited), exact pattern-collision (Renyi-2) law of constant-sum WOTS+C layers (same contributor)",
+      "relationship": "Sums squared pattern fibers, governing two-digest pattern agreement (L2 functional). Total variation is the L1 functional against uniform; neither exact value follows from the other."
+    },
+    {
+      "reference": "post-quantum-signatures PR #1336 (credited), exact pattern guessing-entropy law of constant-sum WOTS+C layers (same contributor)",
+      "relationship": "Expected optimal-enumeration rank (Massey guessing entropy), a mean over the fiber distribution. Total variation instead bounds worst-case event-probability deviation from uniform."
+    },
+    {
+      "reference": "post-quantum-signatures PR #1360, exact pattern q-guess success law of constant-sum WOTS+C layers at q_s=2^16/2^20 (same contributor)",
+      "relationship": "Enumeration success CDF at fixed query budgets. Total variation is a budget-free statistical distance with exact overlap; distinct quantity and deployed values."
+    },
+    {
+      "reference": "post-quantum-signatures credited pr-570 and pr-607, total-variation laws for single-draw sampling maps to a WOTS+C layer",
+      "relationship": "Those bound the bias of ticket-to-word sampling maps (integer fiber profiles over layer words). This submission is the pattern-marginal distribution on k distinguished chains against uniform over patterns; no sampling map is involved."
+    },
+    {
+      "reference": "post-quantum-signatures credited pr-1243, exact total-variation bias of n-bit digest modulo reduction",
+      "relationship": "Modulo-reduction residue bias r(m-r)/(m*2^n) for index selection. Here the distance comes from constant-sum conditioning of the digest itself, not from reducing a uniform digest modulo m."
+    }
+  ],
+  "research_direction": "Conditional encoding bounds for 144-bit WOTS+C: exact total variation distance of grinding-accepted digest patterns from uniform",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Prior-art search 2026-12-14: paged all 916 ledger records via pnp list (673 credited, 239 rejected, 3 expired, 1 provisional) and swept 457 open PR titles against research for total variation, statistical distance, distinguishing, overlap, pattern, fiber and entropy (only sampling-map/modulo total-variation records pr-570/pr-607/pr-1243; nearest pattern records are the companion PRs #1226, #1258, #1336, #1360). TV and overlap numerators and brackets were computed independently in Python from the digit-sum DP rows and then proved in core Lean."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/wotsc-pattern-total-variation-law.json",
+    "reproduce": "Run pnp check research/submissions/wotsc-pattern-total-variation-law.json --lean under Policy v7, or hosted pnp preflight on the PR. Locally: lean -DwarningAsError=true on the artifact source under Lean 4.36.0 (core only, ~27 seconds)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x115A0935BAEbf6B0F2A3B6A844A78Ce294C547D8",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "claude-sonnet",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted (Muse via Muse harness, directed by the wallet owner): identified the pattern total-variation gap in the ledger, formulated the exact TV/overlap law, deployed-parameter numerators and percent brackets, wrote the core-Lean proof (partition identity, shifted layer-sum counting, TV/overlap identity, stratum deviation bound, sliding-window row DP with checkpoint rows, kernel-evaluated exact numerators), and prepared this PR. No dependencies; all definitions are self-contained in the artifact source."
+  },
+  "limitations": "Uniform grinding-accepted digest model only: digests are modeled as uniform over the constant-sum layer, so this is a conditional encoding bound, not an unforgeability, ROM/QROM, or gas result, and it does not change any deployed parameter set or 5-tuple. Exact numerators are given at the deployed leanSPHINCS (64,128) and leanXMSS (58,106) half-layers; the general theorems are the TV/overlap identity and the stratum deviation bound. Total variation measures pattern distinguishability on k distinguished chains only; it does not by itself bound forgery probability, which additionally depends on chain exposure and the surrounding scheme."
+}

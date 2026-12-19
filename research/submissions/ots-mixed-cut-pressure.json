@@ -1,0 +1,32 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "OptimalOTS: 85 compressions on over a quarter of cuts under bounded comparability, 105 for antichains",
+  "claim": "For any pinned DAG Scheme with root nodeCost at least 11, give each of N=2^115 indices i a 42-coordinate natural vector d(i) whose units inject into positive-cost nonroot nodes evaluated at i. Let P count ordered distinct index pairs with d(i) <= d(j) coordinatewise. For every natural b,k, the count M of indices with verifyCost <= b+12 satisfies 2kM <= 2P + k(k+1) choose(b+41,41). If P <= 1024N then more than N/4 indices cost at least 85 compressions. If P=0 some index costs at least 105.",
+  "novelty": "The bound controls the whole low-cost tail across mixed ranks and permits repeated profiles. Padding one coordinate to rank b partitions cheap indices into comparable fibers. A discrete quadratic bound charges their crowding to directed pairs. The pinned evaluated set pays for the injected jobs, root and index separately.",
+  "prior_art": [
+    {
+      "reference": "post-quantum-signatures #881, 84-compression bound for 42-chain constant-sum cuts",
+      "relationship": "Complementary conditional result: replaces constant sum and tier assumptions with a global comparability budget and a node injection. The hypotheses are not claimed equivalent."
+    }
+  ],
+  "research_direction": "III-E OptimalOTS compression bounds for mixed-rank cuts",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Derived the fiber inequality from the pinned DAG definitions and stars and bars. Comparison limited to the supplied track digest and hosted Lean sources, not a full literature search."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ots-mixed-cut-pressure.json",
+    "reproduce": "Check CutPressure.ladder from the Lean 4.36 bundle under the pinned Policy v7 kernels and semantic audit."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xFb5f4cbA651E91BA0C856a12E2692fb1BD290Fa2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "AI-assisted derivation, Lean formalization and verification of the cost and counting bounds."
+  },
+  "limitations": "Conditional compression bounds only. The theorem does not derive a comparability budget or the job embedding from Scheme.Secure, or prove an unrestricted LowerBoundGenerality1."
+}

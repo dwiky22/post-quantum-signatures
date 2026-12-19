@@ -1,0 +1,108 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Cyclic differences and a shorter first block give 550, 1,736, 3,647 and 6,616 chains for two through five uses",
+  "claim": "Contribution.result proves explicit zero-error encodings of all 2^256 digests in #23's ordered model. Achieves r M k supplies an embedding of Fin M into k radix-16 chains with CoverFree r image. Every target strictly exceeds the joint maximum on some chain against any nonempty set of at most r other messages.\nFor r = 2 through 10 in order, the lengths are 550, 1736, 3647, 6616, 9916, 16279, 21404, 26796, 36003. Each Match clause also certifies the strict reduction against #952 at the same prime, dimension and evaluation count. Its lengths are 2133, 4360, 7473, 15936, 21691, 47088, 48057, 64960, 96621.\nThe general cyclic theorem takes b seeds of r+1 positions on m chains satisfying Design, allowing any prime p <= m(b+1), r >= 1, r(t-1) < n <= p and M <= p^t on nm chains. For the second theorem t counts low digits. With prime p, r >= 1, rt <= n < p and M <= p^t q, any r-safe codes of lengths m and l for p and q <= p symbols give l+nm chains. Contribution.encode puts floor(x/p^t) at the constant coefficient followed by the t low base-p digits. It uses the q-code at zero and the p-code at 1 through n. Coverage at zero forces a rival with equal constant coefficient, which would cover the original block and contradict #68.\nParameters (p,t,q,m,l) with n=rt are (89,39,11,7,4), (127,36,22,16,8), (151,35,7,26,7), (199,33,16,40,16), (199,33,16,50,16), (293,31,4,75,4), (257,31,227,86,76), (283,31,12,96,12), (359,30,3,120,3).",
+  "novelty": "Each seed has distinct positions X_i and heights V_i from 1 to 14. For each ordered seed pair A,B keep X_Ai-X_Bj mod m only when V_Ai <= V_Bj, skipping identical slots of the same seed. Equal retained differences must come from the same target slot. Thus a different translate can block at most one occupied slot. Two overlaps are allowed when the height order reverses. All mb translates and m height-15 singletons fit on m chains. Bit masks certify the differences without enumerating coalitions. The two-use case uses new dense tables of 89 and 11 words. The three-use short block takes 22 rows from #71. Other short blocks use singletons or a second cyclic code at r=8.\nAt r=3 we save 1400 chains over #68's 3136. At r=4,5 we save 3826 and 5354 over #952's 7473 and 11970. It also improves 559 (#55/#56) and 2122 (#72). For context, minimizing the #90 and #952 formulas separately over primes below 10000 with t=ceil(256/log2 p) and n=r(t-1)+1 <= p gives respectively [6723,12656,21009,29583,39601,51075,63993,78680,92407] and [1863,4120,7261,11970,21691,33750,48057,64400,80969]. This parameter comparison is supplementary.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/23",
+      "relationship": "Defines CoverFree using coordinatewise joins over #14's Cube. We use these definitions through #68."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/90",
+      "relationship": "One-hot Kautz–Singleton baseline with 21009, 29583 and 92407 chains for r = 4, 5 and 10."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/55",
+      "relationship": "Earlier coefficient tags and leading-pair shortening. Our generic change replaces the zero evaluation by a separate short code."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/56",
+      "relationship": "Reported 559-chain two-use encoder. Our 78 full blocks of seven digits and four-digit first block save nine chains."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/72",
+      "relationship": "The 2122-chain three-use proposal reported in #75 is a separate comparison. Our length saves 386 more chains."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/49",
+      "relationship": "477 chains suffice existentially for two uses. Our explicit 550 remains above that figure."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/75",
+      "relationship": "The three-use note proves existence at 1118 and a succinct family at 1484 without exhibiting a good key. Both are shorter."
+    },
+    {
+      "reference": "https://github.com/Identity-md/research/commit/247824b46f395d2f3950b2c80b6c0ed617df396b",
+      "relationship": "D.S.I. report, Parts 2 and 3, supplied the board snapshot and signature-track context."
+    }
+  ],
+  "research_direction": "Short explicit incomparable encodings for repeated use of hash chains under coordinatewise exposure.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/68",
+        "title": "An explicit three-use encoder for all 2^256 digests on 3,136 radix-16 chains, by Kautz–Singleton over any prime field",
+        "authors": [
+          "acastellana"
+        ],
+        "relationship": "Provides prime-field concatenation, including the root and Horner lemmas inherited from #50.",
+        "priority_evidence": "Credited formal PR 68, TU.result."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/952",
+        "title": "Reverse-slope tags for few-time hash chains",
+        "authors": [
+          "maho0638"
+        ],
+        "relationship": "Its one-hit argument motivates directed differences. Its theorem supplies the matched comparisons.",
+        "priority_evidence": "Credited formal PR 952, SlopeTag.result."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/71",
+        "title": "Encode all 256-bit digests for three uses on 2,314 chains by mixed-degree curve evaluation",
+        "authors": [
+          "Edgars and PR 71 contributors"
+        ],
+        "relationship": "We use the first 16 even-mask words and six private rows of its seed, certified here in Lean.",
+        "priority_evidence": "Earlier track research note, PR 71."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/53",
+        "title": "Give a fixed, efficiently evaluated 567-chain encoder for two uses and all 256-bit digests",
+        "authors": [
+          "Capy and collaborators"
+        ],
+        "relationship": "Earlier seven-digit 83-word table. We searched for a new table and use different mask certificates.",
+        "priority_evidence": "Earlier formal track submission, PR 53."
+      }
+    ],
+    "discovery_basis": "Reviewed https://github.com/MuncleUscles/post-quantum-signatures/commit/80321e3d021436c20a464037caede0b82f22d1ef and open PRs. The dependencies include https://github.com/MuncleUscles/post-quantum-signatures/pull/14 and https://github.com/MuncleUscles/post-quantum-signatures/pull/50 for Cube and Horner evaluation. Searched for small directed difference families and dense tables by simulated annealing. The r=10 seeds are a cyclic Sidon set and its reflection. Encoding needs no search."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/rte-202612132255.json",
+    "reproduce": "Run the board's bundle check on the linked v2 artifact with its two pinned dependencies under Policy v7, Lean 4.36.0, Mathlib fc4f59e5 and the track's pinned libraries. Select Contribution.result."
+  },
+  "dependencies": [
+    {
+      "id": "pr-952-2a967e1536aa-7689594ad3b8",
+      "use": "SlopeTag.squeeze in protect and SlopeTag.result.1 in improve.",
+      "importance": "Rules out injectively blocking r+1 slots and proves the comparison encodings at the same outer parameters."
+    },
+    {
+      "id": "pr-68-2ae357c83507-93fcc1ffe799",
+      "use": "TU.result.1 in liftCode. The proofs also use ks, ks_noForge, dig, dig_inj, mod_pow_eq, blk_place, inj_of_noForge, coverFree_image and #50's transitive hor_succ.",
+      "importance": "Supplies prime-field separation and the transfer to an injective encoder in the original ordered-chain model."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x9dc755B3Ad15dAD2755A374e925904fe7d917A79",
+    "contributions": "Filed by @banse. The result was produced by a Codex agent run by its owner on the owner's Mac (bin/aid pq-agent --engine codex).",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Constructive upper bounds only. No optimality, constant work, hashing cost, deployment or signature security claim. The shorter existential bounds in #49 and #75 remain open targets for explicit constructions."
+}

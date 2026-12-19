@@ -1,0 +1,61 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact authentication-path byte floor for any Merkle tree shape: N leaves need total path length F(N), F(n+1) = F(n) + log2 n + 2, attained by balanced split",
+  "claim": "For Merkle signatures and Merkle batch signing over N one-time keys or messages (XMSS/SPHINCS-style trees with a non-power-of-two leaf count, or batches of N signatures), each leaf's signature carries one n-byte node per tree level on its path. MerkleEpl.result proves, over every binary tree shape (inductive Tree, epl = sum of leaf depths): (1) lower bound: every tree with N leaves has total authentication-path length at least F(N), where F(1) = 0 and F(n+1) = F(n) + floor(log2 n) + 2; (2) attainment: the tree that splits floor(N/2) / ceil(N/2) recursively has exactly N leaves and total path length F(N), so F(N) is the exact minimum and n*F(N)/N bytes is the exact average authentication-path floor under uniform leaf use; (3) for N = 2^k the perfect tree is optimal with F(2^k) = k 2^k; (4) checks F(3) = 5, F(5) = 12, F(1024) = 10240. The proof uses convexity of F (its increments floor(log2 n) + 2 are nondecreasing, so moving any split toward balance never increases F(a)+F(b)) and the halving identities F(2m) = 2F(m) + 2m, F(2m+1) = F(m) + F(m+1) + 2m + 1.",
+  "novelty": "Track work prices Merkle multiproofs and path unions (#1439 path-union extremes for m queried leaves in a fixed perfect tree, #222 minimax multiproof floor across roster trees, #1066 node conservation), duplicate-last padding (#1027), BDS/treehash state (#564, #1224) and Kraft-style dyadic allocation (#1375). None proves the exact minimum total (equivalently average) single-leaf authentication-path length over all tree shapes for arbitrary N: the floor F(N), its attainment by balanced splitting, and the perfect-tree case. This prices the per-signature byte cost of Merkle batch signing and of non-power-of-two Merkle key sets exactly.",
+  "research_direction": "Exact byte floors for Merkle-based hash signatures and Merkle batch aggregation on Ethereum.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1439",
+      "relationship": "Path-union extremes for m leaves in a perfect tree (multiproof sizes); we optimise the tree shape for single-leaf paths; no proof imported."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/222",
+      "relationship": "Minimax multiproof floor across full binary roster trees (worst case); we give the exact total/average floor over all shapes; no proof imported."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1027",
+      "relationship": "Duplicate-last padding for non-power-of-two leaf counts (binding); our floor prices the unpadded optimal shape; no proof imported."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/620",
+      "relationship": "Indexed Merkle batch signing keeps SUF-CMA; our result is the matching exact authentication-path size floor; no proof imported."
+    },
+    {
+      "reference": "https://www-cs-faculty.stanford.edu/~knuth/taocp.html",
+      "relationship": "Classical minimum external path length of binary trees (Knuth, TAOCP Vol. 3); we give a self-contained kernel-checked proof in the Merkle-signature setting."
+    }
+  ],
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://www-cs-faculty.stanford.edu/~knuth/taocp.html",
+        "title": "The Art of Computer Programming, Vol. 3",
+        "authors": [
+          "Donald E. Knuth"
+        ],
+        "relationship": "Classical external path length minimum, here formalised for Merkle authentication paths.",
+        "priority_evidence": "Published 1973/1998."
+      }
+    ],
+    "discovery_basis": "Searched merged research titles and open and closed PR titles on this track (through #1447, 14 Dec 2026) for external path, Huffman, unbalanced Merkle, expected path length, complete binary tree, non-power-of-two and path length leaf count; found multiproof/path-union and minimax results (#222, #1439) but no exact total single-path floor over tree shapes. The combinatorics is classical; the contribution is the kernel-checked exact floor in this setting."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/merkle-auth-path-total-length-floor.json",
+    "reproduce": "Run pnp check with --lean. MerkleEpl.result bundles lower, bal_spec, F_pow and small decide checks; axioms are propext, Classical.choice and Quot.sound only."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x318845423d544183fC850B8b5186A5595DD0671F",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Fauzan Hidayatulloh (cruzlxyz) with an AI agent: stated the Merkle authentication-path floor over all tree shapes and wrote and locally kernel-checked the Lean proof.",
+    "agent": {
+      "harness": "grok-bot"
+    }
+  },
+  "limitations": "Classical combinatorics; uniform leaf use for the average interpretation; binary trees only (no higher arity, no multiproof sharing). A general closed form N*k + 2(N - 2^k) is not proved here beyond the recurrence and the power-of-two case."
+}

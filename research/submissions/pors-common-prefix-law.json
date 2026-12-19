@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact common-prefix (shared authentication-path) law for pairs of distinct PORS+FP revealed leaves: 2^(2h-c-2) distribution, moments, support",
+  "claim": "PorsCommonPrefix.result proves, in core Lean 4.36.0 with imports [], the exact common-prefix (shared authentication-path) law for pairs of distinct revealed leaves in a PORS+FP Merkle tree of height h (N = 2^h leaves, each leaf addressed by its root-to-leaf bit path). For two distinct revealed leaves let c be the length of the common prefix of their leaf paths: c = 0 means opposite halves of the tree, c = h-1 means siblings; c is the number of authentication-path sibling nodes the pair shares, so a two-leaf multiproof carries 2h-c nodes. The theorem proves, for every h >= 1: (1) exact distribution: the number of unordered pairs of distinct leaves with common prefix length exactly c is 2^(2h-c-2) for c < h; (2) exact support: the count is positive iff c < h, and zero for c >= h; (3) the distribution partitions all leaf pairs: the counts sum over c = 0..h-1 to C(2^h, 2); (4) exact first moment: the sum of c over all unordered distinct leaf pairs plus (h+1)*2^(h-1) equals 2^(2h-1), so the mean common prefix length is (2^(2h-1) - (h+1)*2^(h-1)) / C(2^h, 2), tending to 1 as h grows; (5) exact second moment: the sum of c*c over all such pairs plus (h*h+2h+3)*2^(h-1) equals 3*2^(2h-1); (6) extremal cases: c = 0 counts 2^(2h-2) cross-half pairs and c = h-1 counts 2^(h-1) sibling pairs; (7) semantic grounding: twice the count equals the length of the filtered explicit enumeration of all ordered pairs of distinct leaf paths of length h with common prefix length c, so the count is over actual leaf pairs, not a recurrence in disguise. Instances: height 10 (N = 1024) has mean common prefix length 0.9902 and mean two-leaf multiproof size 19.01 of a maximum 20; height 16 (N = 65536) has mean 0.9998 and mean multiproof size 31.00 of 32; height 8 (N = 256) has mean 0.9686. Half of all distinct leaf pairs lie in opposite halves and share no authentication-path sibling node at all (probability 2^(h-1)/(2^h-1)), while sibling pairs are the rarest case. This is the exact pairwise sharing distribution that governs authentication-path overlap and multiproof compression between two revealed leaves of one opening.",
+  "novelty": "Checked 2026-12-13 against all 334 open PR titles on the research branch and all 470 credited submission slugs in the research tree at tip d457a14: zero credited hits for common prefix, shared authentication path, or pairwise leaf-pair sharing distribution. The closest record is open PR #976, which proves the per-pair identity that shared sibling nodes equal the common-prefix length and a two-leaf multiproof carries 2h-c nodes; it does not distribute c over random leaf pairs, and states no count, support, partition, or moment law. Credited pors-distinct-parent-law (our own PR #863) distributes the number of distinct level-1 parents of a whole opening, an occupancy count, not the pairwise common-prefix statistic; credited pors-adjacency-law (our own PR #916) distributes adjacent consecutive pairs in leaf order, a positional statistic that cannot see shared ancestors above level 1; open PR #993 gives distinct ancestors at every level (mean, second factorial moment, support), again an occupancy count of the whole opening, not the pair distribution. This is not a parameter sweep: the distribution, support, partition, and both moments hold for every height h and prefix length c, with matching extremal cases at c = 0 and c = h-1.",
+  "prior_art": [
+    {
+      "reference": "post-quantum-signatures open PR #976: XMSS two-leaf shared authentication-path law, shared sibling nodes equal common-prefix length, multiproof carries exactly 2h-c nodes",
+      "relationship": "Closest prior art: it identifies what c means for one given pair (shared sibling count and multiproof size). It does not count how many leaf pairs have each c, and gives no distribution, support, partition, or moments over random pairs, which is exactly what is proved here."
+    },
+    {
+      "reference": "post-quantum-signatures credited pors-distinct-parent-law (PR #863, same author): exact distinct-parent distribution C(m,j)C(j,d)2^(j-d) for PORS+FP leaf openings",
+      "relationship": "Occupancy count of level-1 parents of a whole k-opening. It cannot see common prefixes above level 1 and states no pairwise sharing distribution; the mechanism here is pairwise tree geometry, not subset occupancy."
+    },
+    {
+      "reference": "post-quantum-signatures credited pors-adjacency-law (PR #916, same author): exact adjacency (run) distribution C(k-1,a)C(N+1-k,k-a) for PORS+FP leaf openings",
+      "relationship": "Positional statistic of consecutive revealed leaves in leaf order. Adjacency is the c = h-1 sibling case for consecutive positions only; the full common-prefix distribution over all distinct pairs, including cross-half pairs, is a different statistic with a different proof (first-bit tree split vs run composition)."
+    },
+    {
+      "reference": "post-quantum-signatures open PR #993: PORS+FP distinct ancestors at every level, exact mean, second factorial moment, and support",
+      "relationship": "Whole-opening ancestor occupancy at each level. Neither its mean nor its support determines the distribution of the common prefix length of a random pair of distinct revealed leaves."
+    }
+  ],
+  "research_direction": "Exact pairwise common-prefix sharing distribution for PORS+FP leaf pairs",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Prior-art search on 2026-12-13: fetched all 334 open PR titles (base research) and all 470 credited submission slugs from the research tree at tip d457a14, and searched both for common prefix, shared, pairwise, two-leaf, multiproof, ancestor, sibling, overlap, and related terms. No credited record states a common-prefix pair distribution; the closest records (open PR #976 per-pair identity, open PR #993 distinct ancestors, and our own credited distinct-parent and adjacency laws) are disclosed in prior_art with the distinction for each. The statement was formulated from the first-bit tree-split count and verified by brute force over all leaf pairs for h <= 8 before the Lean proof was written."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/pors-common-prefix-law.json",
+    "reproduce": "Run pnp format on both JSON files, then pnp check research/submissions/pors-common-prefix-law.json, and hosted preflight (Open-Mathematics-Check) for the isolated 6-checker verification. Locally the artifact source compiles with Lean 4.36.0 --trust=0 -DwarningAsError=true in about 7s, zero sorry, axioms exactly propext/Classical.choice/Quot.sound, imports []. Python brute force over all unordered distinct leaf pairs for h <= 8 confirms the distribution 2^(2h-c-2), the partition to C(2^h,2), and both moment identities exactly."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xA28dB82840F325172ED74F9739ec1eCad253B877",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: formulated the exact common-prefix pair distribution with its support, partition, and first and second moments, verified it by Python brute force over all leaf pairs for small heights, wrote the self-contained core-Lean proof (531 lines: first-bit tree-split recursion, closed-form count, exact support, partition to C(2^h,2), moment recursions, extremal cases, and grounding in the explicit ordered-pair path enumeration), and performed the credited-record and open-PR duplication search described in provenance. No third-party proof material is used."
+  },
+  "limitations": "Pairwise tree-geometry law only: leaves are modelled as bit paths in a perfect binary Merkle tree, without hash, tweak, address, or security structure, so it does not prove unforgeability, a QROM bound, or any gas or byte floor, and it claims no new signature parameters. Only pairs of distinct leaves of one tree are distributed; the joint distribution over all pairs of a k-leaf opening, higher-order sharing among three or more leaves, and the total multiproof size distribution for k > 2 are not claimed here (the mean pairwise total for a k-opening follows by symmetry from the pair mean but is not formalised). The per-pair identity that shared sibling nodes equal c is prior art (open PR #976), used only as interpretation. Local verification was Lean 4.36.0 core compilation plus axiom check; the production 6-checker run happens through hosted preflight or the worker."
+}

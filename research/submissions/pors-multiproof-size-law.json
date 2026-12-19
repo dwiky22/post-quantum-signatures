@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact multiproof-size law for PORS+FP revealed leaves: split-convolution distribution, partition, per-level exact mean",
+  "claim": "PorsMultiproofSize.result proves, in core Lean 4.36.0 with imports [], the exact multiproof-size distribution law for revealed leaves of a Merkle tree. A PORS+FP signature reveals k leaves of one height-h tree; the multiproof carries the maximal authentication nodes disjoint from the revealed set. cnt h k s is defined by the exact split recurrence over the two half-trees: cnt (h+1) k s is the convolution over the left-half weight i and left multiproof size a of cnt h i a * cnt h (k-i) (s-a-extra(i,k-i)), where extra is 1 exactly when one half is empty and the other is not, with cnt 0 k s = 1 exactly for k = 0 or 1 and s = 0; this recurrence counts the k-subsets whose multiproof has exactly s nodes (verified against explicit subset enumeration for h = 3, all k). The theorem proves for all h, k: (1) the distribution partitions all openings: the counts sum over s = 0..k*h to C(2^h,k); (2) the exact mean: the total multiproof size over all k-subsets plus negSum h k equals posSum h k, where posSum/negSum are the level sums sum_{d=0}^{h-1} 2^(d+1) * C(2^h-2^(h-d-1),k) and the same with 2^(h-d), i.e. the mean is (1/C(2^h,k)) * sum over levels of (#nodes at the level) * (subsets where the node subtree is empty and its sibling is not). Instances: h = 10, k = 32 has mean multiproof size 135.0552 nodes (support 5..160, mode 136) against the naive 320; h = 8, k = 16 has mean 52.7863 (support 4..64); h = 16, k = 32 has mean 324.332. This is the exact size law of the authentication data a PORS+FP opening must carry, the quantity behind multiproof compression of revealed-leaf signatures.",
+  "novelty": "Checked 2026-12-13 against all 295 open PR titles and all 532 credited submission slugs in the research tree at tip f9bf823: zero hits for a multiproof-size distribution or exact mean over uniform k-subsets. The closest records are open PR #1066, which proves node conservation and Octopus cap-level upper bounds for authCost but no distribution, support, or mean over random openings; credited committee-multiproof-extremes/minimax and d-ary-merkle-octopus-exact, which give extremal/minimax bounds, not the count of openings at each size; and open PR #976 with our credited pors-common-prefix-law (#1016), the two-leaf case, whose size 2h-c-1 is not claimed here as new. Our own credited pors-distinct-parent-law (#863), pors-adjacency-law (#916), and pors-two-opening-overlap-law (#1114) distribute occupancy, positional, and two-opening intersection statistics; none of them is the recursive authentication-node functional of a whole opening, and it is not obtained from any of them by parameter substitution, window shift, complementation, or telescoping. An occupancy/Stirling candidate was rejected internally because open PR #929 already states that law. This is not a parameter sweep: the recurrence, partition, and exact mean hold for every h, k, s.",
+  "prior_art": [
+    {
+      "reference": "post-quantum-signatures open PR #1066: exact Merkle multiproof node conservation, cap-level Octopus/PORS+FP bounds, hypertree budget identity",
+      "relationship": "Closest prior art: conservation identity and upper bounds for authCost of a given leaf set. It does not count how many k-subsets have each multiproof size, and states no distribution, support, or exact mean over uniform openings, which is exactly what is proved here."
+    },
+    {
+      "reference": "post-quantum-signatures credited committee-multiproof-extremes, committee-multiproof-minimax-formal/trees, d-ary-merkle-octopus-exact",
+      "relationship": "Extremal and minimax multiproof bounds for committees/arity variants. Bounds on the worst case do not determine the full size distribution or its mean for a uniform PORS+FP opening."
+    },
+    {
+      "reference": "post-quantum-signatures open PR #976 and credited pors-common-prefix-law (PR #1016, same author): two-leaf shared authentication path, multiproof carries 2h-c nodes",
+      "relationship": "The two-leaf case only. The general-k distribution needs the split convolution over both halves and the per-level empty-subtree indicator mean; the k = 2 size formula is not claimed as new here."
+    },
+    {
+      "reference": "post-quantum-signatures credited pors-distinct-parent-law (PR #863), pors-adjacency-law (PR #916), pors-two-opening-overlap-law (PR #1114), same author",
+      "relationship": "Occupancy, positional, and intersection statistics of openings. None evaluates the recursive authentication-node count of an opening, so none determines this distribution or its mean."
+    }
+  ],
+  "research_direction": "Exact multiproof authentication-node size distribution for uniform PORS+FP openings",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Prior-art search on 2026-12-13: fetched all 295 open PR titles and all 532 credited submission slugs from the research tree at tip f9bf823, and searched both for multiproof, auth, octopus, distribution, mean, and related terms. No record states a multiproof-size distribution; the closest records (open PR #1066 conservation/bounds, credited committee multiproof extremes/minimax, two-leaf #976/#1016, and our own credited distinct-parent, adjacency, and overlap laws) are disclosed in prior_art with the distinction for each. Selection tests recorded before opening the PR: not a routine transform of any credited result of ours, object and technique both differ from our last credited mechanism, and the named non-routine obstacles are the split convolution with the empty-half extra node and the per-level empty-subtree indicator mean via Vandermonde. An occupancy candidate was rejected because open PR #929 already states that law. The statement was verified by brute force over all subsets for h = 3 and by DP for h = 8, 10 before the Lean proof was written."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/pors-multiproof-size-law.json",
+    "reproduce": "Run pnp format on both JSON files, then pnp check research/submissions/pors-multiproof-size-law.json, and hosted preflight (Open-Mathematics-Check) for the isolated 6-checker verification. Locally the artifact source compiles with Lean 4.36.0 --trust=0 -DwarningAsError=true, zero sorry, axioms exactly propext/Classical.choice/Quot.sound, imports []. Python brute force over all subsets for h = 3 (all k) and DP for h = 8, k = 16 and h = 10, k = 32 confirms the distribution, partition to C(2^h,k), support, and the exact mean formula."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xA28dB82840F325172ED74F9739ec1eCad253B877",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: formulated the exact multiproof-size distribution with its split recurrence, partition, and per-level indicator mean, verified it by Python brute force over all subsets for h = 3 and DP for larger parameters, wrote the self-contained core-Lean proof (360 lines: Pascal binomial, Vandermonde convolution, explicit pair-tree split-recurrence counting, grouping lemmas, exact mean by induction on height), and performed the credited-record and open-PR duplication search described in provenance. No third-party proof material is used."
+  },
+  "limitations": "Multiproof-size law only: openings are modelled as uniform k-subsets of the 2^h leaves of one complete binary tree, without hash, tweak, address, or security structure, so it does not prove unforgeability, a QROM bound, or any gas or byte floor, and it claims no new signature parameters. The support statement gives bounds and the zero characterization, not a complete attainability classification of every size between the extremes; the second moment and the joint law over several openings are not claimed. Local verification was Lean 4.36.0 core compilation plus axiom check; the production 6-checker run happens through hosted preflight or the worker."
+}

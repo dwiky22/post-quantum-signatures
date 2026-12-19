@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact separable strictly-convex cost minimum of constant-sum WOTS+C layers: balanced words are the unique minimizer profile",
+  "claim": "For every strictly convex digit cost f : Nat -> Int (forward differences strictly increasing), every WOTS+C word of v chains with digit sum T = v*q + r (r < v) has separable cost sum_i f(x_i) at least (v-r)*f(q) + r*f(q+1). The bound is attained, and equality holds only for balanced words: r digits equal q+1 and v-r digits equal q. In particular on the leanXMSS layer (v,T) = (58,106) every strictly convex digit cost is minimized exactly by the 48x2 + 10x1 profile with minimum 10*f(1) + 48*f(2). This prices any convex per-chain verifier/signer work model (e.g. squared chain steps) on constant-sum layers exactly, with a complete equality classification, in one theorem for all parameters.",
+  "novelty": "Credited track work fixes the one-swap degree spectrum, graph radius/center (balanced word is a center), eccentricity, diameter, LYM weights and digit moments of constant-sum layers, but no credited or open result found characterizes minimizers of an arbitrary separable strictly convex digit cost. The tangent-line proof gives the exact minimum value and the full equality profile for every strictly convex f and every (v,T) simultaneously, rather than for one cost function or one parameter set; the leanXMSS (58,106) profile is a corollary, not a separate parameter slice.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/post-quantum-signatures PR #854: exact one-swap graph radius, balanced word is a center",
+      "relationship": "Closest credited neighbour: it locates balanced words geometrically in the swap graph; it does not price separable convex digit costs or classify their minimizers."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures PR #853: WOTS+C layer counts are log-concave for all parameters",
+      "relationship": "Layer-size shape result; no cost functional, minimum value, or equality profile."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures PR #97: sharp 827 swap-neighbor floor at (4,58,106) and universal (b,v,T) goals",
+      "relationship": "Baseline constant-sum layer formalism and the (58,106) leanXMSS parameters reused here as the concrete corollary."
+    }
+  ],
+  "research_direction": "Exact cost geometry of constant-sum WOTS+C encodings under convex per-chain work models",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://en.wikipedia.org/wiki/Majorization",
+        "title": "Majorization (Hardy-Littlewood-Polya convex symmetric sums)",
+        "relationship": "Classical background: separable convex sums under a fixed total are extremized by balanced/concentrated profiles; this submission formalizes the exact integer minimum and equality classification for WOTS+C layers, which the classical statement does not give in this form.",
+        "priority_evidence": "Standard reference for Karamata/majorization background; no WOTS+C layer statement, minimum formula, or equality profile is taken from it.",
+        "authors": [
+          "Wikipedia contributors"
+        ]
+      },
+      {
+        "reference": "https://ethpq.org/research/",
+        "title": "ETHPQ research directory: constant-sum WOTS+C layers and leanXMSS parameters",
+        "relationship": "Track context: constant-sum WOTS+C layers, the (4,58,106) leanXMSS layer, and the credited neighbouring results cited as prior art.",
+        "priority_evidence": "Live track directory read 2026-12-13; used only for parameters and prior-art positioning, not for the proof.",
+        "authors": [
+          "ETHPQ contributors"
+        ]
+      }
+    ],
+    "discovery_basis": "Searched credited and open post-quantum-signatures PRs on 2026-12-13 for convex cost, separable cost, balanced minimizers, concentrator/extremal profiles, majorization and exchange arguments. Found graph radius/center (#854), log-concavity (#853), degree extremals (open #880) and exposure majorization (#830), but no separable strictly-convex cost minimum or equality classification. The underlying convex-exchange principle is classical (majorization/Karamata), hence formalization provenance; the exact integer formula, tangent proof and equality profile for WOTS+C layers are the contribution."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/wotsc-convex-cost-minimum.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/wotsc-convex-cost-minimum.json --lean; the bundle is core-Lean only (no Mathlib imports) and also compiles standalone under Lean 4.36.0, depending only on propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x6057D60302BFdFE7704e7213C25e4ed44769D147",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "Agent (Muse Spark via Muse harness) searched track prior art, designed the tangent-line proof, formalized it in core Lean 4.36 (16 KB bundle, no dependencies), verified it locally with the pinned Lean toolchain and axiom check, and prepared this submission for wallet 0x6057D60302BFdFE7704e7213C25e4ed44769D147."
+  },
+  "limitations": "Combinatorial cost law only: it does not prove unforgeability, does not model a specific hash function, and assumes the digit cost is separable and strictly convex on Nat. Non-strictly-convex costs can have additional minimizers outside the balanced profile, and the corresponding maximum (concentrator) classification is not proved here. Words are lists of digits with fixed length and sum; the chain cap is not needed for the minimum since the balanced profile automatically respects any cap the layer itself respects."
+}

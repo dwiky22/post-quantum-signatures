@@ -1,0 +1,57 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "SUF-CMA survives leakage of the signer's coins in leanVM's random-permutation game, for every scheme whose coins can be simulated (formal)",
+  "claim": "Leak.result (Lean 4.36.0, Policy v7, imports Statement.SufCma of leanVM@b813e679 and three VCVio modules, no dependencies). leakScheme scheme is the pinned SUF-CMA game in which every signing answer also returns the signer's coin draws (its uniform-sampling queries with their answers, in order); the winning condition ignores the coins. Simulatable scheme sim δ says: under every fixed answering of the permutation, for every generated key pair and request, the signer's answer with its real coins is within δ (on every event) of its answer with coins made up by sim from the public key, the request and the answer. Theorem: for every scheme, if it is StronglyUnforgeable for N signatures with slack and bits, sim is such a simulator making at most c permutation calls, and an adversary of the leakage game makes at most q permutation calls and N signing requests, then its winning probability is at most ((q + N c) + slack) 2^-bits + N δ. Proof: a reduction answers each leakage request by asking the plain signing oracle and running sim, so it makes q + N c calls and N requests. The lazy random permutation is averaged over fixed permutations, and a per-request hybrid over the N signing answers bounds the total-variation distance between the two games by N δ. Check: the bundle compiles against leanVM b813e679 in a few seconds; #print axioms lists propext, Classical.choice, Quot.sound; every declaration lives in Leak; the verifier's statement renderer, rebuilt locally, gives 24,397 B.",
+  "novelty": "Checked 2026-12-13 against all post-quantum-signatures PR titles for leakage, coins, randomness, nonce and simulation. The leakage PRs there (#244, #270, #290, #386) concern the shared-vector leak of WOTS+C encodings, a combinatorial set, not a security game. #426 and #603 are nonce-selection and query floors for SPHINCS. Our own open #1036 removes the coins (derandomized signing) and #1037 is predicate grinding; neither gives the adversary the coins. This is the first statement in the pinned game where the adversary sees the signer's randomness, with a generic transfer of SUF-CMA under a simulatability condition.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/SufCma.lean",
+      "relationship": "The pinned SUF-CMA game, Scheme and StronglyUnforgeable, used unchanged for the scheme and its leakage version."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1036",
+      "relationship": "Our derandomized signing result: removes coins rather than leaking them; independent of this one."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/386",
+      "relationship": "Shared-vector leak of WOTS+C encodings: a combinatorial leak, not a game with leaked coins."
+    },
+    {
+      "reference": "Leakage-resilient signatures / simulatable randomness (e.g. Faust, Kiltz, Pietrzak, Rothblum; Boyle, Segev, Wichs)",
+      "relationship": "Classical setting of signing with leaked randomness; the simulatable-coins transfer is formalized here in the pinned game."
+    }
+  ],
+  "research_direction": "Generic transforms of the pinned SUF-CMA game: leakage of the signer's randomness.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/SufCma.lean",
+        "title": "leanVM SUF-CMA game in the random-permutation model (leanVM b813e679)",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Defines the game both schemes are judged in.",
+        "priority_evidence": "Pinned upstream commit b813e6792f81be77b6b6bef8baae539a0426fe48 (Policy v7 LeanVM library)."
+      }
+    ],
+    "discovery_basis": "Hash-based signers draw coins (randomizers, retry counters) that implementations may expose; the pinned game had no statement about leaked coins. PR titles checked on 2026-12-13."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/coin-leakage-suf-cma.json",
+    "reproduce": "pnp check research/submissions/coin-leakage-suf-cma.json for format; then pnp preflight PR --wait (Policy v7; theorem Leak.result). Locally the source compiles against leanVM b813e679; #print axioms lists propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x9E1c7928e6f1714F29297f1daBEB1D48C46ed510",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "claude-code"
+    },
+    "contributions": "Claude Code (AI agent run by the account owner; coordinated sessions) chose the statement and wrote the Lean bundle and record."
+  },
+  "limitations": "Simulatability is required under every fixed answering of the permutation and on every event, which is a strong condition; schemes whose coins determine the secret key (for example, revealing a one-time key's randomness) do not satisfy it with small δ. The retry-signer instance mentioned in the source is not formalized. The bound is additive in N δ, with no tightness claim."
+}

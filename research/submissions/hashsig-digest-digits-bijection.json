@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "HashSig digestDigits exact: base-4 digit formula, prefix digits fix the digest mod 4^n, 64 digits are a bijection (formal)",
+  "claim": "For pinned leanVM@b813e679 Statement.HashSignatures, HashSigDigitsExact.result proves the exact laws of the shared Winternitz digit map digestDigits (winternitzBits = 2, chainLength = 4), with no hypothesis: (1) digit i of a digest d has value (d.toNat / 4^i) % 4 for every i, and value 0 once i >= 64; (2) for n <= 64, the first n digits of two digests agree iff the digests agree modulo 4^n, so a prefix of the digit word fixes exactly the low 2n bits and nothing more; (3) every digit word of length n <= 64 is realized by some digest; (4) in particular the 64-digit map Digest -> (Fin 64 -> WinternitzDigit) is bijective: every WOTS+C digit word is the digit word of exactly one digest, so counting codewords (for example a target digit sum) over digests is counting them over digit words with no collision and no gap; (5) all 64 digits are 0 iff the digest is 0.",
+  "novelty": "Checked 2026-12-14: operation-name searches (digestDigits, digitSum, chainLength) and concept searches (digestDigits injective, digestDigits surjective, Winternitz digit) across open, closed and merged PRs in post-quantum-signatures, plus the research-branch submission slugs, return no digit formula, prefix-mod characterization, or bijectivity law for HashSig.digestDigits (digestDigits injective/surjective: zero hits). Closest credited work characterizes the leanSPHINCS-specific base2bDigits decoder and its target-sum code (PR #1078), proves scheme correctness and strong-forgery binding that use digestDigits internally (PR #434/#436/#1052), and packs generic digit words mixed-radix (wotsc-digit-byte-packing); none states that the shared pinned digestDigits map itself is a bijection onto digit words, which is the new content here. This is distinct from the author's credited hashsig-codec-truncation-exact (PR #1268), which characterizes littleEndianBytes/digestsPayload/truncateHash, different definitions.",
+  "prior_art": [
+    {
+      "reference": "leanEthereum/leanVM b813e679 formal/Statement/HashSignatures.lean (digestBits, winternitzBits, chainLength, Digest, WinternitzDigit, digestDigits)",
+      "relationship": "Pinned upstream definitions characterized here: the shared base-4 Winternitz digit map of leanXMSS and leanSPHINCS, imported unchanged."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures PR #1078 (sphincs-wots-target-sum-code)",
+      "relationship": "Credited characterization of leanSPHINCS's own base2bDigits decoder (two bits per digit, big-endian within each byte) and its target-sum antichain. This bundle characterizes the different shared digestDigits map (little-endian bit pairs) and its bijectivity, which #1078 does not state."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures PR #1268 (hashsig-codec-truncation-exact)",
+      "relationship": "Author's credited exact laws for the shared byte codec and Truncate_16. Different definitions (littleEndianBytes, digestsPayload, truncateHash); no digit-map law is reused or restated."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures research record wotsc-digit-byte-packing",
+      "relationship": "Credited generic mixed-radix packing of abstract digit words (Fin v -> Fin b) into bytes. This bundle is about the pinned digestDigits function itself: its digit formula, prefix fibers, and surjectivity onto WinternitzDigit words."
+    }
+  ],
+  "research_direction": "Hash-based signatures: exact shared Winternitz digit map (base-4 formula, prefix fibers, Digest/digit-word bijection) for leanXMSS and leanSPHINCS",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/HashSignatures.lean",
+        "title": "leanVM Statement/HashSignatures.lean at b813e679",
+        "relationship": "Source of the exact digestDigits, Digest and WinternitzDigit definitions characterized in this bundle, imported unchanged.",
+        "priority_evidence": "The pinned commit b813e679 is the LeanVM revision in this track's Policy v7 library stack; the definitions are imported from it directly, not transcribed.",
+        "authors": [
+          "leanEthereum contributors"
+        ]
+      }
+    ],
+    "discovery_basis": "Prior-art search on 2026-12-14 over post-quantum-signatures PRs by operation name and concept, plus research-branch submission slugs; closest results are PR #1078, PR #1268 and wotsc-digit-byte-packing, distinguished in prior_art. Search limits: GitHub issue search over titles and bodies, not full artifact text."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/hashsig-digest-digits-bijection.json",
+    "reproduce": "Run pnp format on both JSON files, then pnp check research/submissions/hashsig-digest-digits-bijection.json; hosted Lean verification runs the pinned Policy v7 environment on the signed claim. The proof was also checked locally with Lean 4.36.0 over identical copies of the HashSig digit definitions (axioms: propext, Quot.sound), before submission; the hosted verifier checks the pinned Statement.HashSignatures import itself."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xA4d39308dCE9D9f5B1A722F2423361A4C5F0C53E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    },
+    "contributions": "Agent-authored (Muse Spark, Muse harness) under the direction of the account owner: duplicate and territory scouting across the ethpq tracks, statement design, Lean proof, local Lean 4.36 check of the proof over identical HashSig digit definitions, and submission record. No credited dependency is reused."
+  },
+  "limitations": "This characterizes the shared digit map as written: it does not reprove leanXMSS or leanSPHINCS correctness (merged #434/#436), the leanSPHINCS base2bDigits target-sum code (merged #1078), or any digit-sum distribution; it identifies exactly what a prefix of the digit word fixes (the digest modulo 4^n) and that the full 64-digit word is a lossless, gap-free encoding of the digest, which codeword counting and chain-position binding arguments charge for."
+}

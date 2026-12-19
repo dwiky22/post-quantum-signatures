@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact Smith taxonomy for three-check joint grinding (FORS+C, EIP-7623 zero-byte, WOTS+C)",
+  "claim": "For a hash-based signer that staged-checks three independent conditions per trial (costs a : Fin 3 -> Rat, pass probabilities p : Fin 3 -> Rat in (0,1), failure aborts and retries), the expected work of an ordering (i,j,k) of the three checks is (a i+p i*a j+p i*p j*a k)/(p 0*p 1*p 2). The theorem proves, over Rat with zero self-definitions, importing Statement.LeanSphincs (leanVM@b813e679): for every ordering (i,j,k) of distinct indices, optimality (expected-work numerator at most every other ordering's; the common denominator p 0*p 1*p 2 > 0 makes this equivalent to expected-work optimality) iff the Smith ratios a i/(1-p i) are nondecreasing along it; exact adjacent-swap equality classification; strict Smith order implies the ordering is strictly better than every other; and a Smith-sorted ordering always exists. Concrete instance anchored to leanSPHINCS: FORS+C forced-zero z=16 (pass 2^-16, unit cost), EIP-7623 zero-byte target (pass 2^-8, unit cost), WOTS+C target-sum check priced at leanSPHINCS's chain count Sphincs.chainCount=64 with calibrated median pass rate 1/2: the Smith ratios are strictly increasing in that order, and conditional on Sphincs signing succeeding (KeyGenerationAndSigning.sign = some sig) and verifying (Verification.verify of the keygen public key = true), its exact expected work is 33555072 and the reverse ordering's is 2164326400 (so by the strict part the displayed order is the unique optimum and the reverse is worse by a factor of about 64.5). This is a signer-retry law for the stated staged-check predicate, not a full security reduction and not a signature-size claim, so no 5-tuple (sig_bytes, verifier_hashes, eip7623_total_gas, signing_hashes, q_s) is asserted.",
+  "novelty": "Closest open work is PR #1049, a two-condition Smith iff. This submission is not a restatement of it: it classifies every ordering of three staged checks (optimality iff for each ordering, quantified over distinct Fin 3 indices), adds adjacent-swap equality classification, the strict unique-optimum conclusion, Smith-sorted ordering existence, and a concrete FORS+C/EIP-7623/WOTS+C instantiation anchored to leanSPHINCS (Sphincs.chainCount, sign/verify) with exact optimal-order and reverse-order expected work. The three-check taxonomy and equality cases are grouped in this single submission rather than split.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/post-quantum-signatures PR #1049 (two-condition Smith ordering iff)",
+      "relationship": "Closest prior art: two staged checks only; no three-check six-permutation taxonomy, no equality classification, no FORS+C/WOTS+C/EIP-7623 instantiation. This result extends the ordering law to the joint three-check signer."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures PR #895 (shared-vs-independent grinding counter)",
+      "relationship": "Related grinding-cost accounting, but it does not classify staged-check orderings or Smith-ratio optimality/equality."
+    },
+    {
+      "reference": "W. E. Smith, Various optimizers for single-stage production, Naval Research Logistics Quarterly 3 (1956)",
+      "relationship": "Classical Smith-rule scheduling principle; the contribution is its exact formalization for the three-check joint-grinding retry predicate with equality taxonomy and the concrete hash-signer instance."
+    }
+  ],
+  "research_direction": "Signer retry/grinding laws for WOTS+C and FORS+C staged checks",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.1002/nav.3800030106",
+        "title": "Various optimizers for single-stage production",
+        "authors": [
+          "W. E. Smith"
+        ],
+        "relationship": "Classical Smith-rule ratio ordering for single-stage scheduling; this submission formalizes the analogous exact ordering law for three staged signer checks with independent pass probabilities, including equality classification.",
+        "priority_evidence": "Naval Research Logistics Quarterly 3(1-2), 1956, pp. 59-66; DOI 10.1002/nav.3800030106 establishes 1956 priority for the ratio rule."
+      }
+    ],
+    "discovery_basis": "Prior-art search: scan of 457 open PRs on post-quantum-signatures (2026-11-29..12-14) plus title/body checks for Smith, grinding, retry, FORS, WOTS and EIP-7623 terms. Closest hits were #1049 (two-condition Smith iff) and #895 (shared-vs-independent counter); no three-check six-permutation taxonomy or equality classification was found. The underlying Smith rule is classical (Smith 1956); provenance is therefore formalization, not discovery of new mathematics."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/three-check-joint-grinding-smith-taxonomy.json",
+    "reproduce": "Lean 4.36.0, imports [Statement.LeanSphincs] (leanVM@b813e679): compile the bundle source with that import prepended, lean --trust=0; #print axioms three_check_joint_grinding_smith_taxonomy reports exactly propext, Classical.choice, Quot.sound. Or run pnp check on this record (static) / --lean for isolated verification."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x66471FaABEd41bB26F63511F709c7C2d817CdF92",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formalized and proved the three-check Smith taxonomy and concrete instance in Lean (Rat arithmetic, adjacent-swap difference identities), with AI assistance; no upstream proof dependencies are used."
+  },
+  "limitations": "Model limits: checks are assumed independent with fixed pass probabilities and constant staged costs; correlations between FORS+C, WOTS+C and calldata conditions, counter-dependent costs, and implementation overheads are outside the model. The concrete pass probabilities are a calibrated instance (z=16, zero byte, median target-sum pass 1/2 at leanSPHINCS's 64-chain WOTS+C cost); the sign/verify condition identifies the leanSPHINCS signer whose retry law is priced and no claim is made that the calibrated pass rates are leanSPHINCS's deployed rates. No security reduction, signature-size or gas claim is made."
+}

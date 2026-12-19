@@ -1,0 +1,81 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Six bits suffice and are necessary for any located four-digit erasure in a leanSPHINCS WOTS+C word",
+  "claim": "Retain a tag of the accepted 64-digit radix-four WOTS+C word separately from a buffered codeword. The digits sum to 128. If an arbitrary known interval of four consecutive digits is erased, recover it with one six-bit tag for all 61 starts, including unaligned windows. Use weights 0,1,4,14 repeated by absolute index, sum modulo 46. Each erased window contains each weight once. Order its unknowns by weight as a,b,c,d. Subtract the known contribution from the tag and the known digits from 128. The resulting sum and residue b+4c+14d mod 46 determine exactly one block for an authentic input. Decode by trying at most 256 blocks. Lean proves uniqueness for arbitrary common outside sum and outside tag, and a 44-symbol lower bound for arbitrary tags on a fixed exterior. Hence five bits cannot work, even nonlinearly. The exterior consists of 58 twos and two threes, leaving sum six and 44 possible blocks.",
+  "novelty": "This is a located erasure problem on the accepted codeword space. The same checksum handles every window without knowing the location at encoding time. The earlier two-position detector has a different ambiguity set: its linear index weights collide on 0,2,0,0 versus 1,0,1,0 in one window. Conversely, periodic weights cannot detect arbitrary transfers four positions apart. Beyond the sharp bit bound, the independent finite check eliminates every cyclic linear tag of sizes 44 and 45: subtract the first weight on each fixed sum, permute coordinates, and enumerate distinct nonzero triples. Repeated coefficients already fail on unit vectors. Every local sum extends to 128 with 60 digits. This last alphabet refinement is computational, outside the Lean claim.",
+  "research_direction": "Erasure-resilient representation of the leanSPHINCS WOTS+C constant-sum encoding with an independently stored tag.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e679/crates/lean_sphincs/src/wots.rs",
+      "relationship": "The digit extraction and sum guard define the word to be restored."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e679/crates/lean_sphincs/src/lib.rs",
+      "relationship": "Fixes 64 two-bit digits and target sum 128."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1001",
+      "relationship": "Arbitrary-location pair detection cannot restore a four-coordinate block. The collision above shows why."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1215",
+      "relationship": "Whole-signature threshold sharing addresses missing shares of serialized signatures. We exploit the internal codeword predicate and do not share the signature."
+    }
+  ],
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e679/crates/lean_sphincs/src/wots.rs",
+        "title": "leanSPHINCS encoder",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The digit extraction and sum guard define the word to be restored.",
+        "priority_evidence": "Public pinned source, credited research record, or numbered PR predating this submission."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e679/crates/lean_sphincs/src/lib.rs",
+        "title": "leanSPHINCS constants",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Fixes 64 two-bit digits and target sum 128.",
+        "priority_evidence": "Public pinned source, credited research record, or numbered PR predating this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1001",
+        "title": "Balanced two-digit detection",
+        "authors": [
+          "TJC-66"
+        ],
+        "relationship": "Arbitrary-location pair detection cannot restore a four-coordinate block. The collision above shows why.",
+        "priority_evidence": "Public pinned source, credited research record, or numbered PR predating this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1215",
+        "title": "Signature erasure shares",
+        "authors": [
+          "Track PR contributors"
+        ],
+        "relationship": "Whole-signature threshold sharing addresses missing shares of serialized signatures. We exploit the internal codeword predicate and do not share the signature.",
+        "priority_evidence": "Public pinned source, credited research record, or numbered PR predating this submission."
+      }
+    ],
+    "discovery_basis": "Checked track records and open PRs for erasure, burst, checksum and deletion. Searched modular weights and proved the resulting bit bound independently. No general coding-theory priority claim."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/wotsc-four-digit-erasure-tag.json",
+    "reproduce": "Run pnp check with --lean on the submission. Inspect Burst.result. Lean 4.36.0 with Init passed locally. The independent check tests 15,616 reconstructions and exhausts normalized weights for moduli 44 and 45."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xb8d8a2D3c37E6c30146bDcFa58E1a72D28A1bc77",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Codex searched weights, derived the lower bound, formalized it with the reconstruction lemma, and checked every window."
+  },
+  "limitations": "Applies to a retained accepted digit buffer and an intact tag with a known missing interval. No claim about erasing hash-chain digests, adversarial authenticity, Rust implementation, or shortening the signature. If the digest is available the digits can instead be extracted again. The lower bound uses all predicate-valid words without assuming hash preimages. The periodic reordering and decoder implementation are outside Lean."
+}

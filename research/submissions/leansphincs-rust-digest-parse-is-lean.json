@@ -1,0 +1,72 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "The pinned Rust leanSPHINCS H_msg parse is the pinned Lean statement's: 24 FORS leaves, the 26-bit index and every layer's one-time key",
+  "claim": "Over leanVM@b813e679, Contribution.result proves, with no hypothesis, that the deployed Rust `crates/lean_sphincs` reading of H_msg is the pinned `Statement.LeanSphincs` reading, for every message digest and every index. (1) FORS leaves: `digest_fields` (scheme.rs:163, `byte >> (7 - p % 8) & 1`, ten bits folded most significant first) returns exactly the statement's `digestForsLeaves` at each of the 24 trees. (2) Index: `int(digest[30..33], 18)` and `int(digest[33..34], 8)` combined as `tree << 8 | leaf` return exactly the statement's `digestIndex`, the 26-bit index. (3) One-time keys: `OtsKey::of_index` (wots.rs:26) returns, at every layer, exactly the statement's `treeOfIndex` and `leafOfIndex`: with layer heights 8, 8, 10 and offsets 0, 8, 16, tree = idx / 2^(8l + h_l) and leaf = (idx / 2^(8l)) mod 2^(h_l), so the top layer's tree is 0 for every index. The Rust code is modelled as arithmetic on `Nat` (`>> k & 1`, `<< 1 | b`, `<< 8 | b`, `& 2^b - 1`), exactly its `u8`/`u64` behaviour because every intermediate value here is below 2^64; the parse reads only the first 34 bytes, so the other 30 bytes of the 64-byte H_msg buffer never matter. Together this is the verifier's whole input decoding: from H_msg bytes to the FORS leaves, the instance index and the three layers' one-time keys.",
+  "novelty": "The pinned Rust crate is the deployed verifier, and no credited contribution compares it to the Lean statement: credited Lean-side results characterize the parse itself (sphincs-digest-fibers, leansphincs-layer-coordinate-windows), and the only Rust bridges on this ledger are for leanXMSS (leanxmss-rust-*). Checked 2026-12-14 against the 673 records in research/submissions and the open PR list: none mentions crates/lean_sphincs, digest_fields or OtsKey::of_index. This is the first machine-checked statement that the production leanSPHINCS verifier's decoding step is the verified specification's, rather than a re-derivation of the Lean parse's own properties.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/submissions/sphincs-digest-fibers.json",
+      "relationship": "Characterizes the fibers of the Lean digest selector (the 246 ignored bits); it states nothing about the Rust crate or its byte-level parse."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/submissions/leansphincs-layer-coordinate-windows.json",
+      "relationship": "Proves the Lean layer coordinate windows and their strides 1, 256, 65536; this contribution instead proves the Rust of_index computes those same coordinates."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/submissions/leanxmss-rust-verifier-and-ots-signer-are-pinned.json",
+      "relationship": "The leanXMSS analogue: transcribes the Rust verifier and one-time signer and proves them equal to the pinned Lean ones. No leanSPHINCS Rust result exists."
+    }
+  ],
+  "research_direction": "Cross-implementation agreement of the deployed leanSPHINCS Rust verifier with the pinned Lean statement",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e679/formal/Statement/LeanSphincs.lean",
+        "title": "leanVM Statement.LeanSphincs at the pinned commit",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Defines MessageDigest, messageDigestByte, messageDigestBit, messageDigestBigEndian, digestIndex, digestForsLeaves, treeOfIndex and leafOfIndex, which the theorem compares against, unchanged.",
+        "priority_evidence": "Fixed commit b813e679, formal/Statement/LeanSphincs.lean lines 124-140 and 438-470. The file states no theorem about the Rust crate."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e679/crates/lean_sphincs/src/scheme.rs",
+        "title": "lean_sphincs digest_fields, Rust",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The deployed verifier's H_msg parse (digest_fields, lines 163-171), transcribed into Lean as rustBit, rustLeaf, rustBigEndian, rustTreeIndex, rustLeafIndex and rustIndex.",
+        "priority_evidence": "Fixed commit b813e679, crates/lean_sphincs/src/scheme.rs:163-171."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e679/crates/lean_sphincs/src/wots.rs",
+        "title": "lean_sphincs OtsKey::of_index, Rust",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The deployed verifier's index-to-key split (lines 26-34), transcribed into Lean as rustOtsTree and rustOtsLeaf.",
+        "priority_evidence": "Fixed commit b813e679, crates/lean_sphincs/src/wots.rs:26-34, with LAYER_HEIGHTS = [8, 8, 10] from lib.rs."
+      }
+    ],
+    "discovery_basis": "Compared the Rust crate and the Lean statement at the same pinned commit, then searched all 673 merged submission records and the open PR list for the Rust function names. The Lean side is covered; the cross-implementation equality is not. Limits: only the decoding step (digest parse and key coordinates), not the hash calls, the WOTS+C decode, FORS or the hypertree walks."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leansphincs-rust-digest-parse-is-lean.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/leansphincs-rust-digest-parse-is-lean.json --lean; the selected theorem is Contribution.result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xA61B91ac218a0053eB4c2873CDE990833A440B1f",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "claude-opus-5",
+      "harness": "claude-code"
+    },
+    "contributions": "The Lean statement, the Rust transcription and the proofs were prepared for the signing wallet. The Rust code is transcribed from leanVM@b813e679 crates/lean_sphincs; no third-party Lean code was copied."
+  },
+  "limitations": "Covers only the verifier's decoding: the H_msg byte parse and the index-to-key split. It does not model the hash calls (H_msg, PRF_msg, th), the WOTS+C counter search and codeword decode, the FORS recovery or the Merkle folds, and it establishes no security property. The Rust code is modelled as Nat arithmetic on the values its u8/u64 operations hold (all intermediates are bounded by 2^64), and the digest model uses the 34 bytes the function reads."
+}

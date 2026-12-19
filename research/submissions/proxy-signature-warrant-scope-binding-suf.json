@@ -1,0 +1,73 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Proxy signatures with warrant-scope binding: SUF-CMA preservation with guessing loss and the exact scope-binding necessity dichotomy (formal)",
+  "claim": "Proves Proxy.result in Lean 4.36.0 over the pinned Statement.SufCma (leanEthereum/leanVM@b813e679). Construction: delegator scheme B authorizes scope sc0 (mem sc m = m in scope sc); each signing request draws a fresh proxy key (vk,osk) of proxy scheme O, B signs a warrant on (vk,sc0) binding the proxy public key AND the authorized scope, O signs the message; the answer is (vk,sc0,warrant,t). Verification checks mem (claimed scope) m, the warrant for (vk, claimed scope), and the proxy signature under vk; winning is strong (no logged (message,tuple) pair equals the forgery). Statement, for any SufCma.Schemes B,O with keygen/signing within KB,SB,KO,SO permutation calls, injective warrant/message encodings toB,toO, and winning conditions true on every not-returned forgery: (1) sufficiency with explicit bound: B StronglyUnforgeable up to Q<=2^c signatures and O up to one signature, both securityBits bits, implies the proxy scheme is StronglyUnforgeable up to Q signatures with securityBits-(c+1) bits and slack slack+slack+KB+Q(KO+SB+SO); a forgery splits into a warrant forgery against B (no request returned (vk,scope,warrant)) or a message forgery against a guessed proxy key (request i<Q matched on (vk,scope,warrant), differing on (m,t)), the guessing loss being the c+1 bits; (2) necessity: if the warrant does not bind the scope (verification checks the warrant against the authorized scope sc0 but the message against the claimed scope), any warrant for (vk,sc0) plus a proxy signature on m makes unbound verification deterministically equal pure (mem sc m) for every claimed scope sc, so m outside sc0 accepts under every claimed scope containing m (pure-equality form). Scope binding is therefore necessary and sufficient. Bundle lemmas: Proxy.bounds (two bit levels (q+Q(KO+SO)+slackB)2^-bitsB + Q(KB+q+Q(KO+SB+SO)+slackO)2^-bitsO) and Proxy.exact_bounds (explicit reductions, one O request each). Axioms propext/Classical.choice/Quot.sound only.",
+  "novelty": "No proxy/delegation/warrant/scope result exists on this track: PR title scan over all states (1000 PRs) for proxy/warrant/delegation/scope/delegated signing = 0 relevant hits (one docs PR mentioning scope), and corpus grep of the research branch finds 'proxy' only as gas proxy. Near neighbours differ in kind: online/offline signing (#975) has B sign a fresh one-time key with no delegation or scope semantics and no necessity direction; certificate chains (credited pr-578, cached chain) certify keys upfront with no message-class scope and no scope-escape attack. The new content is the scope as a first-class bound component of the warrant: the split must match on (vk,scope,warrant) jointly (matching on (vk,warrant) alone would let a scope-swapped forgery escape both reductions), the warrant encoding must be injective on pairs, and the deterministic necessity attack showing unbound warrants are scope-escalatable. The result is a dichotomy, not a routine composition: sufficiency and necessity are proved for the same construction.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/SufCma.lean",
+      "relationship": "The pinned SUF-CMA game and StronglyUnforgeable, used unchanged for B, O and the proxy scheme."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/RandomPermutation.lean",
+      "relationship": "runWithRandomPermutation and QueryCostAtMost, over which every probability and cost is stated."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/975",
+      "relationship": "Online/offline signatures (merged): B signs a fresh one-time key, no scope or delegation semantics, no necessity clause; the deferred-key and logging-handler machinery pattern is adapted, the construction and statement are different."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/578",
+      "relationship": "Key certification by a chain; no message-class scope, no warrant, no scope-binding dichotomy."
+    },
+    {
+      "reference": "https://en.wikipedia.org/wiki/Proxy_signature",
+      "relationship": "The classical proxy-signature notion (Mambo-Usuda-Okamoto 1996) with warrants specifying the delegated message space; formalized here in the pinned random-permutation SUF-CMA game."
+    }
+  ],
+  "research_direction": "Delegated/proxy signing with scope-bound warrants in the pinned random-permutation SUF-CMA game",
+  "provenance": {
+    "mode": "formalization",
+    "discovery_basis": "Prior-art search before writing (2026-12-13): PR title scan over all states for proxy/warrant/delegation/scope/delegated signing/proxy signature returned no relevant hits; research-branch corpus grep for proxy/warrant found only gas-proxy mentions. Online/offline #975 and certificate-chain pr-578 read and distinguished (no scope semantics).",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/SufCma.lean",
+        "title": "leanVM SUF-CMA game in the random-permutation model (leanVM b813e679)",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Defines the strong-unforgeability game used for B, O and the proxy scheme.",
+        "priority_evidence": "Pinned upstream commit b813e6792f81be77b6b6bef8baae539a0426fe48 (Policy v7 LeanVM library)."
+      },
+      {
+        "reference": "https://en.wikipedia.org/wiki/Proxy_signature",
+        "title": "Proxy signature (Mambo-Usuda-Okamoto 1996, IEICE Trans. Fundamentals E79-A(9))",
+        "authors": [
+          "Masahiro Mambo",
+          "Keisuke Usuda",
+          "Eiji Okamoto"
+        ],
+        "relationship": "Classical warrant-based delegation notion formalized here.",
+        "priority_evidence": "Published in IEICE Transactions on Fundamentals of Electronics, Communications and Computer Sciences, vol. E79-A, no. 9, September 1996."
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/proxy-signature-warrant-scope-binding-suf.json",
+    "reproduce": "pnp check research/submissions/proxy-signature-warrant-scope-binding-suf.json for format; then pnp preflight PR --wait (imports Statement.SufCma; theorem Proxy.result; no dependencies)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2161258CDde4065182C83A6e792b6e5841cCB7B5",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Defined the warrant-scope-bound proxy scheme and the unbound verification variant, proved SUF-CMA preservation via the (vk,scope,warrant) split with explicit guessing-loss bound, scope enforcement, and the deterministic scope-escape attack for unbound warrants. Written with AI assistance (Muse) under the contributor's direction; all statements checked by the hosted preflight.",
+    "agent": {
+      "model": "claude-opus-5-5",
+      "harness": "openclaw"
+    }
+  },
+  "limitations": "Generic over two SufCma.Schemes; not instantiated for a concrete delegator/proxy pair. A fresh proxy key is drawn per signing request (the warrant is per-request); a single long-lived proxy key with a reusable warrant is not stated, since strong unforgeability then fails by warrant/message recombination across requests. The authorized scope sc0 is fixed per scheme instance; multi-scope delegation is by instantiating per scope. The c+1-bit guessing loss is not shown tight. B and O need strong unforgeability in the pinned CMA game (O for one signature). Costs KB,SB,KO,SO are hypotheses. Classical adversaries only, as in the pinned model."
+}

@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact joint zero/saturated profile census of the WOTS+C constant-sum layer for all parameters",
+  "claim": "Let v,c,S,r,s be natural numbers. In the WOTS+C constant-sum layer {x : Fin v -> Nat | x i <= c for all i, sum_i x i = S} (cap c=b-1, v chains, target sum S=T), let P(v,c,S,r,s) count codewords with exactly r zero digits and s saturated digits (x i = c), and let N(n,T,kappa) count bounded compositions y : Fin n -> Nat with y i <= kappa and sum y = T, where the target T and bound kappa are integers. For c>=1, P = C(v,r)*C(v-r,s)*N(v-r-s, S-s*c-(v-r-s), c-2), with the multiplied factorial form r!*s!*(v-r-s)!*P = v!*N(v-r-s, S-s*c-(v-r-s), c-2) when r+s<=v. For c=0, zero and saturated coincide and P=1 if S=0 and r=s=v, else P=0. One statement covers all natural parameters, including c=0,1, r+s>v and unreachable S; the integer bound kappa=c-2=-1 at c=1 and negative targets are what make the formula exact at the boundary.",
+  "novelty": "This is the exact two-variable joint distribution of zero and saturated digits in the WOTS+C constant-sum layer, in closed form for every parameter choice. It is not a one-coordinate digit histogram (#805/#850, marginals only), not digit moments (#942, summary statistics), and not a palindromic census (#1100, positional symmetry): the full (r,s) table is determined by choosing the zero set and saturated set and identifying the middle block bijectively, after the shift y=x-1, with bounded compositions. The boundary classification is part of the result: at c=0 the naive multinomial formula provably fails because zero and saturated positions coincide, and at c=1 only the integer bound kappa=-1 kills the impossible middle block.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/805",
+      "relationship": "Digit histogram of the constant-sum layer: one-coordinate marginal distribution, not the joint zero/saturated profile table or its closed form."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/850",
+      "relationship": "Digit histogram companion result; marginals can be derived by summing the joint census over r or s, but do not determine it."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/942",
+      "relationship": "Digit moments of the layer; moment summaries, not exact per-(r,s) profile counts."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1100",
+      "relationship": "Exact palindromic census of constant-sum WOTS+C layers; positional symmetry constraint, unrelated to zero/saturated digit counts."
+    }
+  ],
+  "research_direction": "Combinatorics of the constant-sum WOTS+C layer: exact profile distributions and censuses uniform in all parameters.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/730",
+        "title": "Exact triangle count of the constant-sum WOTS+C one-swap graph",
+        "authors": [
+          "banglento"
+        ],
+        "relationship": "Established the constant-sum WOTS+C layer notation used here; this submission counts zero/saturated digit profiles of the layer itself, a different statistic.",
+        "priority_evidence": "Merged pull request #730 in MuncleUscles/post-quantum-signatures."
+      }
+    ],
+    "discovery_basis": "Checked post-quantum-signatures PRs on 2026-12-14 via GitHub search: saturated zero census and WOTS profile census returned no joint zero/saturated profile result (nearest #805/#850 histograms, #942 moments, #1100 palindromic census). Formula verified by exhaustive enumeration over 16,326 parameter cases including c=0,1, r+s>v and unreachable S before formalization; boundary counterexamples to the naive multinomial form are recorded in the proof notes."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/wots-c-zero-saturated-joint-profile-census.json",
+    "reproduce": "Run the pinned verifier on ProfileCensus.profile_census_all; local Lean 4.36.0 compile against pinned Mathlib is clean, axioms only propext, Classical.choice, Quot.sound. Independent exhaustive checks over 16,326 (v,c,S,r,s) cases including all boundary regimes agree with the formula."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xABE9cf52AC05a873d06f27D75519F7376339274a",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Statement design, Lean proof and local compile check, with AI assistance."
+  },
+  "limitations": "Exact profile census of the abstract constant-sum layer only; it does not by itself give signature sizes, hash counts or security bounds for a concrete WOTS+C parameter set, and bounded-composition counts N are left in closed counting form rather than evaluated by inclusion-exclusion."
+}

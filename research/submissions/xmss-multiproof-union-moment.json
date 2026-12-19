@@ -1,0 +1,58 @@
+{
+  "attribution": {
+    "contributions": "Wrote the Lean formalization of the exact first moment of the XMSS multiproof authentication-node union size over all leaf-index tuples, by node-indicator double counting with the exact opposite-subtree region size at each depth.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x33455e66A9072A680c89c99fd6B466dCA124120e"
+  },
+  "claim": "XmssMultiproofUnion.multiproof_union_moment. In a height-h XMSS tree with 2^h leaves, for a leaf-index tuple t : Fin q -> Fin (2^h) let unionSize t be the number of distinct authentication nodes in the union of the q authentication paths (one sibling node per depth 1..h per leaf). Then exactly, summed over all (2^h)^q tuples: sum_t unionSize t = sum_{d=0}^{h-1} 2^(d+1) * ((2^h)^q - (2^h - 2^(h-d-1))^q). Pointwise, unionSize t <= q*h for every tuple, and h <= unionSize t when q>=1. Dividing by (2^h)^q gives the exact expected multiproof node count for uniform independent leaves, hence the exact expected saving against q separate h-node authentication paths, for every h and q with no asymptotics.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/xmss-multiproof-union-moment.json",
+    "kind": "formal",
+    "reproduce": "Run pnp check research/submissions/xmss-multiproof-union-moment.json --lean under Policy v7. Select XmssMultiproofUnion.multiproof_union_moment; its conjuncts are the exact first-moment identity summed over all leaf tuples and the pointwise sandwich h <= unionSize <= q*h."
+  },
+  "kind": "lemma",
+  "limitations": "Uniform independent leaf indices over the full height-h tree; the identity is an exact integer sum over all (2^h)^q tuples, with the expectation obtained by dividing by (2^h)^q. Correlated, stateful-counter, or grinding-biased leaf selection is not modelled, and node hashing/compression costs are not counted.",
+  "novelty": "The open two-leaf shared-authentication-path law (PR 976) gives the shared-node count for exactly two leaves via common-prefix length. No credited or open result gives the exact expected multiproof union size for arbitrary q leaves and height h: a depth-d node is present iff some leaf falls in its opposite subtree of exactly 2^(h-d) leaves, so it is missed by exactly (2^h-2^(h-d))^q tuples, and summing the node indicators over the 2^d nodes at each depth yields the closed form. This prices batch aggregation witness size exactly, including the q=1 (h nodes) and saturation regimes, rather than by union bound.",
+  "prior_art": [
+    {
+      "reference": "XMSS two-leaf shared authentication-path law: shared sibling nodes equal common-prefix length, multiproof carries exactly 2h-c nodes (open on this track, PR 976)",
+      "relationship": "Exactly two leaves, shared-node count via common prefix. The present result is the exact first moment of the union size for arbitrary q and h, summed over all leaf tuples."
+    },
+    {
+      "reference": "XMSS authentication-path sibling uniqueness / completeness (open on this track, PR 988 and PR 837)",
+      "relationship": "Single-path correctness and sibling binding; no batch union-size distribution or expectation."
+    },
+    {
+      "reference": "Exact distinct-leaf moments and variance numerator for q stateless hash-based signatures over M leaves (open on this track, PR 1241)",
+      "relationship": "Distinct leaf indices themselves under stateless reuse; the present result counts distinct authentication nodes in the aggregated multiproof, a different random variable governed by opposite-subtree regions at every depth."
+    },
+    {
+      "reference": "PORS+FP distinct ancestors at every level: exact mean, second factorial moment, and support (open on this track, PR 993)",
+      "relationship": "Distinct ancestors of distinct revealed leaves inside one PORS tree; not the authentication-node union over q XMSS leaf tuples with replacement."
+    },
+    {
+      "reference": "Appending a query removes at most one Merkle helper on any tree shape (open on this track, PR 190)",
+      "relationship": "Incremental helper-count bound when appending one query; not the exact expected union size over all q-leaf tuples in a height-h XMSS tree."
+    }
+  ],
+  "problem": "post-quantum-signatures",
+  "provenance": {
+    "discovery_basis": "Searched open PR titles on post-quantum-signatures (local snapshot of 320 open PRs) and GitHub issue search for multiproof, auth path union, batch auth, union size, q leaves, node count, witness size. Nearest neighbours: two-leaf shared path PR 976, sibling uniqueness PR 988, path completeness PR 837, distinct-leaf moments PR 1241, PORS distinct ancestors PR 993. No exact q-leaf multiproof union-size moment was found. Search is not exhaustive.",
+    "mode": "integration",
+    "sources": [
+      {
+        "authors": [
+          "Wikipedia contributors"
+        ],
+        "priority_evidence": "Classical background; no priority claimed for XMSS.",
+        "reference": "https://en.wikipedia.org/wiki/Hash-based_cryptography",
+        "relationship": "Background on hash-based signatures and Merkle authentication paths; the union-size moment is proved here from first principles by indicator double counting.",
+        "title": "Hash-based cryptography"
+      }
+    ]
+  },
+  "research_direction": "XMSS batch aggregation: exact multiproof authentication-node union size moment",
+  "schema_version": 3,
+  "title": "Exact XMSS multiproof union-size moment for q leaves in a height-h tree, with h <= union <= q*h sandwich (formal)"
+}

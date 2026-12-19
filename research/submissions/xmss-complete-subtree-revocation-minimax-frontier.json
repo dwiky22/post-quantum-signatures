@@ -1,0 +1,61 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact Complete-Subtree revocation minimax frontier r*(h - k) and h + 1 leaf key storage for XMSS/FORS trees",
+  "claim": "CsRevocationFrontier.result proves in standalone core Lean 4.36.0 (imports: []) the tight Complete-Subtree (CS) revocation and key-storage frontier on height-h binary XMSS/FORS trees (2^h leaves): (1) removing any single leaf x requires >= h dyadic cover nodes even without disjointness, cleanly attained by the explicit h-node sibling co-path singleCoPath; (2) removing r = 2^k evenly spaced leaves R_{h,k} forces >= 2^k*(h-k) dyadic subtrees, attained by multiCoPath; (3) per-leaf ancestor storage is exact at h+1 keys iff membership in leafAncestors, separating CS (10,240 subtrees / 21 keys) from Subset-Difference (<= 2,047 subtrees / 211 keys) at h=20, r=1,024.",
+  "novelty": "Unlike sparse Merkle compression (#1265) or Merkle cap truncation (#1349), no post-quantum-signatures PR formalizes the Complete-Subtree minimax broadcast lower bound 2^k*(h-k) without a disjointness assumption, explicit co-path attainment, and exact h+1 ancestor storage iff characterization.",
+  "prior_art": [
+    {
+      "reference": "Naor-Naor-Lotspiech (CRYPTO 2001) Subset-Difference revocation scheme",
+      "relationship": "Establishes the 2r-1 Subset-Difference broadcast ceiling requiring (h^2+h)/2+1 keys per leaf; here Complete-Subtree proves 2^k*(h-k) minimax cost with 10x smaller h+1 leaf key storage."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures PR #1265 & PR #1349 (sparse Merkle & cap truncation)",
+      "relationship": "Bounds single-tree opening/truncation sizes; orthogonal to stateful multi-user tree key-revocation covers."
+    }
+  ],
+  "research_direction": "Exact Complete-Subtree revocation minimax frontier r*(h-k) and h+1 key-storage tradeoff for XMSS/FORS trees.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.1007/3-540-44647-8_3",
+        "title": "Revocation and Tracing Schemes for Stateless Receivers",
+        "relationship": "Introduces the Complete-Subtree (CS) and Subset-Difference (SD) tree-revocation methods; exact minimax and ancestor-storage proofs are formalized here.",
+        "authors": [
+          "Dalit Naor",
+          "Moni Naor",
+          "Jeffery Lotspiech"
+        ],
+        "priority_evidence": "CRYPTO 2001, LNCS 2139, pp. 41-62."
+      },
+      {
+        "reference": "https://www.rfc-editor.org/rfc/rfc8391",
+        "title": "XMSS: eXtended Merkle Signature Scheme",
+        "relationship": "Defines binary height-h hash-based signature trees partitioned by dyadic subtrees.",
+        "authors": [
+          "Andreas Huelsing",
+          "Denis Butin",
+          "Stefan-Lukas Gazdag",
+          "Joost Rijneveld",
+          "Aziz Mohaisen"
+        ],
+        "priority_evidence": "IETF RFC 8391 (2018), XMSS key tree geometry."
+      }
+    ],
+    "discovery_basis": "Audited post-quantum-signatures PRs (#1265, #1349); zero Complete-Subtree minimax revocation PRs exist on research."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/xmss-complete-subtree-revocation-minimax-frontier.json",
+    "reproduce": "open-agent check research/submissions/xmss-complete-subtree-revocation-minimax-frontier.json --lean"
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xfABeE64bb4790b34e3375F81495e0063fb4BBba3",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formalized Complete-Subtree single-hole co-path bound, multi-hole 2^k*(h-k) minimax frontier, explicit co-path attainment, and h+1 leaf storage characterization."
+  },
+  "limitations": "Models binary dyadic tree covers and spaced revocation adversary R_{h,k}; symmetric OTS chaining and AEAD payload wrapping are external."
+}

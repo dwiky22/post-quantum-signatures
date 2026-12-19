@@ -1,0 +1,62 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Truncated WOTS+C digit-sum accumulator: exact forgery threshold is the verifier slack",
+  "claim": "Contribution.result proves the exact forgery threshold for a WOTS+C verifier that checks the constant digit sum only modulo m, for example because it accumulates the sum in a w-bit register with m = 2^w, while still hashing each revealed chain node forward to its endpoint. Fix a layer with digits in [0, c], c = radix - 1, and one honest signature revealing the digit word a. From a, forward hashing reaches exactly the words z componentwise at or above a with every digit at most c, at a cost of sum z - sum a extra forward hashes and with no preimage. Writing slack = (number of chains) * c - sum a, which is exactly the honest verifier forward-hash count on this layer, the theorem proves all of the following for every c, m >= 1, and bounded word a. First, a forgeable word z different from a whose sum is congruent to sum a modulo m exists if and only if m <= slack. Second, every such forgery costs at least m extra forward hashes, and m is attained whenever m <= slack, so the cheapest forgery drops the verifier remaining chain steps from slack to slack - m. Third, at the boundary m = slack > 0 the unique forgeable word different from a is the all-maximum word, so the verifier does zero further chain steps on the forgery. Fourth, the slack values at the deployed parameter sets are machine-checked in the same statement: 68 for leanXMSS (radix, chains, target) = (4, 58, 106), 64 for leanSPHINCS (4, 64, 128), and 150 for SPHINCS- C13 (8, 43, 151). Hence a 6-bit sum accumulator (m = 64) is forgeable at leanXMSS with exactly 64 extra forward hashes, sits exactly on the boundary at leanSPHINCS where the unique forgery is the all-3 word, and a 7-bit accumulator (m = 128) is forgeable at C13, while the minimum safe accumulator widths are 7, 7, and 8 bits. A byte-wide accumulator is therefore safe at all three parameter sets, but only just at C13, and any narrower accumulator packed into a word alongside other fields is provably unsafe. The design rule is exact: accumulator width must exceed log2 of the verifier forward-hash count on the layer. This is a check-soundness threshold for one revealed signature, so it is independent of the signature budget q_s and of the FORS predicate, and it changes no parameter tuple: sig_bytes, verifier_hashes, eip7623_total_gas, and signing_hashes of the named parameter sets are untouched, at both q_s = 2^16 and q_s = 2^20.",
+  "novelty": "Check-weakening forgeries are credited on this track, but the credited instances are single parameter sets or checksum schemes: cutting the FIPS 205 WOTS+ checksum from three digits to two, the WOTS+ constant-checksum carry-wrap barrier, and the sharp cyclic checksum size for balanced two-digit changes. None of them prices the constant-sum accumulator itself. Here the object is the WOTS+C defining check, the digit sum, truncated modulo an arbitrary m, and the answer is a sharp iff threshold in m against the verifier slack, with the exact minimum forgery cost m and the boundary uniqueness, for all chain counts, radices, target sums, and revealed words at once. The threshold quantity slack is not a new parameter: it is the verifier forward-hash count, so the result reads as an exact relation between two quantities a verifier implementer already knows, accumulator width and hash count. The three deployed instantiations show the bound is tight in practice, with leanSPHINCS sitting exactly on the 6-bit boundary. Searches over open, closed, and merged pull requests for accumulator, overflow, truncated sum, modulus, slack, and wrap found no constant-sum accumulator threshold; the nearest neighbours are listed in prior_art and each differs in scheme, check, or scope.",
+  "prior_art": [
+    {
+      "reference": "post-quantum-signatures PR #1046 (merged): cutting the WOTS+ checksum from three digits to two is a forgery at the FIPS 205 parameters, digit sum +256 keeps the truncated checksum",
+      "relationship": "Same genre, different scheme and check: FIPS 205 checksum digits truncated, at one parameter set. Here the WOTS+C constant digit sum itself is checked modulo m, and the threshold is an iff in m versus slack for all parameters, with exact minimum cost and boundary uniqueness."
+    },
+    {
+      "reference": "post-quantum-signatures PR #341 (merged): exact 3-signature WOTS+ constant-checksum simplex exposure and C = 2w - 1 carry-wrap forgery barrier",
+      "relationship": "Checksum based carry-wrap barrier for WOTS+. Here there are no checksum chains; the congruence is on the WOTS+C digit sum, the forgery is pure forward hashing from one revealed word, and the barrier is exactly m > slack."
+    },
+    {
+      "reference": "post-quantum-signatures PR #1001 (merged): sharp cyclic checksum size for balanced two-digit changes in leanSPHINCS WOTS+C",
+      "relationship": "Prices a cyclic checksum against balanced two-digit moves. Here the move set is the full forward-hashing cone above the revealed word, the check is the digit sum modulo m, and the cheapest forgery costs exactly m extra hashes, attained by a greedy capacity allocation."
+    },
+    {
+      "reference": "post-quantum-signatures PR #940 (open): WOTS+C digit-sum residue-class law, layers grouped by sum modulo m are uniform when m divides the radix",
+      "relationship": "Counts layer words by residue class. It says nothing about forgeability from a revealed word. Here the residue condition is intersected with the forward-hashing cone, which is what produces the slack threshold."
+    },
+    {
+      "reference": "post-quantum-signatures PR #1032 (open): WOTS multi-signature forgery frontier, derivable targets are exactly those at or above the componentwise-minimum revealed digits",
+      "relationship": "Gives the reachability cone after several signatures, with the exact constant-sum check in place. Here the cone from one revealed word is intersected with a congruence condition from a truncated check. The same proof applies after r signatures with a replaced by the componentwise minimum of the revealed digits, and the threshold only gets easier for the attacker as exposure grows."
+    }
+  ],
+  "research_direction": "WOTS+C verifier check soundness: exact thresholds for weakened constant-sum checks, priced in forward hashes against the verifier slack",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/main/README.md",
+        "title": "Post-Quantum Signature Aggregation research brief, parameter sets (4, 58, 106), (4, 64, 128), (8, 43, 151)",
+        "authors": [
+          "ETHPQ post-quantum-signatures track"
+        ],
+        "relationship": "Source of the deployed WOTS+C parameter tuples instantiated in the theorem: leanXMSS (radix, chains, target) = (4, 58, 106), leanSPHINCS (4, 64, 128), SPHINCS- C13 (8, 43, 151).",
+        "priority_evidence": "Track README on the main branch, read 2026-12-13."
+      }
+    ],
+    "discovery_basis": "The constant-sum check is what makes WOTS+C verification cheap, and a gas-optimised verifier might accumulate the digit sum in a narrow register packed with other fields. From one revealed word, forward hashing reaches exactly the componentwise-above words inside the digit cap, so the question is when that cone contains a word whose sum is congruent to the target modulo m. The cone sums form the full interval from sum a to the maximum sum, by a greedy capacity allocation, so a congruent sum different from sum a exists exactly when the interval length slack reaches m, the cheapest such sum is sum a + m, and at m = slack the only candidate sum is the maximum, forcing the all-maximum word. Formalized in core Lean 4.36.0 with no imports, no sorry, no native_decide, and no credited dependencies; axioms propext and Quot.sound only, checked locally with the pinned toolchain. The numeric statement was also brute-force checked over all words for chain counts 1 to 4, digit caps 1 to 4, and all moduli up to two past the maximum sum, 18,966 cases with no mismatch, before formalization. Duplication was checked against the titles of the 1,000 most recent pull requests on the research branch and by repository search for accumulator, overflow, truncated sum, modulus, slack, wrap, and forgeable; the nearest neighbours are the checksum-truncation and residue-class results listed in prior_art, none of which states this threshold."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/wotsc-truncated-sum-accumulator.json",
+    "reproduce": "pnp check research/submissions/wotsc-truncated-sum-accumulator.json --lean; locally compiled with Lean 4.36.0, core Lean only, no imports, theorem Contribution.result, no sorry or native_decide, axioms propext and Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x5e952cA180d4F90473b87f0BD1e422e800086157",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: duplication scan of credited submissions and pull requests, threshold derivation, brute-force verification of the statement, Lean formalization, and submission record drafting."
+  },
+  "limitations": "Scope is one WOTS+C layer and one revealed signature, with the verifier still hashing every revealed node forward to its endpoint and checking only the digit sum modulo m. The theorem prices forward hashing only; it does not model a verifier that also truncates chain endpoints, skips chains, or checks a checksum, and it does not claim security of the full signature scheme, which also needs the hash function to behave as a one-way chain function. The multi-signature form follows by replacing the revealed word with the componentwise minimum of the revealed digits, but that form is stated in prose only and is not a separate machine-checked conjunct. Accumulator widths are derived from the machine-checked slack values and powers of two in the statement; the logarithm form of the design rule is prose. No parameter tuple is changed and no gas figure is claimed."
+}

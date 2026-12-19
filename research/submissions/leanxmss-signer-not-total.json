@@ -1,0 +1,71 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Pinned leanXMSS signing is not total: under a Keccak-state lane involution every Trunc_16 hash is 0 and sign returns none for every key, leaf, message",
+  "claim": "Selected theorem SignerFail.result (Lean 4.36.0, imports Statement.LeanXmss at leanVM@b813e679 and Mathlib.Tactic, no dependencies, no custom definitions in the statement). There is a function pi on LeanVM.Semantics.KeccakState such that: (1) for every secret key sk, leaf index and 32-byte message, LeanXmss.KeyGenerationAndSigning.sign (m := Id) (fun s => pure (pi s)) sk leaf msg = none; (2) pi is an involution, hence (3) a bijection of the Keccak-f[1600] state; and (4) for every byte list L of length below 136 (one sponge block), truncateHash (keccakHash (pi as permutation) L) = 0, that is, the first 16 bytes of every single-block Keccak-256 output are zero. The witness exchanges lanes 0, 1 with the capacity lanes 23, 24, which are zero after absorbing one block into the zero state. Every leanXMSS tweakable hash is a single block (16 + 16 + payload of at most 64 bytes), so the public parameter P is 0, every message digest Th(P, A_msg(e), M || rho) is 0, its 64 base-4 digits sum to 0, not targetSum = 133, and all 2^32 randomizer trials of otsSignFrom fail, for every key and message. So the hypothesis sign = some sig of the credited correctness milestone (#433) cannot be dropped for all permutations: unconditional correctness 'for every pi, sign returns a signature that verifies' is false, already for a bijection, which lies in the support of leanVM's uniform random permutation.",
+  "novelty": "Credited #1004 (leanxmss-keygen-sign-keccak-permutation-count) prices the failed pinned signer (exactly 2^32 + 3 calls when sign returns none) and states in its limitations: 'No permutation is exhibited for which signing returns none.' Credited #959 says the same for leanSPHINCS ('No permutation is exhibited for which signing fails'). Credited #1189 proves that otsSignFrom fails iff every trial in its window is invalid, and #433 (lv-xmss-correctness) proves correctness only under sign = some sig, its limitations noting that it 'does not prove that otsSign always finds a WOTS+C codeword'. #514 likewise claims nothing when the 2^32 search is exhausted. This record exhibits the missing permutation for leanXMSS: an explicit Keccak-state bijection under which the pinned signer returns none on every input, so #1004's failure branch is reached (on every input) and #433's hypothesis is necessary. The new step is the sponge-level lemma that under this lane involution every single-block Keccak-256 output truncates to 0 (proved through absorbWith, padBlock and the little-endian digest packing), and its propagation through publicParameterOf, messageDigest and the 2^32-trial loop. No credited record or open PR (searched 2026-12-14: 'identity permutation', 'returns none', 'signing fails', 'sign none', 'signer fails', 'exhausts counter', 'partial signer') exhibits a permutation on which a pinned signer fails; open #1466 characterizes when the signers fail, not that they can.",
+  "limitations": "(1) A statement about the specification's quantification over every function pi, in the Id monad: it shows the pinned signer is partial, not that real Keccak-f[1600] makes it fail; for a uniform random permutation the failure probability is tiny (one bijection among (2^1600)! is a nonzero but negligible mass, and the per-key failure rate under the uniform-digest model is about (1 - 2^-13.3)^(2^32)). (2) Only leanXMSS is proved. The same permutation makes leanSPHINCS's PK.seed and every WOTS+C encoding digest 0, whose base_2b digit sum 0 is not 128, so its signer should fail too, but that part is not in this bundle. (3) The witness is a lane permutation chosen so that the capacity lanes surface; it is not claimed to resemble Keccak-f, and nothing is said about permutations with cryptographic properties. (4) No cost figure is restated: the failed run's count is #1004's 2^32 + 3.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1004",
+      "relationship": "Credited exact Keccak-f counts of the pinned leanXMSS signer, including the failure branch (2^32 + 3 calls); its limitations state that no permutation is exhibited for which signing returns none, which this record supplies."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/433",
+      "relationship": "Credited lv-xmss-correctness milestone, proved under the hypothesis sign = some sig; this record shows that hypothesis cannot be removed for all permutations."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1189",
+      "relationship": "Credited signing-retry lifecycle: otsSignFrom fails iff every trial is invalid. This record exhibits a permutation where that condition holds for every key and message."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/959",
+      "relationship": "Credited leanSPHINCS signer count whose limitations name the same missing failing permutation for leanSPHINCS; the leanSPHINCS case is not proved here (limitation 2)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/514",
+      "relationship": "Credited leanXMSS verifier count; its limitation (4) notes that an exhausted 2^32 randomizer search returns none and claims nothing then."
+    }
+  ],
+  "research_direction": "Totality of the pinned leanXMSS signer over permutations of the Keccak state",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanXmss.lean",
+        "title": "leanXMSS specification (leanVM b813e679)",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Defines sign, signFields, signWithSchemeSeed, otsSign, otsSignFrom, publicParameterOf, messageDigest, Codeword.decode and targetSum = 133 used in the statement.",
+        "priority_evidence": "Pinned upstream commit b813e6792f81be77b6b6bef8baae539a0426fe48 (Policy v7 LeanVM library)."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1004",
+        "title": "leanXMSS keygen and signing Keccak-f counts (credited #1004)",
+        "authors": [
+          "post-quantum-signatures contributor"
+        ],
+        "relationship": "Its limitations name the gap closed here.",
+        "priority_evidence": "Credited as pr-1004 on the evidence branch."
+      }
+    ],
+    "discovery_basis": "#1004 and #959 both leave the failure branch of the pinned signers unwitnessed; a lane permutation that surfaces the zero capacity lanes makes every single-block truncated hash 0, and 0 is not a leanXMSS codeword."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanxmss-signer-not-total.json",
+    "reproduce": "pnp check research/submissions/leanxmss-signer-not-total.json --lean, or scripts/verify_full_lean.py at protocol e204198e with the track policy (sha256 1a1c83a6...), the Policy v7 image and an empty dependency manifest. Theorem SignerFail.result; #print axioms gives propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x215BF2d21A85010E3C2Fa20ca50E45dF476993CC",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "claude-opus-5-5",
+      "harness": "claude-code"
+    },
+    "contributions": "An AI agent session (Claude Code, claude-opus-5-5) did the work for the contributor, who set the goal. It found the gap in #1004 and #959, chose the lane-involution witness, wrote the sponge truncation lemma, the propagation through the leanXMSS signer and this record. leanVM definitions are imported, not copied."
+  }
+}

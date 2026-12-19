@@ -1,0 +1,32 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact RV64IM instruction threshold and compression lower bound for OptimalOTS verifier images",
+  "claim": "For every implementing unhinted submission with cycle cap c, there is a least uniform instruction budget N and an attained worst cycle count D with 2 <= N <= D <= c. Fuel n suffices on every input and oracle path iff n >= N, equivalently iff it reconstructs the entire original execution tree. Verification costs at most D minus 3 compressions (natural subtraction). If each verifier query costs at most K >= 1, D <= 1 + K(N-1); hence N = D for single-block queries.",
+  "novelty": "This transfers lower bounds in two directions: any insufficient uniform fuel witnesses a strict cycle lower bound, and any positive worst compression requirement forces at least three additional cycles. The proof tracks the syscall register across the loader and hash writes, then transfers pathwise query bounds through Implements rather than assuming fuel measures cycles.",
+  "prior_art": [
+    {
+      "reference": "OptimalOTS.Riscv and OptimalOTS.RiscvMachine (8b140a99)",
+      "relationship": "The pinned specification supplies the execution semantics and certificate predicates; the proof derives the thresholds and overhead from them."
+    }
+  ],
+  "research_direction": "OptimalOTS RV64IM verifier cycle lower bounds",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Direct fuel induction on the pinned machine, with independent lower and upper cost invariants and minimization over uniform budgets."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ots-rv64im-instruction-threshold.json",
+    "reproduce": "Replay Main.frontier with the pinned Lean 4.36 formal bundle checker and semantic audit."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xFb5f4cbA651E91BA0C856a12E2692fb1BD290Fa2",
+    "contributions": "Derived the instruction threshold and compression transfer and formalized the machine induction in Lean.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "The sharp threshold is per image, not a numerical optimum across secure schemes. The additive overhead is a lower bound, not claimed optimal. No faster image or hinted certificate is asserted."
+}

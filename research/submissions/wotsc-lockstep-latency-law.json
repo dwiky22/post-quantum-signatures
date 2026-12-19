@@ -1,0 +1,62 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact lockstep latency law and tail counts for batched constant-sum WOTS+C verification",
+  "research_direction": "Proof-friendly WOTS+C verification schedules with one complete signature per lane and whole-chain stage barriers.",
+  "claim": "For n chains of maximum depth h let L be the residual words in {0,...,h}^n summing to W. Draw r=q+1 ordered rows with replacement from L. Each lane may permute its chains and each stage costs the longest chain in the stage. BatchWidth.result proves that sorting each row in descending order minimizes total cost for every batch. It also gives the full distribution of that minimum C from single-row counts.\n\nWrite A_t(x) for the number of depths > t. For m in {0,...,n}^h and S a subset of thresholds, let B(m,S) count x in L with A_t(x)<m_t on S and A_t(x)<=m_t elsewhere. The number with peak vector m is the sum over S of (-1)^|S| B(m,S)^r. For every integer-valued g, the sum of g(C) over all batches equals the sum of that corner count times g(sum m_t) over m. Indicators recover exact tails. No independence across t is assumed.\n\nThe source also proves separate lemmas mean_law and second_law for cheaper first and second raw sums from one- and two-coordinate CDFs. Cell (t,j) is vacant when every lane has A_t<=j. For N=|L| and one-row vacancy counts V_c,V_d,V_cd, jointly hit counts are N^r+V_cd^r-V_c^r-V_d^r. Summing over ordered cell pairs gives the second raw sum. These are unnormalized identities, including empty layers.\n\nFor example, independent exact integer evaluation at n=64, h=3, W=59 (sum-133 signing digits complemented to verification depths), r=8 gives mean 67.06883 stages of unit hash work, standard deviation 1.91623, and 99th percentile 71. One can reproduce these illustrations by weighting each digit histogram by n! divided by its count factorials, taking a multidimensional prefix sum on its A-vector, raising each count to power r, and differencing back on every axis. The numerical example is illustrative. The main theorem certifies optimality and the full distribution identity.",
+  "novelty": "The sorted optimum is an attributed ingredient. Our question is the distribution of the optimum at finite batch width over a fixed full constant-sum layer. Its deterministic total per row conceals random inter-lane stalls. The peak vector is a coordinatewise maximum of dependent threshold counts. We prove its entire law, including strict zero-coordinate corners, and a quadratic-size second-moment alternative that avoids the full shape grid. This directly gives a tail budget test for a proposed layer or batch size. We found single-row support laws, worst-case padding over designed families and intra-signature schedules but no prior track result giving this batch statistic. The proof also works on any finite labelled collection of residual words, so repeated labels can encode integer weights.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/33",
+      "relationship": "Prior one-signature-per-lane lockstep model, sorted alignment and worst-case padding for constrained codebook design. We use the model and reprove the deterministic step before counting random batches."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/35",
+      "relationship": "Improves the worst-case 70-chain capacity bound, a different quantity from the law on a given layer."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/649",
+      "relationship": "Packs many chains of one signature at each depth. Our lane keeps one signature for the whole batch and cannot refill mid-stage."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/862",
+      "relationship": "Counts one word by support size at the first threshold. The maximum over many words at multiple correlated thresholds requires joint lower boxes."
+    },
+    {
+      "reference": "https://patents.google.com/patent/EP3757977A1/en",
+      "relationship": "Prior length-aware grouping for WOTS operations. The contribution here concerns exact work distributions under explicit stage barriers."
+    }
+  ],
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/33",
+        "title": "Determine exact lockstep padding on 71, 72 and 73 hash chains",
+        "authors": [
+          "MuncleUscles"
+        ],
+        "relationship": "The stage-synchronous model and idea of sorted alignment are prior work. We wrote the Lean arguments independently.",
+        "priority_evidence": "Public PR opened on 2026-11-30. Its description gives the model, sorted profiles and padding bounds."
+      }
+    ],
+    "discovery_basis": "We rephrased the sorted depth diagram as a union of threshold cells. An all-lane miss factors by rows even for joint thresholds. Applying mixed finite differences to the all-lane box count yields the full mass function. We checked the research branch, related open PRs and published length-aware scheduling before formulating the claim. The row product law and finite differences are standard tools. Novelty is claimed only for the combined application and formal identities."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/wotsc-lockstep-latency-law.json",
+    "reproduce": "Check BatchWidth.result under the pinned Lean 4.36.0 / Mathlib Policy v7. Its two conjuncts prove optimality and all integer test statistics. BatchWidth.mean_law and BatchWidth.second_law in the same source derive the shorter moment formulas separately."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x9211e2C6cd34a19F4958BA6d54Fd2952B749Fd5b",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "GPT-6",
+      "harness": "Codex"
+    },
+    "contributions": "AI-assisted original Lean formalization, finite differencing, moment derivation and independent numerical checks. We use Mathlib and cite prior scheduling and layer results. No credited proof body or source code was copied."
+  },
+  "limitations": "Work counts synchronized unit steps with one row per lane. Sorting, addressing, memory, and hardware costs are excluded. No mid-stage refill, security proof, implementation speed, gas claim, or new signature parameter tuple is implied. The numerical example is an independent illustration outside the checked theorem. Distribution assumes all ordered batches from the specified layer with replacement. Real encoders may use a different law. Full shape enumeration grows exponentially in h."
+}

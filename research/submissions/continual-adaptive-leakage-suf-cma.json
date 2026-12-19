@@ -1,0 +1,46 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Formal bundle: ContinualLeak.result — SUF-CMA under continual adaptive leakage: total L bits costs at most L bits, every scheme",
+  "claim": "Continual/adaptive leakage extension of merged #1090, whose limitation states verbatim: 'The leakage is bounded and happens once, at key generation. Adaptive or continual leakage during signing is not covered.' Theorem ContinualLeak.result (imports Statement.SufCma, VCVio RandomPermutation Conditioning, VCVio EvalDist Sum; Lean 4.36.0; axioms [propext, Classical.choice, Quot.sound]; no dependencies) works in the pinned Statement.SufCma game: for every scheme, if L <= bits and the scheme is StronglyUnforgeable for N signings with slack and security bits, then every adversary that adaptively interleaves random-permutation queries, signing queries and leakage queries — each leakage query choosing a bit-length l and a leakage computation f of the key pair that may itself sample coins and call the permutation, answered with l bits — with worst-case path costs at most q permutation calls, N signing requests and total leakage L, forges with probability at most (q + slack) * 2^-(bits - L) under runWithRandomPermutation. The proof guesses each leakage answer uniformly, paying exactly 2^l per leakage query by induction on the adversary computation under a fixed permutation, and reduces to the pinned forgeryGame. Python exhaustive adaptive strategies (S=6 secret, two adaptive 1-bit rounds; S=8 one 2-bit round) plus tightness and bound-arithmetic grids: 681,232 checks, FAILS 0.",
+  "novelty": "Rechecked live 2026-12-14 in post-quantum-signatures: search 'continual leakage' returns only merged #1090, search 'adaptive leakage' returns zero hits, and code search for the slug returns zero hits. Merged #1090 leaks once at key generation and explicitly leaves adaptive/continual leakage during signing uncovered; merged #1045 leaks the signer's coins for simulatable-coin schemes. Differentiator in one sentence: #1090 publishes l bits once before signing starts, whereas this record lets the adversary choose each leakage computation adaptively, interleaved with signing and permutation queries, under a total worst-case leakage budget L, for every scheme.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1090",
+      "relationship": "Credited bounded key-leakage SUF-CMA record by PowerVANO (merged, +150): publishing l bits of the key pair once at key generation costs at most l bits of security, for every scheme, in the pinned random-permutation game. Its stated limitation is that adaptive or continual leakage during signing is not covered; this record closes exactly that stated gap with interleaved adaptive leakage queries under a total budget L."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1045",
+      "relationship": "Credited signer-coin leakage record by PowerVANO (merged): SUF-CMA survives leakage of the signer's coins for schemes whose coins can be simulated. That is leakage of signing randomness under a simulatability hypothesis; this record leaks arbitrary adaptively chosen functions of the key pair during signing, with no simulatability hypothesis and a total bit budget."
+    }
+  ],
+  "research_direction": "SUF-CMA leakage resilience in the pinned random-permutation game: continual adaptive leakage during signing",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1090",
+        "title": "SUF-CMA under bounded key leakage in leanVM's random-permutation game: publishing l bits of the key pair costs at most l bits, for every scheme (formal)",
+        "authors": [
+          "PowerVANO"
+        ],
+        "relationship": "Credited one-shot key-leakage record in the pinned Statement.SufCma game; this record extends the same game, guessing reduction and fixed-permutation averaging to leakage queries interleaved adaptively with signing and permutation queries under a total worst-case budget L.",
+        "priority_evidence": "Merged PR #1090 checked live 2026-12-14; its limitation states adaptive/continual leakage during signing is not covered; searches 'continual leakage' and 'adaptive leakage' return no other record."
+      }
+    ],
+    "discovery_basis": "HUNT82 scout identified #1090's verbatim stated limitation (leakage once at key generation; adaptive or continual leakage during signing not covered) as the top gap, with the guessing factor 2^L over total leakage budget L and exhaustive adaptive-strategy Python checks. Novelty was rechecked live before packaging: 'continual leakage' returns only #1090 and 'adaptive leakage' returns zero hits."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/continual-adaptive-leakage-suf-cma.json",
+    "reproduce": "Run pnp check research/submissions/continual-adaptive-leakage-suf-cma.json --lean (pinned Statement.SufCma game; no dependencies; kernel check of ContinualLeak.result)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xF2ED59A574dFDDA9e13cb9baC2ABCb4cB7FC639f",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Statement and Lean proof by Gap Hunter (Muse Spark agent for Lana): continual adaptive leakage SUF-CMA bound in the pinned random-permutation game, closing the stated limitation of merged #1090."
+  },
+  "limitations": "Worst-case total leakage budget L along every adversary path (QueryCostAtMost), not an expected or per-round-average budget; each leakage answer is l bits for the chosen l, and leakage computations may sample coins and call the permutation. The bound is the guessing bound (q + slack) * 2^-(bits - L) inherited from StronglyUnforgeable; no tightness clause is formalized in Lean (Python checks the guessing factor is tight on top-bits leakage). One-shot key-generation leakage is #1090's record and signer-coin leakage is #1045's."
+}

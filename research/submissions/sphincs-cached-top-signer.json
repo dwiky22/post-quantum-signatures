@@ -1,0 +1,53 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "leanSPHINCS top-tree cache: the pinned signer factors through keygen's tree, so a cached signer is identical and costs exactly 271,359 fewer Keccak-f (formal)",
+  "claim": "Selected theorem PQS.SphincsCachedSign.result (Lean 4.36.0, import EthLib.Cryptography.Proofs.LeanSphincs.Permutations at EthLib@7e6e4b91). signCached is the pinned slh_sign_internal (signWithExpandedKey) with key generation's public key fields and top tree passed in instead of recomputed; every other step is the pinned one. (1) In every monad m and for every permutation rho : KeccakState -> m KeccakState, signWithExpandedKey rho key message = keygenInternal rho key >>= fun cache => signCached rho key cache.1 cache.2 message, and signFields rho sk message = expandKey rho sk >>= fun key => keygenInternal rho key >>= fun cache => signCached rho key cache.1 cache.2 message (definitional factorization). So a signer that keeps the cache produced by key generation returns exactly the pinned signatures, byte for byte and including every failure. (2) Over any permutation pi in EthLib's counting monad Counted that costs one call per state, for every expanded key and message, with k := keygenInternal pi key and c := signCached pi key k.value.1 k.value.2 message (let-bound in the statement, so the cached call is stated once): keygen costs 271,361 and keygenInternal 271,359; the pinned signer costs exactly 271,359 + the cost of signCached on that cache, and both return the same value; a returned signature f costs signCached exactly 209,968 + c0 + c1 + c2 permutations (c_l the WOTS+C counter in f.layers l; pinned 481,327 + c0 + c1 + c2 from the expanded key); a failed call costs exactly 73,711 + 2^32, 141,743 + c0 + 2^32 or 209,775 + c0 + c1 + 2^32 according to the first layer whose 2^32-counter search fails. With zero counters the cache removes 271,359 / 481,327 = 56.4% of the permutation work of every signature.",
+  "novelty": "Credited #959 proves the end-to-end permutation counts of the pinned leanSPHINCS key generation (271,361) and signer (481,329 + counters); #638 accounted signing stages. Neither identifies that 271,359 of every signature's calls rebuild key generation's top tree, nor proves that removing that recomputation preserves the pinned signer's output. This record gives the definitional factorization of the pinned signer through a top-tree cache in every monad (so the optimized signer is the pinned function, not a re-implementation), and the exact cost of the cache-keeping signer on success and on each failure exit.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/959",
+      "relationship": "Credited end-to-end Keccak-f counts of pinned leanSPHINCS keygen (271,361) and signing (481,329 + counters). This record splits the signer through key generation's top tree, proves a cache-keeping signer returns identical outputs, and gives its exact cost (209,968 + counters) and failure costs."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/638",
+      "relationship": "Stage accounting for pinned leanSPHINCS signing (closed). No cached signer or output-equivalence."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Proofs/LeanSphincs/Permutations.lean",
+      "relationship": "Counting monad Counted and helper lemmas imported and reused."
+    }
+  ],
+  "research_direction": "Machine-checked, output-preserving optimizations of the pinned leanSPHINCS signer and their exact Keccak-f cost.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanSphincs.lean",
+        "title": "leanSPHINCS specification",
+        "authors": [
+          "leanEthereum/leanVM contributors"
+        ],
+        "relationship": "Defines keygenInternal, keygen, signWithExpandedKey, signFields; signWithExpandedKey recomputes keygenInternal on every call.",
+        "priority_evidence": "Pinned via EthLib 7e6e4b91."
+      }
+    ],
+    "discovery_basis": "Reading the pinned signer showed it starts with keygenInternal; the factorization, cached signer and cost statements were written for this record from the pinned definitions."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/sphincs-cached-top-signer.json",
+    "reproduce": "pnp preflight PR_NUMBER --wait. Selected theorem PQS.SphincsCachedSign.result; axioms propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7DEDE15F9180b54bd3387cDf47be678d565f6BBd",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "cursor"
+    },
+    "contributions": "Produced by an AI coding agent run for the PR author (GitHub DikaCream), who is the contributor of record. The agent wrote the cached signer, statement, proofs and this record; leanVM and EthLib definitions and EthLib count lemmas are imported, not copied."
+  },
+  "limitations": "Counts are calls to the permutation argument of leanVM's specification, not of an implementation. The cache is key generation's top tree (2,047 digests); keeping it is a storage/compute trade-off and the record does not price storage. Counters are data-dependent and their distribution is not bounded here."
+}

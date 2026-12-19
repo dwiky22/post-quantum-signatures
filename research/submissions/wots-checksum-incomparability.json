@@ -1,0 +1,46 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact necessary and sufficient FIPS 205 WOTS+ checksum-digit threshold for hash-chain incomparability",
+  "claim": "WotsChecksumIncomparability.result proves in pure Lean 4.36.0 (zero Mathlib imports, zero external dependencies) the exact necessary and sufficient condition len1 * (w - 1) < w ^ len2 for WOTS+ / FIPS 205 SLH-DSA checksum-appended base-w encodings to form a hash-chain antichain: (1) Sufficiency (universal forgery prevention): for arbitrary base w, message length len1, checksum length len2 with len1 * (w - 1) < w ^ len2, and any two valid base-w messages m1, m2 of length len1, componentwise hash-chain dominance VecLe (wotsEncode w len2 m1) (wotsEncode w len2 m2) implies m1 = m2; (2) Necessity (tightness of the FIPS 205 len2 floor): for every w >= 2 and every len1, len2 with w ^ len2 <= len1 * (w - 1), there constructively exist two distinct valid base-w messages m1 != m2 of length len1 (built via greedyMsg) with identical truncated checksum digits and VecLe (wotsEncode w len2 m1) (wotsEncode w len2 m2); and (3) Exact digit-range and codeword-length soundness: every checksum digit lies in [0, w - 1] and (wotsEncode w len2 m).length = m.length + len2.",
+  "novelty": "Establishes both directions (universal sufficiency and constructive necessity counterexample) of the exact FIPS 205 / RFC 8391 WOTS+ checksum-digit threshold len1 * (w - 1) < w ^ len2 over arbitrary base w >= 2 and arbitrary message length len1 in a single self-contained pure Lean 4.36 theorem with zero Mathlib imports.",
+  "prior_art": [
+    {
+      "reference": "https://csrc.nist.gov/pubs/fips/205/final",
+      "relationship": "FIPS 205 SLH-DSA specifies the WOTS+ base-w checksum encoding with len2 = floor(log_w(len1 * (w - 1))) + 1 whose exact necessary and sufficient incomparability threshold is proved universally here."
+    }
+  ],
+  "research_direction": "Exact necessary and sufficient checksum-digit threshold for WOTS+ and FIPS 205 SLH-DSA hash-chain incomparability.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "authors": [
+          "Andreas Hulsing",
+          "Denis Butin",
+          "Stefan-Lukas Gazdag",
+          "Joost Rijneveld",
+          "Aziz Mohaisen"
+        ],
+        "priority_evidence": "RFC 8391 (XMSS) and FIPS 205 (SLH-DSA) define the WOTS+ checksum encoding whose exact necessary and sufficient len2 incomparability bound is formalized in pure Lean 4.36.0 here.",
+        "reference": "https://datatracker.ietf.org/doc/html/rfc8391",
+        "relationship": "Defines the WOTS+ checksum construction proved tight and incomparable here.",
+        "title": "RFC 8391: XMSS: eXtended Merkle Signature Scheme"
+      }
+    ],
+    "discovery_basis": "Verified in Lean 4.36.0 with zero Mathlib imports and zero sorry; proves both sufficiency and constructive necessity of len1 * (w - 1) < w ^ len2 for WOTS+ incomparability."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/wots-checksum-incomparability.json",
+    "reproduce": "Run pnp preflight PR_NUMBER --wait (or lean on the extracted source under Lean 4.36.0). Zero Mathlib imports, zero dependencies; compiles locally in under 5 seconds with zero sorry and zero warnings."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2EaAc1D3964501b69e348F0B37A08dF19f0Fd7bC",
+    "contributions": "Formulated and proved WotsChecksumIncomparability.result in pure Lean 4.36.0 (universal WOTS+ checksum incomparability, constructive necessity counterexample when w^len2 <= len1*(w-1), and base-w digit-range/length soundness) with AI assistance.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Models WOTS+ hash-chain forgery dominance combinatorially via componentwise base-w digit ordering VecLe; does not include cryptographic hash-function preimage/second-preimage reductions or QROM query bounds."
+}

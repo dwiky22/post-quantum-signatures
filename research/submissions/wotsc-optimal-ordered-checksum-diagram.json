@@ -1,0 +1,81 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Sharp 3696-node ordered decision diagram for the leanSPHINCS WOTS+C encoding test",
+  "claim": "For the 64 radix-4 digits of leanSPHINCS, sum 128 is equivalent to deficit 64 from the all-three word. Each complemented low bit contributes one, each complemented high bit two. Among all fixed permutations of these 128 bits, reading all high bits first minimizes the sum of distinct live residuals over nonterminal cuts: 3696 versus 5588 alternating high/low in digit order. Count one binary test per live residual, with shared free sinks. At cut (l,h) the attainable prefix deficits that can still finish are exactly max(0,l+2h-128) through min(64,l+2h), step two if l=0 or 64, otherwise one. Route each branch by adding its deficit, rejecting unreachable completions and accepting exactly 64 at the end. Equal deficits share their suffix function. Any two different live deficits are separated by a suffix completing one. A live suffix function depends on every remaining bit since flipping any one bit of a completing suffix destroys equality, so no skipping or cross-level sharing improves this count in an ordinary ordered BDD. For k<64 pair cut k with 128-k: each costs at least 1+min(k,32), and for k>32 at least one costs at least 1+k because the intervening gap cannot contain all 64 low bits. The high-first order saturates each pair and the center. Subtract the single accepting terminal.",
+  "novelty": "This gives an analytic variable-order optimum for the actual 128-bit WOTS+C acceptance predicate. A fixed-order table can eliminate 1892 of 5588 binary nodes (33.86%) without changing any accepted digest. The paired-cut argument handles all interleavings without enumerating permutations. Depth-optimal adaptive trees and two-popcount implementations do not provide a shared-node minimum. For a two-child table with 16-bit offsets the difference is 7568 bytes excluding metadata.",
+  "research_direction": "Exact encoding-test representation cost for leanSPHINCS WOTS+C under fixed digest-bit orders.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e679/crates/lean_sphincs/src/lib.rs",
+      "relationship": "Uses V=64 radix-four digits and TARGET_SUM=128. The theorem models the resulting exact encoding predicate."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/48821d16f19bffd275aafaeaa5df3131f693040a/research/submissions/wotsc-adaptive-checksum-probe-frontier.json",
+      "relationship": "Shares the residual-sum state and parity observation. Adaptive tree depth losses count input paths with multiplicity. We minimize distinct live subfunctions across all levels of an ordered DAG; neither depth nor path probability is charged."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/347",
+      "relationship": "The two-popcount test and exact counter search are prior work. We study table size across every fixed permutation of the digest bits."
+    },
+    {
+      "reference": "https://doi.org/10.1109/TC.1986.1676819",
+      "relationship": "Standard ordered Boolean diagram sharing and variable ordering supply the model. The paired-cut certificate specializes to this signature predicate."
+    }
+  ],
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e679/crates/lean_sphincs/src/lib.rs",
+        "title": "leanSPHINCS parameters",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Uses V=64 radix-four digits and TARGET_SUM=128. The theorem models the resulting exact encoding predicate.",
+        "priority_evidence": "Public source predates this submission; see the cited revision, PR or publication."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/48821d16f19bffd275aafaeaa5df3131f693040a/research/submissions/wotsc-adaptive-checksum-probe-frontier.json",
+        "title": "Exact adaptive checksum-probe frontier for leanXMSS and leanSPHINCS",
+        "authors": [
+          "Credited track contributors"
+        ],
+        "relationship": "Shares the residual-sum state and parity observation. Adaptive tree depth losses count input paths with multiplicity. We minimize distinct live subfunctions across all levels of an ordered DAG; neither depth nor path probability is charged.",
+        "priority_evidence": "Public source predates this submission; see the cited revision, PR or publication."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/347",
+        "title": "Deferred codeword materialization",
+        "authors": [
+          "alaminvyn"
+        ],
+        "relationship": "The two-popcount test and exact counter search are prior work. We study table size across every fixed permutation of the digest bits.",
+        "priority_evidence": "Public source predates this submission; see the cited revision, PR or publication."
+      },
+      {
+        "reference": "https://doi.org/10.1109/TC.1986.1676819",
+        "title": "Graph-Based Algorithms for Boolean Function Manipulation",
+        "authors": [
+          "R. E. Bryant"
+        ],
+        "relationship": "Standard ordered Boolean diagram sharing and variable ordering supply the model. The paired-cut certificate specializes to this signature predicate.",
+        "priority_evidence": "Public source predates this submission; see the cited revision, PR or publication."
+      }
+    ],
+    "discovery_basis": "Checked the research branch and open PRs for adaptive probing, decision diagrams, bit-plane order and streaming. Derived the symmetric-cut bound after dynamic programming over bit counts. No exhaustive literature priority claim."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/wotsc-optimal-ordered-checksum-diagram.json",
+    "reproduce": "Run pnp check with --lean. WotsOrder.result proves the residual interval, separation, order validity, exact counts and global minimum."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xb8d8a2D3c37E6c30146bDcFa58E1a72D28A1bc77",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Codex derived the paired-cut certificate, formalized the residual model and proof, and independently checked every cut with subset-sum counts and shortest paths."
+  },
+  "limitations": "Lean proves the count-space theorem including live enumeration, distinguishing completions and the universal order bound. Interpretation as an ordinary ordered binary decision diagram, bit complementation and byte accounting are mathematical explanations outside Lean. No complemented edges, adaptive orders, multi-bit tests, constant-time property, native speedup, hash reduction or Rust refinement claimed. This is a table-size metric only."
+}

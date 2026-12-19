@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact two-opening overlap law for PORS+FP revealed leaves: C(k,j)C(N-k,k-j) distribution, Vandermonde partition, factorial moments",
+  "claim": "PorsTwoOpeningOverlap.result proves, in core Lean 4.36.0 with imports [], the exact two-opening overlap law for PORS+FP revealed-leaf subsets. A PORS+FP signature reveals a k-subset of the N leaves of one Merkle tree; for two independent openings A and B (uniform k-subsets), let j = |A cap B| be the number of leaves revealed by both. Fixing A, the theorem proves for k <= N: (1) exact distribution: the number of k-subsets B with |A cap B| = j is C(k,j) * C(N-k,k-j); (2) exact support: the count is positive iff j <= k and k-j <= N-k; (3) the distribution partitions all openings: the counts sum over j = 0..k to C(N,k) (Vandermonde); (4) exact first moment: the sum of j over all B is k * C(N-1,k-1), so the mean overlap is k^2/N; (5) exact second factorial moment: the sum of j*(j-1) over all B is k*(k-1) * C(N-2,k-2); (6) extremal cases: disjoint openings (j = 0) count C(N-k,k) and the identical opening (j = k) counts exactly 1; (7) semantic grounding: for every indicator pattern p of length N and weight k, the count equals the length of the filtered explicit enumeration of all indicator lists of length N with weight k whose overlap with p is exactly j, so the count is over actual revealed-leaf subsets, not a recurrence in disguise. Instances: N = 1024, k = 32 has mean overlap exactly 1 and disjoint probability 0.3563; N = 256, k = 16 has mean 1 and disjoint probability 0.3446; N = 65536, k = 32 has mean 0.015625 and disjoint probability 0.9845. This is the exact hypergeometric law governing how many leaves two independent PORS+FP openings of one tree reveal in common, the quantity behind leaf-reuse exposure when one tree signs twice.",
+  "novelty": "Checked 2026-12-13 against all 386 open PR titles on the research branch and all 517 credited submission slugs in the research tree at tip 2bf4175: zero hits for hypergeometric, two-opening, or leaf-subset overlap distribution. The closest records are open PR #1018, which gives the mean and attained maximum of subset coverage under FORS reuse but no distribution, support, partition, or factorial moments; and open PR #851, a collision-pair mean/variance law for FORS/XMSS instance reuse, a different model (instance collisions, not the overlap of two revealed-leaf subsets). Our own credited pors-distinct-parent-law (#863) distributes an occupancy count of one opening, pors-adjacency-law (#916) a positional statistic of one opening, and pors-common-prefix-law (#1016) the pairwise tree geometry of two leaves; none of them is the intersection-size distribution of two independent k-subsets, and it is not obtained from any of them by parameter substitution, window shift, complementation, or telescoping. This is not a parameter sweep: the distribution, support, partition, and both factorial moments hold for every N, k, j with k <= N, with matching extremal cases at j = 0 and j = k.",
+  "prior_art": [
+    {
+      "reference": "post-quantum-signatures open PR #1018: exact mean and attained maximum subset coverage under leanSPHINCS FORS reuse",
+      "relationship": "Closest prior art: it bounds/averages coverage under reuse. It does not distribute the overlap size of two independent openings, and states no count, support, partition, or second factorial moment, which is exactly what is proved here."
+    },
+    {
+      "reference": "post-quantum-signatures open PR #851: exact FORS/XMSS instance-reuse collision-pair law, mean, variance, pairwise uncorrelatedness",
+      "relationship": "Collision pairs among reused instances, a different random model from the intersection of two uniform revealed-leaf k-subsets; neither its mean nor its variance determines this distribution."
+    },
+    {
+      "reference": "post-quantum-signatures credited pors-common-prefix-law (PR #1016, same author): exact common-prefix distribution 2^(2h-c-2) for pairs of distinct leaves",
+      "relationship": "Pairwise tree geometry of two leaves of one opening. The overlap of two whole openings is a two-subset intersection statistic with a different proof (Vandermonde plus double absorption vs first-bit tree split)."
+    },
+    {
+      "reference": "post-quantum-signatures credited pors-distinct-parent-law (PR #863, same author) and pors-adjacency-law (PR #916, same author)",
+      "relationship": "Single-opening occupancy and positional statistics. Neither sees a second opening, so neither determines the intersection-size distribution proved here."
+    }
+  ],
+  "research_direction": "Exact hypergeometric overlap distribution for two independent PORS+FP openings",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Prior-art search on 2026-12-13: fetched all 386 open PR titles (base research) and all 517 credited submission slugs from the research tree at tip 2bf4175, and searched both for hypergeometric, overlap, intersection, two-opening, reuse, and related terms. No record states a two-opening overlap distribution; the closest records (open PR #1018 mean/max coverage, open PR #851 collision pairs, and our own credited distinct-parent, adjacency, and common-prefix laws) are disclosed in prior_art with the distinction for each. Selection tests recorded before opening the PR: not a routine transform of any credited result of ours, object and model both differ from our last credited mechanism, and the named non-routine obstacles are the Vandermonde partition and the second factorial moment via double absorption. The statement was verified by brute force over all k-subsets for N <= 10 before the Lean proof was written."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/pors-two-opening-overlap-law.json",
+    "reproduce": "Run pnp format on both JSON files, then pnp check research/submissions/pors-two-opening-overlap-law.json, and hosted preflight (Open-Mathematics-Check) for the isolated 6-checker verification. Locally the artifact source compiles with Lean 4.36.0 --trust=0 -DwarningAsError=true in about 3s, zero sorry, axioms exactly propext/Classical.choice/Quot.sound, imports []. Python brute force over all k-subsets for N <= 10 confirms the distribution C(k,j)C(N-k,k-j), the partition to C(N,k), and both factorial moment identities exactly."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xA28dB82840F325172ED74F9739ec1eCad253B877",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: formulated the exact two-opening overlap distribution with its support, Vandermonde partition, and first and second factorial moments, verified it by Python brute force over all k-subsets for small N, wrote the self-contained core-Lean proof (554 lines: Pascal binomial, absorption, Vandermonde convolution, exact support, extremal cases, and grounding in the explicit indicator-list enumeration for an arbitrary first opening), and performed the credited-record and open-PR duplication search described in provenance. No third-party proof material is used."
+  },
+  "limitations": "Two-opening subset law only: openings are modelled as uniform independent k-subsets of N leaves, without hash, tweak, address, or security structure, so it does not prove unforgeability, a QROM bound, or any gas or byte floor, and it claims no new signature parameters. Only the intersection size of two openings of one tree is distributed; the joint law over three or more openings, the union coverage distribution beyond its affine relation to the overlap, and openings of different sizes are not claimed here. Local verification was Lean 4.36.0 core compilation plus axiom check; the production 6-checker run happens through hosted preflight or the worker."
+}

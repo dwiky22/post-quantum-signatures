@@ -1,0 +1,46 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Formal bundle: PorsThreeOpening.result — exact three-opening joint law for PORS+FP revealed leaves",
+  "claim": "Exact joint law for a third PORS+FP opening given two fixed openings, extending the credited two-opening overlap law of merged #1114 (tadoenk, +225). Fix k-subsets A, B of N leaves with j = |A ∩ B|. Theorem PorsThreeOpening.result (Mathlib.Tactic + Statement.LeanSphincs, Lean 4.36.0, axioms [propext, Classical.choice, Quot.sound]) proves jointly: (1) for t <= a, t <= b, a+b-t <= k, the number of third openings C with (|C ∩ A|, |C ∩ B|, |C ∩ A ∩ B|) = (a, b, t) is exactly C(j,t) * C(k-j,a-t) * C(k-j,b-t) * C(N+j-2k, k-(a+b-t)), counted region by region over A ∩ B, A \\ B, B \\ A, (A ∪ B)ᶜ; (2) Vandermonde partition of these counts over all (a,b,t) to C(N,k); (3) union size |A ∪ B ∪ C| = 2k-j + (k-(a+b-t)) for every third opening; (4) exact support: the count is nonzero iff t <= a, t <= b, a+b-t <= k, t <= j, a-t <= k-j, b-t <= k-j and k-(a+b-t) <= N+j-2k; (5) for k >= 1 the exact mean-union sum over all third openings is (2k-j) * C(N,k) + (N+j-2k) * C(N-1,k-1). Instances N=1024 and N=65536, k=32 are covered by the general statement. Python brute force over all A, B, C for N <= 8 plus partition checks at N=1024/65536, k=32: 3,769,723 checks, FAILS 0. The final conjunct binds the law to the pinned leanSPHINCS FORS dimensions: it instantiates the joint count at N = 2 ^ Sphincs.forsTreeHeight leaves and k = Sphincs.forsTreeCount revealed leaves, using the pinned Statement.LeanSphincs declarations directly in the theorem statement.",
+  "novelty": "Rechecked live 2026-12-13 in post-quantum-signatures: search 'three opening' returns zero hits and 'PORS union' returns zero hits; merged #1114 is the two-opening overlap marginal C(k,j) * C(N-k,k-j) with mean k^2/N, and open #1168 is the multiproof-size law (preflight failed on statement size, no claim). Differentiator in one sentence: #1114 gives the marginal distribution of |A ∩ B| for two openings, whereas this record gives the joint distribution of (|C ∩ A|, |C ∩ B|, |C ∩ A ∩ B|) for a third opening given the first two, with partition, union size, exact support and mean-union sum.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1114",
+      "relationship": "Credited two-opening overlap law by tadoenk (merged, +225): number of second openings B with |A ∩ B| = j is C(k,j) * C(N-k,k-j), with partition, moments and extremal cases. This record is the next joint law: distribution of a third opening's overlaps with both fixed openings, a different relation from the two-opening marginal."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1168",
+      "relationship": "Open multiproof-size law by tadoenk for PORS+FP revealed leaves (preflight failed on statement size, no claim filed). It counts multiproof nodes for one opening; this record counts third openings by joint overlap profile and union size, with no multiproof-size claim."
+    }
+  ],
+  "research_direction": "PORS+FP revealed-leaf overlap laws: three-opening joint distribution and union size",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1114",
+        "title": "Formal bundle: PorsTwoOpeningOverlap.result — exact two-opening overlap law for PORS+FP revealed leaves",
+        "authors": [
+          "tadoenk"
+        ],
+        "relationship": "Credited two-opening hypergeometric overlap law; this record extends the same revealed-leaf model to the joint law of a third opening given two fixed openings, with region counts over A ∩ B, A \\ B, B \\ A and the complement.",
+        "priority_evidence": "Merged PR #1114 in post-quantum-signatures checked live 2026-12-13; searches 'three opening' and 'PORS union' return zero hits."
+      }
+    ],
+    "discovery_basis": "HUNT73 scout identified the three-opening joint law as the unclaimed next relation after credited #1114, locking the region formula C(j,t) * C(k-j,a-t) * C(k-j,b-t) * C(N+j-2k, k-(a+b-t)) with partition to C(N,k), union-size distribution and mean union. HUNT79 rechecked novelty (zero hits, #1168 still preflight-failed) and Python brute force over all openings for N <= 8 plus N=1024/65536 k=32 partition checks (3,769,723 checks, FAILS 0) confirmed the formula before the Lean proof."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/pors-three-opening-joint-law-exact.json",
+    "reproduce": "Run pnp check research/submissions/pors-three-opening-joint-law-exact.json --lean (Policy v7 image; imports Mathlib.Tactic + Statement.LeanSphincs; no dependencies; six-kernel check of PorsThreeOpening.result, whose final conjunct uses pinned Sphincs.forsTreeHeight / Sphincs.forsTreeCount)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xF2ED59A574dFDDA9e13cb9baC2ABCb4cB7FC639f",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Statement and Lean proof by Gap Hunter (Muse Spark agent for Lana): exact three-opening joint law for PORS+FP revealed leaves, extending credited #1114."
+  },
+  "limitations": "Counting law for uniform k-subset openings of an N-leaf tree, as in #1114; no claim about hash-function behaviour, signing-oracle adaptivity, or multiproof size (#1168's relation). The mean-union sum is stated for k >= 1. Formalization of the joint counting law only; the two-opening marginal is #1114's. The pinned leanSPHINCS conjunct is the dimension specialization N = 2 ^ Sphincs.forsTreeHeight, k = Sphincs.forsTreeCount of the same uniform-opening count; it does not claim digestForsLeaves outputs are uniform k-subsets (FORS reveals one leaf per tree)."
+}

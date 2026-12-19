@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "EthLib multiproof hash-call conservation: supplied frontier = verifier hashes + 1, every helper necessary",
+  "claim": "Exact verifier-work budget law for the pinned EthLib Merkle multiproof (EthLib.Cryptography.Merkle.helpers / rebuild.go). Theorem Contribution.multiproof_hash_conservation proves that for every height h and every nonempty antichain `opened` of distinct positions inside the height-h tree, running rebuild.go with a hash that records each call position succeeds and hashes exactly one fewer position than the supplied frontier contains: (helpers h opened).length + opened.length = (hashTrace h opened).length + 1, where hashTrace is the actual list of hash-call positions. The trace is duplicate-free; every hashed position is an internal ancestor of an opened node inside the tree and is neither opened nor a helper; opened ++ helpers h opened is duplicate-free; and every helper is necessary: deleting any single helper q from the supplied frontier makes rebuild return none for every choice of opened and helper values of matching lengths. Hence multiproof size and verifier hash count are exactly interlocked: each additional supplied node buys exactly one fewer verifier hash, and no helper can be dropped. Axioms [propext, Classical.choice, Quot.sound].",
+  "novelty": "The closest credited record, #1609, characterizes the exact supplied-node fiber of a successful rebuild and states in its limitations that helper ordering/minimality and hash-call counting are outside the theorem; this record proves exactly those two missing laws for the pinned helpers/rebuild.go, with the hash-call trace itself as the counted object. Credited #1066 proves an abstract authCost + s.length = hashCost + 1 identity in a sorted-leaf combinatorial model with no imports; it does not anchor to EthLib's helpers.go/rebuild.go, produces no call trace, and has no delete-a-helper failure statement, so it does not yield this result. Open #2110 (helpers ignore opened nodes at or above the root, singleton exact set), #1949 (tape compilation bound 2m-1), #1620 (helper-count support interval) and #1888 (strided multiproof size) are different statements: none counts the actual rebuild hash calls or proves helper necessity.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1609",
+      "relationship": "Exact supplied-node fiber of a successful EthLib multiproof rebuild; its limitations explicitly leave helper minimality and hash-call counting outside the theorem, which this record proves."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1066",
+      "relationship": "Abstract authCost/hashCost conservation in a sorted-leaf model with no imports; no EthLib helpers/rebuild.go anchoring, no call trace, no helper-necessity statement."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2110",
+      "relationship": "Open: helpers ignore opened nodes at or above the root plus the singleton exact set; a set characterization, not a hash-call count or minimality law."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1949",
+      "relationship": "Open: multiproof tape compilation bound 2m-1; an upper bound on compiled size, not the exact supplied-frontier/verifier-hash identity or delete-a-helper failure."
+    }
+  ],
+  "research_direction": "Exact verifier-work budget laws for pinned EthLib Merkle multiproofs: hash-call conservation and helper minimality",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Merkle/Multiproof.lean",
+        "title": "EthLib.Cryptography.Merkle.Multiproof at the pinned Policy v7 commit",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines helpers, helpers.go, rebuild and rebuild.go whose actual hash-call trace, conservation identity and helper necessity are characterized; upstream proves completeness/soundness facts but no hash-call counting or minimality theorem.",
+        "priority_evidence": "Pinned commit 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c is the Policy v7 EthLib revision."
+      }
+    ],
+    "discovery_basis": "Prior-art search over the track corpus (credited full text and open PR titles) for helper count, hash-call counting, helpers length and multiproof size: nearest records are credited #1609 (exact fiber, counting/minimality stated as outside), credited #1066 (abstract conservation, no imports), open #2110, #1949, #1620 and #1888, all distinguished in prior_art. The proof inducts on tree height over the pinned rebuild.go recursion with a recording hash, splitting the opened antichain between the two subtrees; helper necessity follows by descending a hypothetical successful rebuild to the deleted helper, whose subtree then contains no supplied key."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-multiproof-hash-conservation.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-multiproof-hash-conservation.json --lean against Lean 4.36.0 with the pinned Policy v7 libraries."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2E45d546F96a43bCb7Fe1aDb66846cFf5bE197Cc",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Statement and Lean proof: recording-hash trace model of the pinned rebuild.go, height induction splitting the opened antichain across subtrees, conservation identity, trace characterization and delete-a-helper necessity."
+  },
+  "limitations": "This characterizes only the pinned EthLib multiproof verifier's supplied frontier, hash-call positions and helper necessity for a nonempty antichain of opened nodes inside the tree. It proves no hash-function security, no root-value correctness beyond the recorded rebuild succeeding, and proposes no signature parameter set, so no signature 5-tuple or FORS predicate applies; the byte-level reading (16 bytes per supplied node) is an interpretation of the count identity, not a separate formalized claim. Placeholder values are used for the counting trace; necessity is stated for all value choices of matching lengths."
+}

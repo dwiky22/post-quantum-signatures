@@ -1,0 +1,42 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "WOTS chain overshoot period law: an overshot chain element verifies iff the overshoot is a multiple of the minimal period",
+  "claim": "ChainOvershoot.result, core-only. In a Winternitz hash chain the secret start, the signature element at digit d, and the public endpoint are iterates of the chain hash f; the verifier applies the remaining steps for the claimed digit and compares with the endpoint. If the revealed element sits t > 0 steps past the digit position (an overshoot), the verifier's walk lands t steps past the endpoint. Proved: (1) with no injectivity assumed, the overshot element is accepted iff the endpoint itself is a t-periodic point of f; (2) if f is injective, acceptance holds iff the secret start is t-periodic; (3) in the injective case the accepted overshoots are exactly the multiples of a single number, the minimal period of the start -- every period is a multiple of the minimal period, proved by cancelling full turns and forcing the remainder to vanish by minimality; (4) sharpness on the periodic side: for the rotation chain on a cycle of length n > 0, overshoot t is accepted iff n divides t, so every divisor pattern occurs; (5) sharpness on the acyclic side: for the successor chain no positive overshoot is ever accepted.",
+  "novelty": "Credited chain work fixes specific profiles or counts exposure and checkpoint budgets (e.g. pinned walkchain overshoot collapse at specific parameters, chain checkpoint storage/work tradeoff); none characterizes, for an arbitrary chain hash, exactly which overshoots a Winternitz verifier accepts. This work proves the general exact law: acceptance is endpoint periodicity in general, start periodicity under injectivity, and the accepted overshoot set is exactly the multiples of the minimal period, with the rotation family showing every divisor pattern occurs and the successor chain showing the acyclic extreme. No theorem of another record is used.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/617",
+      "relationship": "Open pinned-profile digit-overshoot defect count for specific chain counts; the general period characterization for an arbitrary chain hash is outside it. No theorem of #617 is used."
+    }
+  ],
+  "research_direction": "Hash-chain encoding in one-time signatures: verifier acceptance of overshot chain elements and period structure of the chain hash.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/617",
+        "title": "Pinned WOTS+C digit-overshoot defect count",
+        "authors": [
+          "Credited contributors"
+        ],
+        "relationship": "Counts overshoot defects at pinned parameters; this work formalizes the general exact acceptance law.",
+        "priority_evidence": "Open contribution precedes this formalization."
+      }
+    ],
+    "discovery_basis": "Audited credited submission slugs and open PR titles for overshoot, cycle and periodic topics; only a pinned defect count (#617) touches overshoot, and no record states the minimal-period divisibility law. Winternitz chains are standard; the exact overshoot characterization is this work."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/wots-chain-overshoot-period-law.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 (core only, no imports) and audit ChainOvershoot.result (axioms: propext, Classical.choice, Quot.sound)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xCD9EF000DfB722CB541477c578F1E854F1d35a4E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Muse formalized the WOTS chain overshoot period law for halihalibt (core only, no imports); no theorem of another record is used."
+  },
+  "limitations": "The chain hash is an abstract function on Nat; address tweaks, bitmasks, byte encodings and the checksum digit coupling are outside the theorem, which isolates what the verifier's iterate walk itself accepts. Injectivity is the idealized collision-free model; clause 1 needs no injectivity and shows exactly what replaces it (endpoint periodicity). The FORS predicate / 5-tuple signature-parameter apparatus does not apply: this is a hash-chain verifier acceptance law with no signature parameters or FORS trees in scope."
+}

@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Pinned Nat constructors truncate exactly: makeAddress fibers mod 2^32/2^64, leaf period 1024, trial maps injective on 2^32 attempts",
+  "claim": "Proves pinned_nat_constructor_truncation_aliasing_exact over EthLib@7e6e4b91 (leanSPHINCS and leanXMSS as pinned in the EthLib LeanSphincs Permutations module). (1) Address constructor: makeAddress l t ty kp ch hi = makeAddress l' t' ty' kp' ch' hi' iff l, kp, ch, hi agree mod 2^32, t agrees mod 2^64 and ty = ty'; shifting the five Nat fields by exactly those periods changes nothing, and on the box l,kp,ch,hi < 2^32, t < 2^64 the constructor is injective in all six fields. Every pinned hash domain and keygen domain address has layer word < 3, tree word < 2^26, key-pair word < 1024 and type word <= 7 (keygen types exactly 5 or 6), so those fields never truncate; the only unbounded Nat fields, node/forsNode height and node index, enter exactly as height mod 2^32, nodeIndex mod 2^32 and forsTreeIndex mod 2^32. (2) Leaf constructors: leafOfNat v and forsLeafOfNat v both have value v mod 1024, each is periodic with exact period 1024, equality holds iff the arguments agree mod 1024, the value equals v iff v < 1024, and every tree leaf index is hit from below 1024. (3) Signer trial maps: the leanSPHINCS encoding counter BitVec.ofNat counterBits a equals that for b iff a and b agree mod 2^32, hence distinct counters on the whole encodingAttemptLimit = 2^32 search range; the leanXMSS randomizer base + BitVec.ofNat digestBits a equals that for b iff a and b agree mod 2^128, hence distinct randomizers on the whole randomizerAttemptLimit = 2^32 trial range, and the randomizer value is base.toNat + a with no wrap iff base.toNat + a < 2^128.",
+  "novelty": "Closest credited work is the leanSPHINCS ADRS domain/hypertree specification record (which address values each domain takes), the hash-input framing record (injectivity of framed/key-derivation/PRF_msg inputs), the signing-retry lifecycle and canonical OTS signer records (least admissible counter/trial), and the finite-counter alias record (counter digests in a uniform model). None states the exact fibers, periods or box injectivity of the pinned Nat constructors makeAddress, leafOfNat and forsLeafOfNat, the exact mod-2^32 entry of the unbounded node/forsNode fields, or the injectivity and wrap law of the two signer trial maps on their attempt ranges. That constructor-level truncation/aliasing law is the new step; adjacency to the ADRS, framing and retry records is disclosed.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/post-quantum-signatures record leansphincs-adrs-domain-hypertree-spec",
+      "relationship": "Closest credited work: ADRS layout, domain values and hypertree coordinates. This result proves the Nat constructor makeAddress has exactly the congruence-class fibers mod 2^32/2^64 with box injectivity, and that pinned domain fields lie in the no-truncation box except the unbounded node/forsNode fields, whose exact truncation is stated."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures records sphincs-hash-input-framing, leanxmss-leansphincs-signing-retry, leansphincs-canonical-ots-signer, wotsc-finite-counter-alias-law",
+      "relationship": "Credited input framing injectivity, least-counter/trial retry lifecycle, canonical signer and model-level counter aliasing. This result adds the exact trial-map fibers: counter equality iff agreement mod 2^32, randomizer equality iff agreement mod 2^128, injectivity on both 2^32 attempt ranges and the exact randomizer wrap iff; no retry or framing law is reclaimed."
+    },
+    {
+      "reference": "Open PRs #1407 (leanXMSS tweakFields modulo laws), #1555 (ADRS field packing), #1567 (ADRS field omission fibers), #1208 (ADRS canonicality padding fibers)",
+      "relationship": "In-flight adjacent address work, disclosed. The leanXMSS tweakFields constructor is deliberately excluded here because #1407 covers its modulo laws; this result is about the leanSPHINCS makeAddress/leaf constructors and the two signer trial maps, not ADRS byte packing, field omission or padding canonicality."
+    },
+    {
+      "reference": "Queued pq-pinned-hash-input-length-rate-census, pq-pinned-signer-keygen-hashed-byte-volume, pq-pinned-signer-keygen-critical-path-depth, pq-pinned-hash-output-truncation-census, pq-pinned-hash-input-zero-byte-census, pq-sphincs-fors-tree-index-address-bijection",
+      "relationship": "Same-scheme length, volume, depth, output-truncation, zero-byte and FORS index-range quantities, disclosed for anti-splitting judgment. Constructor fibers/periods and trial-map injectivity are a distinct structural quantity."
+    }
+  ],
+  "research_direction": "Pinned leanSPHINCS/leanXMSS constructor arithmetic: exact truncation fibers, periods, box injectivity and signer trial-map aliasing.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "authors": [
+          "ethereum"
+        ],
+        "priority_evidence": "Pinned at EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c per Policy v7.",
+        "reference": "https://github.com/ethereum/EthLib",
+        "relationship": "Proof developed against the pinned EthLib LeanSphincs Permutations module and the leanVM Statement leanSPHINCS/leanXMSS definitions it imports.",
+        "title": "EthLib formal Ethereum library"
+      }
+    ],
+    "discovery_basis": "Screened post-quantum-signatures research tree (1,391 paths, 693 submission records; no Nat-constructor truncation or aliasing record, closest slugs leansphincs-adrs-domain-hypertree-spec, sphincs-hash-input-framing, leanxmss-leansphincs-signing-retry, wotsc-finite-counter-alias-law) and PR searches on 2026-12-14: makeAddress, leafOfNat and forsLeafOfNat each 0 hits, combined search 0 hits; open PR titles swept (pages 1-6) with adjacent #1407/#1555/#1567/#1208 disclosed. Proof written independently against the pinned EthLib checkout; competitor code not read, metadata only."
+  },
+  "evidence": {
+    "artifact_path": "research/artifacts/pq-pinned-nat-constructor-truncation-aliasing-exact.json",
+    "kind": "formal",
+    "reproduce": "Run the trusted open-agent check research/submissions/pq-pinned-nat-constructor-truncation-aliasing-exact.json"
+  },
+  "dependencies": [],
+  "attribution": {
+    "contributions": "Wrote the complete Lean proof: BitVec.ofNat equality iff congruence, makeAddress fiber iff, period shift and box injectivity, pinned hash/keygen domain field ranges by constructor cases, node/forsNode truncation formulas, leafOfNat/forsLeafOfNat mod-1024 value, equality iff, period, identity iff and surjectivity, encoding-counter fiber and attempt-range injectivity, and randomizer trial fiber, attempt-range injectivity and wrap iff.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x6510d6C38bD9eA919dd72152bE19FbEBa756A958"
+  },
+  "limitations": "This is a constructor-level exact law about the pinned Nat-to-field maps (makeAddress, leafOfNat, forsLeafOfNat) and the two signer trial maps as they appear in otsSignFrom. The deployed scheme feeds makeAddress in-range fields except for the unbounded node/forsNode height and node-index fields, whose exact mod-2^32 entry is stated; no claim is made that out-of-range inputs arise in signing or verification. The leanXMSS tweakFields constructor is excluded (open PR #1407). No hash-input distinctness, permutation count, byte volume, gas, correctness or security statement is claimed."
+}

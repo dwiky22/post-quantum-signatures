@@ -1,0 +1,67 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Fault-tolerant FORS verification collapse: each tolerated root mismatch deletes one tree from the forgery exponent",
+  "claim": "ForsFault.result proves, for a FORS instance with k Merkle trees of t leaves each (t=2^a in FORS), revealed leaf sets S i, and a verifier that accepts iff at least k-f of the k recomputed roots match the public roots (f tolerated mismatches): (1) both directions: a digest is forgeable from realizable root-match vectors (tree i can match exactly when its selected leaf was revealed, the ideal-hash/no-preimage model) iff at least k-f selected leaves were revealed; (2) with A=t^r-(t-1)^r (per-tree hit probability p=A/t^r=1-(1-1/t)^r after r uniform signatures; p=1-(1-2^(-a))^r at t=2^a) and C the number of forgeable histories out of t^(k(r+1)), for f<=k and 1<=t the exact count C=sum_{j=k-f}^k C(k,j)(tA)^j(t(t-1)^r)^(k-j), i.e. forgery probability P_f=C/t^(k(r+1))=sum_{j=k-f}^k C(k,j)p^j(1-p)^(k-j), and in cleared denominators A^(k-f)t^(k(r+1))<=C(t^r)^(k-f), i.e. p^(k-f)<=P_f. Against the honest law P_0=p^k (the f=0 count formula) and p in (0,1) for t>=2, r>=1, every f>=1 gives P_f>=p^(k-f)>p^k: each tolerated fault deletes exactly one tree from the security exponent, so exact-match verification is necessary to retain the k-tree exponent. Plain k-tree FORS predicate with altered verifier semantics, not a parameter floor and not signer-side FORS+C omission.",
+  "novelty": "No credited record or open PR on this track studies tolerated-mismatch (approximate/threshold) FORS verification semantics; a same-day check of 323 open PR titles found no fault-tolerant/approximate/mismatch verifier work. Credited FORS recombination forgery proves revealed openings forge against the honest all-k-roots verifier; subset-resilience and occupancy laws count honest-verifier exposure; FORS+C last-tree omission is signer-side forced-zero bits plus grinding under exact verification of the remaining trees. The distinct obstacle here is verifier fault tolerance: the exact characterization shows the forgery probability is the binomial tail above k-f hits, sandwiched between p^(k-f) and 2^k p^(k-f) against the honest p^k, so f>=1 strictly enlarges the forgeable set and costs exactly f trees of exponent regardless of parameters. Relevant to aggregation/batch circuits and hardware verifiers for leanSPHINCS/FORS+C, where a shortcut or faulty root comparison that tolerates mismatches silently collapses few-time security.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/submissions/leansphincs-fors-recombination-forgery.json",
+      "relationship": "Credited: openings copied tree by tree forge against the pinned honest verifier, needing every tree's selected leaf revealed. The present result changes verifier semantics to tolerate f mismatched roots and characterizes the resulting exponent loss exactly."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/submissions/pors-fors-subset-resilience.json",
+      "relationship": "Credited honest-verifier subset-resilience comparison for PORS versus k-tree FORS. No tolerated mismatches; the present binomial tail is over hit counts under a fault-tolerant acceptance rule."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/submissions/fors-plus-c-last-tree-omission.json",
+      "relationship": "FORS+C last-tree omission is signer-side: forced-zero digest bits and grinding, with exact verification of the remaining k-1 trees. Here the signer is unchanged and the verifier itself tolerates f root mismatches on the plain k-tree predicate."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/348",
+      "relationship": "Open: exact FORS/FORS+C multi-signature box exposure and occupancy counting under honest verification, with no verifier model. The present result adds the fault-tolerant acceptance rule and its exact probability law."
+    },
+    {
+      "reference": "https://eprint.iacr.org/2019/1086",
+      "relationship": "SPHINCS+ specification defining FORS: k trees, one revealed leaf and authentication path per tree, verification recomputes all k roots. The fault-tolerant variant and collapse law are new here."
+    }
+  ],
+  "research_direction": "Multi-query FORS/FORS+C security under verifier faults: exact exponent loss from tolerated root mismatches in batch/hardware verification",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://eprint.iacr.org/2019/1086",
+        "title": "SPHINCS+: Submission to the NIST Post-Quantum Project",
+        "authors": [
+          "Bernstein",
+          "Hulsing",
+          "Kolbl",
+          "Niederhagen",
+          "Rijneveld",
+          "Schwabe"
+        ],
+        "relationship": "Standard FORS model: k Merkle trees of 2^a leaves, digest-selected leaf per tree, all roots recomputed and compared at verification.",
+        "priority_evidence": "Published NIST PQC specification."
+      }
+    ],
+    "discovery_basis": "Derived the exact hit-set counting, binomial tail probability, and fixed-subset lower bound for tolerated-mismatch verification from first principles; proved all parts in Lean 4.36.0 with no sorry, no native_decide, and no external submission dependencies."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/fors-fault-tolerant-verifier-collapse.json",
+    "reproduce": "Run pnp check research/submissions/fors-fault-tolerant-verifier-collapse.json on the pinned verifier, and pnp preflight on the PR for the hosted 6-checker run. Selected theorem: ForsFault.result. Dependencies are empty."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xE6538A0303363Ec0eaA8F232A52236e03703442d",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formulated the fault-tolerant FORS verifier model and proved the exact characterization, exact history count, and exponent-collapse lower bound in Lean 4.36.0 with Muse.",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    }
+  },
+  "limitations": "Ideal-hash model: a tree root can be matched exactly when the selected leaf was revealed (no hash preimage/collision search, no authentication-path byte accounting). Signing and fresh digests are uniform and independent per tree; adaptive message choice, grinding over digests, hypertree/WOTS+C layers, and QROM effects are not modeled. The upper bound carries a 2^k factor; the exact tail formula is the sharp statement. This does not claim deployed verifiers tolerate mismatches, only the exact cost if one does."
+}

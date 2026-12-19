@@ -1,0 +1,66 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact wire-format bijection for pinned leanXMSS and leanSPHINCS keys and signatures: parse and serialize are inverse at 1556 and 7740 bytes (formal)",
+  "claim": "Contribution.result is stated over the pinned leanVM@b813e679 leanXMSS and leanSPHINCS objects (imports Statement.LeanXmss and Statement.LeanSphincs): PublicKeyFields, SignatureFields, toPublicKey, toSignature, toBytes, PublicKey.fields, Signature.fields, ForsTreeOpening.ofBytes, LayerSignature.ofBytes, and the shared HashSig littleEndianBytes/ofLittleEndianBytes, digestsPayload/digestsOfPayload and Sphincs bigEndianBytes/ofBigEndianBytes codecs. Zero custom definitions in the statement. For arbitrary untrusted inputs it proves the exact wire-format bijection of both schemes in one bundle: (1) generic codecs are exact inverses at every width: little-endian and big-endian encode/decode for every n and every value, decode/encode for every byte list of length n, and digest-payload pack/unpack for every digest count and every payload of length 16n; (2) leanXMSS: fields(toPublicKey f) = f and toPublicKey(fields pk) = pk for every field record and every 32-byte public key, fields(toSignature f) = f and toSignature(fields sig) = sig for every field record and every signature, toSignature is injective, every serialized signature is exactly 1556 bytes and signatureByteCount = 1556; (3) leanSPHINCS: the same two-sided inverse for 32-byte public keys, for FORS tree openings at exactly 176 bytes in both directions, for hypertree layer signatures at exactly layerSignatureByteCount bytes in both directions (1156, 1156 or 1188 by layer), and for full signatures in both directions with toSignature injective, every serialized signature exactly 7740 bytes and signatureByteCount = 7740. Canonical statement size 6,586 of 32,768 bytes; axioms exactly propext, Classical.choice, Quot.sound; no sorry or native_decide.",
+  "novelty": "New versus credited and open records: the correctness milestones #435/#466 (leanSPHINCS) and the leanXMSS path-completeness records #837/#500 work at the field level and never characterize the byte wire format; #927 proves a parse/pack roundtrip for the FIPS 205 SLH-DSA wire layout, a different scheme whose objects are not the pinned leanXMSS/leanSPHINCS ones; #783 is an EthLib ByteOrder round-trip for ADRS words; #625 counts distinct Keccak queries of the leanXMSS verifier; #953/#964/#987/#999 are single-function fibre, domain-separation and address laws. No record states that the pinned parsers and serializers of either scheme are exact two-sided inverses, the exact serialized sizes 1556 and 7740 as theorems about every field record, or injectivity of the signature serializers. This closes that gap for both schemes at once, over arbitrary untrusted field records, keys, signatures and byte strings, with the generic little-endian, big-endian and digest-payload codecs proved as exact bijections at every width underneath, so downstream work on signature transport, storage, deduplication and verifier input handling can cite one identity. Checked 2026-12-13 against all 1007 post-quantum-signatures PR titles through #1008: no title mentions serialization, toBytes, toSignature, toPublicKey, 1556 or 7740; the nearest are #927, #783, #435/#466, #625 and #953, none of which states the pinned wire bijection proved here.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/927",
+      "relationship": "FIPS 205 SLH-DSA wire layout parse/pack roundtrip. That is the standardized scheme's layout, not the pinned leanXMSS/leanSPHINCS field records, serializers and parsers characterized here; no theorem of #927 is imported or reused, so no dependency is declared."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/783",
+      "relationship": "EthLib ByteOrder round-trip for leanSPHINCS ADRS words. This proves the full key and signature wire bijection of both pinned schemes, including every segment boundary and exact byte count, not a single address word."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/435",
+      "relationship": "leanSPHINCS correctness milestone at the field level. The present identities are the deterministic byte-level parse/serialize inverses for arbitrary untrusted inputs that transport and storage of those signatures rely on."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/625",
+      "relationship": "leanXMSS verifier makes at least 93 distinct Keccak-f queries. This gives the exact 1556-byte leanXMSS signature wire format and its two-sided parse/serialize inverse, a different quantity."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/953",
+      "relationship": "hashHalfForChain/chainPair fibre law for one pinned helper. Here the whole-system serializers and parsers of both schemes are proved inverse, with injectivity, over every field record and byte string."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/tree/b813e6792/formal/Statement",
+      "relationship": "Pinned source of every object in the statement (LeanXmss.lean, LeanSphincs.lean, HashSignatures.lean); imported, not transcribed. Policy v7 pins LeanVM@b813e679 for this track."
+    }
+  ],
+  "research_direction": "Hash-based signatures: pinned leanXMSS and leanSPHINCS wire format parse/serialize inverses, sizes 1556 and 7740",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/tree/b813e6792/formal/Statement",
+        "title": "leanVM Statement: LeanXmss, LeanSphincs, HashSignatures (pinned b813e679)",
+        "authors": [
+          "leanEthereum/leanVM contributors"
+        ],
+        "relationship": "Defines the field records, serializers, parsers and codecs that the theorem characterizes; Policy v7 pins LeanVM@b813e679 for this track.",
+        "priority_evidence": "Credited records #435/#466, #618, #831, #963 import Statement.LeanXmss/LeanSphincs and work at the field level; the byte wire bijection between the pinned parsers and serializers had no standalone exact statement in the 1007-title scan through #1008 on 2026-12-13."
+      }
+    ],
+    "discovery_basis": "Read the points strategy and the credited neighbours: batch replay support, work spectrum, gas floor, overshoot defects, Merkle level semantics and the mixed-batch union are closed or rejected, so a new whole-system mechanism was needed. Inspecting the pinned LeanXmss/LeanSphincs sources showed the parsers (fields, ofBytes) and serializers (toPublicKey, toSignature, toBytes) had no exact two-sided inverse statement in any of the 1007 PR titles through #1008 (no title mentions serialization, toBytes, 1556 or 7740). Derived the generic little-endian, big-endian and digest-payload codec bijections at every width, lifted them through every segment boundary of both schemes (FORS openings, hypertree layers, full signatures), and compiled locally with Lean 4.36.0 against the pinned modules."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanxmss-leansphincs-wire-format.json",
+    "reproduce": "pnp preflight on the PR (hosted 6-checker, Policy v7) before signing; locally the artifact source with imports Statement.LeanXmss and Statement.LeanSphincs compiles with Lean 4.36.0 --trust=0 -DwarningAsError=true against LeanVM@b813e679 modules, canonical statement size 6,586 of 32,768 bytes with zero custom definitions in the statement, axioms exactly propext, Classical.choice and Quot.sound, no sorry or native_decide."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x9f18ef7f6f7b7823785deAe710E4ac303e525ddb",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: credited-record and duplication checks, pinned-module inspection, and authoring of the Lean wire-format bijection proof."
+  },
+  "limitations": "Scope boundary: the identities quantify over every field record, public key, signature, FORS opening, layer signature and byte string of the exact pinned lengths, for both schemes, with the generic codecs at every width; the bundle is the exact deterministic wire bijection and byte accounting, and the security and gas consequences are those of the correctness and cost records that cite it."
+}

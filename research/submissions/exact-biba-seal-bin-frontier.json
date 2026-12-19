@@ -1,0 +1,40 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact BiBa SEAL/bin frontier: k-way collision guaranteed iff (k-1)n < t, sharp block assignment, signer/adversary window",
+  "claim": "Contribution.result proves, in core Lean 4.36.0 with imports [], the exact deterministic frontier of the BiBa hash-based one-time signature (Perrig 2001): a signer holding t SEALs signs by finding k distinct SEALs that collide in one of n bins under the message-selected hash. (1) A k-way collision is guaranteed for every hash assignment iff (k-1)*n < t; at or below the threshold the block assignment i -> i/(k-1) puts at most k-1 SEALs in every bin, so the bound is sharp, not merely sufficient. (2) (k-1)*n+1 SEALs always suffice and (k-1)*n do not. (3) Equivalently the bin count is at most (t-1)/(k-1). (4) The signer/adversary asymmetry window is exactly (k-1)*n < t for the signer together with r <= (k-1)*n for an adversary holding r disclosed SEALs. (5) q signatures disclose at most q*k SEALs, so while q*k <= (k-1)*n the adversary stays below the deterministic forgery threshold. (6) Instances: t=1024, k=16 guarantees a collision iff n <= 68 (n=69 is not guaranteed), the 64 SEALs disclosed by four signatures do not guarantee one at n=68, k=12 gives the sharp bin bound 93, two-way collisions are guaranteed iff n <= 1023, and a 16-SEAL signature of 8-byte SEALs is 128 bytes. This is the deterministic guarantee threshold; BiBa's usual probabilistic operating point is not claimed.",
+  "novelty": "Checked 2026-12-13 against all 4056 open and merged PR titles to research across the six ethpq tracks, fetched fresh via gh (post-quantum-signatures 846, verified-ethereum 853, keccak-proving 569, pq-theory 390, pq-ratchets 451, pq-evm-blueprints 947): zero hits for biba, seal, bins, or balls in any track. Nearest in-track work is on different few-time objects: #929 (HORS revealed-secret distribution), #918/#923 (Lamport reuse/few-time laws), #23/#50 (cover-free hash-chain encodings), and #1032 (WOTS multi-signature forgery frontier); none states a BiBa SEAL/bin threshold, a sharp no-collision assignment, or the signer/adversary window. Distinct from the author's dyadic accumulator (#1000), seed-expansion, erasure-shard and fingerprint records: the object here is the BiBa k-way SEAL collision itself. The pigeonhole core is classical and disclosed in provenance; the contribution is the exact two-sided package for this PQ signature object.",
+  "prior_art": [
+    {
+      "reference": "Perrig, The BiBa one-time signature and broadcast authentication protocol (CCS 2001): SEALs, bins and balls, k-way collisions",
+      "relationship": "BiBa, its SEALs and its probabilistic parameter tables are Perrig's. This record formalizes the exact deterministic guarantee threshold (k-1)*n < t in core Lean, with the sharp block assignment below it, the bin-count form n <= (t-1)/(k-1), the signer/adversary window, and the t=1024 instances."
+    },
+    {
+      "reference": "Classical pigeonhole principle (textbook); post-quantum-signatures #929 HORS few-time law, #918 Lamport reuse law",
+      "relationship": "Pigeonhole is classical and the HORS/Lamport few-time laws are adjacent hash-based results. Neither gives the BiBa k-way collision threshold or its sharpness assignment."
+    }
+  ],
+  "research_direction": "Exact deterministic BiBa SEAL/bin k-way collision frontier for hash-based one-time signatures",
+  "provenance": {
+    "mode": "extension",
+    "discovery_basis": "BiBa (Perrig 2001) and pigeonhole are classical. The extension is the exact deterministic frontier package: bin loads of the message-selected hash sum to t, so above (k-1)*n some bin holds k SEALs; the block assignment i/(k-1) shows no guarantee at or below the threshold; composing gives the bin-count bound, the signer/adversary window and the disclosure bound q*k. Instances use Perrig's t=1024 SEALs at k=16 (sharp n=68, 64 disclosed SEALs after four signatures, 128-byte signature) and k=12 (sharp n=93). Prior-art search 2026-12-13: all 4056 open/merged PR titles on all six ethpq tracks via gh; biba/seal/bins/balls zero hits.",
+    "sources": []
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/exact-biba-seal-bin-frontier.json",
+    "reproduce": "pnp check research/submissions/exact-biba-seal-bin-frontier.json under Policy v7, then hosted preflight; locally the artifact source compiles with Lean 4.36.0 (core only, imports []) via lean --trust=0 -DwarningAsError=true with zero sorry/admit/native_decide and #print axioms Contribution.result gives exactly propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x507Cb71FC9f2a5f2452FA34461587B8EAE10A408",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: BiBa SEAL/bin deterministic collision frontier, bin-load counting, sharp block assignment, signer/adversary window, core-Lean formalization, and duplicate check against all open and merged track PR titles."
+  },
+  "limitations": "This is the deterministic guarantee threshold only: BiBa is normally operated probabilistically (e.g. t=1024, k=16, n=136 in Perrig's tables), where a collision exists with high probability but is not guaranteed for every hash assignment, and no signing/forgery probability, SEAL authentication (hash chains or Merkle roots), PRF security, or broadcast-authentication timing is modelled. The disclosure bound q*k is a worst-case count of distinct disclosed SEALs; overlaps only lower it. Nothing here is a claim about a deployed parameter set."
+}

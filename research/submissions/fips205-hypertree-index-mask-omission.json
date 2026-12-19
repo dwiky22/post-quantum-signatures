@@ -1,0 +1,53 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Omitting FIPS 205's idx_leaf mod 2^h' makes each layer-1 WOTS+ key sign 2^(8ceil(h'/8)-h') roots; omitting idx_tree's mod breaks verification",
+  "claim": "FIPS 205 Algorithm 19 reads idx_tree and idx_leaf from ceil((h-h')/8) and ceil(h'/8) digest bytes and reduces them mod 2^(h-h') and 2^h'. SlhIdxMask.result proves, in an abstract model where xmss_pkFromSig (Alg. 11) ends at tree index floor(idx/2^h') and the root signed by the layer-1 WOTS+ key is R(T, v) for tree field T and virtual subtree index v: (1) with the spec mod, over every raw leaf field the layer-1 key selected by T signs exactly one root R(T,0); (2) if the idx_leaf mod is omitted (signer and verifier consistent, so all signatures still verify against each other), the same layer-1 key signs exactly 2^e distinct roots, e = pad(h') = 8 ceil(h'/8) - h', whenever R(T,.) is injective (no root collisions), so the one-time WOTS+ key becomes 2^e-time; (3) this is harmless iff h' = 0 mod 8; (4) if the idx_tree mod is omitted, the top-layer tree index raw/2^(h-h') is 0, as the public root requires, for exactly 2^(h-h') of the 2^(h-h') * 2^pad(h-h') raw values, so honest signatures are rejected with probability 1 - 2^-pad(h-h'); (5) for 128s, 128f, 192s, 192f, 256s, 256f the (tree, leaf) padding bits are (2,7), (1,5), (2,7), (1,5), (0,0), (0,4): the idx_leaf slip gives 128-, 32-, 128-, 32-, 1- and 16-time layer-1 WOTS+ keys and the idx_tree slip rejects 3/4, 1/2, 3/4, 1/2, 0 and 0 of honest signatures.",
+  "novelty": "Credited and open work counts the H_msg padding bits (hmsg-digest-field-allocation-law, open PR #1044), proves ADRS canonicality, and studies verifier-side XMSS index truncation (#1131, which drops a real index bit). None states what happens when the two FIPS 205 Alg. 19 modular reductions are skipped: the idx_leaf slip is silent under self-consistent sign/verify but turns each layer-1 WOTS+ key into an exactly 2^pad(h')-time key (unless 8 | h', only SLH-DSA-256s), while the idx_tree slip is a completeness failure of rate 1 - 2^-pad(h-h'). We give the exact counts uniformly in h' and h-h', the harmless-iff criterion, and the six-set table.",
+  "research_direction": "Implementation-level soundness of FIPS 205 SLH-DSA digest parsing and hypertree indexing for EVM and zkVM verifiers.",
+  "prior_art": [
+    {
+      "reference": "https://csrc.nist.gov/pubs/fips/205/final",
+      "relationship": "FIPS 205 Algorithms 11, 12 and 19 define the idx_tree/idx_leaf byte reads with mod 2^(h-h') and mod 2^h', and the XMSS root climb to tree index floor(idx/2^h') modelled here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1044",
+      "relationship": "Counts byte-alignment padding W of the H_msg digest fields and the 2^W fiber per selection. We study the security and completeness consequence of not discarding that padding in the index fields; no proof imported."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1131",
+      "relationship": "XMSS verifier truncating a real index bit (collisions between two leaves). Our slip is the opposite: keeping padding bits, which creates virtual subtrees and WOTS+ key reuse one layer up; no proof imported."
+    }
+  ],
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://csrc.nist.gov/pubs/fips/205/final",
+        "title": "FIPS 205: Stateless Hash-Based Digital Signature Standard",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "Specifies the digest parsing, index reductions and hypertree signing modelled in specMsg, slipMsg and topIdx.",
+        "priority_evidence": "Published NIST standard (August 2024), available before this submission."
+      }
+    ],
+    "discovery_basis": "Searched merged research titles/sources and open and closed PR titles on this track for idx_leaf, idx_tree, mask, mod 2^h' and index truncation; found padding counts (#1044), ADRS canonicality (#1208) and index truncation (#1131), but no omitted-reduction law. No exhaustive priority claim."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/fips205-hypertree-index-mask-omission.json",
+    "reproduce": "Run pnp check with --lean. SlhIdxMask.result proves spec_one_message, slip_messages, slip_harmless_iff, slip_tree_valid and the six-set table fips205_pads by decide; axioms are propext, Classical.choice and Quot.sound only."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x318845423d544183fC850B8b5186A5595DD0671F",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Fauzan Hidayatulloh (cruzlxyz) with an AI agent: identified the omitted index reductions in FIPS 205 Alg. 19, stated the exact reuse and rejection counts and wrote and locally kernel-checked the Lean proof.",
+    "agent": {
+      "harness": "grok-bot"
+    }
+  },
+  "limitations": "Abstract model: hash outputs are opaque, root distinctness across virtual subtrees is an assumption (injective R), and no forgery probability from WOTS+ reuse is derived here (multi-time WOTS+ exposure is studied by other records). Covers only omitted reductions, not other parsing bugs or any specific deployed implementation."
+}

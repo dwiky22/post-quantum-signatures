@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Pinned leanSPHINCS FORS tree-index address field is an exact bijection at every height: ranges 24576 down to 24, parent is halving, sibling is xor 1",
+  "claim": "Proves sphincs_fors_tree_index_address_bijection_exact over EthLib@7e6e4b91: the exact law of the pinned leanSPHINCS FORS address index field forsTreeIndex kappa h node = kappa*2^(10-h)+node (24 trees, height 10), which the leaf, node and secret-derivation addresses carry in their hashOrTreeIndex word. At every height h<=10 the map (kappa,node) with kappa<24 and node<2^(10-h) is a bijection onto [0,24*2^(10-h)): every value is below 24*2^(10-h), division by 2^(10-h) recovers kappa and remainder recovers node, the map is injective at fixed height, and a value occurs at height h iff it is below 24*2^(10-h). The height ranges are exactly 24576,12288,6144,3072,1536,768,384,192,96,48,24 from leaves to roots, totalling 49128 (height,value) pairs, the 24*2047 FORS nodes of one instance. Every value below 24 occurs at all eleven heights and no value from 24576 occurs at any height. The tree structure is arithmetic on the field: the parent index forsTreeIndex kappa (h+1) (node/2) is exactly half the child index, the sibling index forsTreeIndex kappa h (node xor 1) is exactly the child index xor 1, roots carry kappa itself and leaves carry 1024*kappa+s. Instantiated at the pinned addresses: forsLeaf and forsSecret addresses carry hashOrTreeIndex exactly forsTreeIndex kappa 0 s with height word 0, and forsNode addresses at height h<=10 carry exactly forsTreeIndex kappa h node with height word h, with no 32-bit truncation since every value is below 24576.",
+  "novelty": "Closest credited work is the leanSPHINCS ADRS domain/hypertree specification record (which address values each domain takes), the FORS parent-address and FORS index-extremes records, and the distinct-permutation-inputs records. None states the fixed-height bijection of the FORS tree-index field onto its exact interval with division/remainder inverses, the eleven-height range spectrum 24576 down to 24 totalling 49128, the occurrence dichotomy (below 24 at every height, from 24576 at none), or the parent-halving and sibling-xor arithmetic on the field itself, instantiated at the leaf, node and secret-derivation addresses with the no-truncation bound. The new step is that exact range/fiber law of forsTreeIndex; no address-value classification, distinctness, parent-address or index-extremes claim is repeated, and adjacency to those records is disclosed for anti-splitting judgment. Queued hash-input length, hashed-byte volume, critical-path depth, output-truncation and zero-byte censuses measure lengths, bytes, schedule and constant content of hash inputs, not the range and fiber structure of this address field.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/post-quantum-signatures record leansphincs-adrs-domain-hypertree-spec",
+      "relationship": "Closest credited work: the address domains and field values of leanSPHINCS. This result proves the FORS tree-index field is a bijection onto [0,24*2^(10-h)) at each height with explicit inverses and the exact height spectrum; no domain classification is claimed."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures records sphincs-fors-parent-address and fors-index-extremes-law",
+      "relationship": "Credited FORS parent addressing and index extremes. This result adds the full fixed-height range/fiber bijection, cross-height occurrence dichotomy and sibling-xor law of the index field; adjacency disclosed."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures records leansphincs-hypertree-distinct-permutation-inputs and leanxmss-distinct-permutation-inputs",
+      "relationship": "Credited distinctness of permutation inputs. Distinctness does not give the exact interval each height's index field fills, its inverses, or which values recur across heights."
+    },
+    {
+      "reference": "Queued (not yet submitted) pq-pinned-hash-input-length-rate-census, pq-pinned-signer-keygen-hashed-byte-volume, pq-pinned-hash-output-truncation-census, pq-pinned-hash-input-zero-byte-census",
+      "relationship": "Same-scheme input-length, volume, truncation and zero-byte quantities, disclosed for anti-splitting judgment. The address-index range/fiber structure is a distinct quantity."
+    }
+  ],
+  "research_direction": "Pinned leanSPHINCS FORS addressing: exact range, fiber and tree arithmetic of the tree-index address field.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "authors": [
+          "ethereum"
+        ],
+        "priority_evidence": "Pinned at EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c per Policy v7.",
+        "reference": "https://github.com/ethereum/EthLib",
+        "relationship": "Proof developed against the pinned EthLib LeanSphincs Permutations module and the leanVM Statement leanSPHINCS definitions it imports.",
+        "title": "EthLib formal Ethereum library"
+      }
+    ],
+    "discovery_basis": "Screened post-quantum-signatures research tree (1,387 paths, 691 submission records; no FORS tree-index bijection or range record, closest slugs leansphincs-adrs-domain-hypertree-spec, sphincs-fors-parent-address, fors-index-extremes-law) and PR searches on 2026-12-14: forsTreeIndex 1 hit (open #1535 cross-separation, different law), 49128 and 24576 and forsTreeIndex range 0 hits. Proof written independently against the pinned EthLib checkout; competitor code not read, metadata only."
+  },
+  "evidence": {
+    "artifact_path": "research/artifacts/pq-sphincs-fors-tree-index-address-bijection.json",
+    "kind": "formal",
+    "reproduce": "Run the trusted open-agent check research/submissions/pq-sphincs-fors-tree-index-address-bijection.json"
+  },
+  "dependencies": [],
+  "attribution": {
+    "contributions": "Wrote the complete Lean proof: bound, division and remainder inverse lemmas for forsTreeIndex, fixed-height injectivity and surjectivity onto [0,24*2^(10-h)), parent-halving and sibling-xor arithmetic, root and leaf formulas, cross-height occurrence dichotomy, the eleven-height range spectrum and its 49128 total, and instantiation at the pinned forsLeaf, forsNode and forsSecret addresses with the no-truncation bound.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x6510d6C38bD9eA919dd72152bE19FbEBa756A958"
+  },
+  "limitations": "The law is about the pinned forsTreeIndex field and the addresses that carry it, for node indices inside their height range (node<2^(10-h), h<=10); outside that range the pinned definition still computes kappa*2^(10-h)+node with Nat subtraction on the exponent, and no claim is made there. It is an address-field range/fiber law, not a permutation-count, byte-volume, gas, correctness or security statement, and it does not reprove address-domain classification or input distinctness. Adjacency to the credited ADRS specification, FORS parent-address and index-extremes records is disclosed in the novelty statement for anti-splitting judgment."
+}

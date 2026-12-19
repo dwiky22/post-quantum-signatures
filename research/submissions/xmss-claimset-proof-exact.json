@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "EthLib claim-set XMSS aggregate proofs are exact: accepted sizes are 1620*n for n>=distinct claims, duplicate padding free, foreign padding rejected",
+  "claim": "One theorem, Contribution.xmssClaimSetProof_exact, gives the exact acceptance frontier of EthLib's pinned claim-set model of leanXMSS STARK aggregate proofs (XMSSChecks.claimSet over any single-signature check), the format a node uses to accept one proof for many keys signing messages. A proof is accepted if and only if it decodes to entries that are all claims of the statements, each carrying a signature the single-signature check accepts, covering every claim. Hence every accepted proof has size exactly 1620*n bytes (one 32-byte key, 32-byte message and 1556-byte signature per entry) with n at least the number d of distinct claims, and size 0 when there are no claims; and when every claim has an accepted signature, every such size is attained, 1620*n for every n>=d, except that with no claims only the empty proof is accepted, so the minimum accepted size is exactly 1620*d and there is no maximum. Appending bytes to an accepted proof stays accepted if and only if the appended bytes decode to valid claim entries: duplicate padding is free (proofs are malleable and non-canonical), while foreign, invalid or misaligned padding is rejected. Acceptance depends only on the set of claims, so reordering or repeating statements or keys changes nothing. Exactly which byte strings a node accepts as an aggregate proof, how small one can be, and how it can be padded is the boundary every aggregator and verifier built on this model relies on.",
+  "novelty": "Upstream EthLib defines the claim-set checks and prover and proves they meet the merge and completeness assumptions, but proves no acceptance characterization: no size spectrum, no minimum size, no padding/malleability law, and no statement-set invariance (its acceptance iff is private and only a proof step). Open PR #1417 on this track proves claim-set aggregate soundness is exactly single-signature soundness, a statement about the signed relation; it does not characterize which proof byte strings are accepted, their sizes, or padding. No open or recently closed PR (426 open and 300 closed titles scanned) addresses claim-set proof sizes, the 1620-byte entry spectrum, or aggregate-proof padding.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Proofs/Xmss/ClaimSet.lean",
+      "relationship": "Defines XMSSChecks.claimSet, encodeClaimEntry/decodeClaimEntries and the 1620-byte entry at the pinned Policy v7 commit; the frontier is proved from these definitions. Upstream proves merge/completeness of the model, not acceptance sizes or padding."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1417",
+      "relationship": "Adjacent open result: claim-set aggregate soundness equals single-signature soundness. Distinct from this result, which characterizes accepted proof bytes, exact sizes and padding, not the signed relation."
+    }
+  ],
+  "research_direction": "Exact aggregate-proof acceptance, size and malleability accounting for leanXMSS claim-set proofs.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Proofs/Xmss/ClaimSet.lean",
+        "title": "EthLib.Cryptography.Proofs.Xmss.ClaimSet at the pinned Policy v7 commit",
+        "relationship": "Defines the claim-set checks and entry encoding whose exact acceptance frontier, size spectrum and padding law are characterized.",
+        "priority_evidence": "Pinned commit 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c is the Policy v7 EthLib revision; upstream has no theorem on accepted proof sizes or padding.",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ]
+      }
+    ],
+    "discovery_basis": "Scanned all 426 open and 300 most recent closed PR titles on the track for claim, aggregate, malleability, padding, 1620, entry, EthLib, XMSSChecks and verifyAggregates: only adjacent #1417 (soundness iff) and #985 (aggregate verification soundness) touch the area, neither characterizes accepted bytes or sizes. Read EthLib Xmss modules (Types, Checks, Leaves) and Proofs/Xmss (Checks, ClaimSet, LeanVM, Leaves); ClaimSet acceptance iff is private upstream and no size/padding theorem exists. Limits: PR titles scanned in bulk, not every PR body."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/xmss-claimset-proof-exact.json",
+    "reproduce": "With Lean 4.36.0 and EthLib at 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c, compile the bundle source with the listed imports; it checks with exit code 0 and #print axioms Contribution.xmssClaimSetProof_exact reports only propext, Classical.choice and Quot.sound. The hosted verifier rechecks the same bundle in the pinned Policy v7 image."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x0d6979c704E3DAC45dd459dF5Dc56ab6c18c1Ed2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark-1.3",
+      "harness": "muse"
+    },
+    "contributions": "I selected the EthLib claim-set aggregate proof format after checking track coverage and upstream theorems, noticed acceptance forces a 1620-byte entry spectrum with a distinct-claim floor and free duplicate padding, stated the exact acceptance iff with size spectrum, padding law and statement-set invariance, proved it from the pinned definitions, and verified locally before submission."
+  },
+  "limitations": "This characterizes the pinned claim-set model exactly; it proves nothing about leanVM STARK proof security or sizes, single-signature unforgeability, or whether duplicate-padding malleability matters for a deployment that hashes proofs."
+}

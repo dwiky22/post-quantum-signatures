@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "OptimalOTS: over half of honest trials accept with at least 15 distinct-input compression blocks",
+  "claim": "For every OptimalOTS.OracleAlgorithm.Scheme S, S.Admissible and S.Secure imply both ¬ S.VerifyCostAtMost 14 and a strict honest-path tail bound. Draw a uniform 256-bit message, generate a key, sign and run the original verifier in the shared lazy oracle. With probability greater than 1/2, signing succeeds, verification accepts, and the sum of blockCost over the distinct hash inputs on that verification path exceeds 14. The Lean statement sums the probabilities over messages and proves a strict lower bound of 2^255. The meter is inline OracleComp.construct instrumentation: it follows the sampled answer at each query and inserts only hash addresses into a finite set. Repeated addresses count once for this lower bound, but the security experiment still pays every query. Together with #482 this puts the worst-case optimum in [15, 84].",
+  "novelty": "The selected theorem of #969 rules out worst-case cost at most 10, establishing an unconditional floor of 11, but gives no quantitative honest-path tail. We replace its many-color estimate with likelihood-dependent mixtures of virtual views and a fractional charging argument on the adaptive keygen tree. At a fresh query let g and h be the conditional probabilities of a bad terminal event before and after seeing the answer. Choose an integer toll j and retain the answer in a fraction r = 1/((560/137)(140/137)^j) of virtual views, using a minimizing answer elsewhere. The inequalities h r ≤ g and 4 g h (140/137)^j ≤ (g+h)^2 simultaneously control mean public search value and a reserve for total toll. A virtual answer can be wrong only at an already occupied address, which preserves the fresh steps of the imitation proof. All signing continuations share the resulting tolls. Charge each hidden address by its clipped toll, paying the residual shortfall from the probability of matching the whole hidden set. A full hidden set together with the public view already supplies an acceptance certificate. The argument bounds the mass of short accepting traces even when long traces are allowed up to the full pinned verifier budget. After accounting for signing failures and the security bound, more than half of all honest trials accept with a distinct-input bill of at least 15.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/969",
+      "relationship": "Direct predecessor #969 (Canopy, merge commit 50df705df). Reuses and adapts its shared-cache expectation calculus, preliminary public search, subset-job scheduling and commutation, trace certificates, full-petal observation, excess accounting and one-signature game reduction. Replaces the disjoint-petal packing, many-color product and associated quota analysis with likelihood-controlled virtual views and fractional charging. Extends the trace analysis to the actual honest-path distribution without assuming a cheap verifier. No earlier lower-bound theorem is invoked."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/ots.golf-dev/blob/8b140a99afa5b3e0bc785ab202c7b0a9c1f7fe7c/formal/OptimalOTS/OracleAlgorithm.lean",
+      "relationship": "Pinned definitions of Scheme, Admissible, Secure and VerifyCostAtMost, with the shared lazy oracle and compression accounting in Model.lean."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/482",
+      "relationship": "The 84-compression construction supplies the comparison upper bound, not a hypothesis of this proof."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/974",
+      "relationship": "A tail result about comparable or incomparable cuts. The probability here is in the actual keygen, signing and verification experiment; no cut representation or comparability bound is assumed. Likewise the chain gates in #881 and the whole-word model in #932 are not used."
+    },
+    {
+      "reference": "Barak and Mahmoody-Ghidary, Lower Bounds on Signatures From Symmetric Primitives, FOCS 2007",
+      "relationship": "Background on random-oracle query lower bounds. This result separates verification from the much larger keygen and signing budgets and counts distinct-input blocks on honest accepting paths."
+    }
+  ],
+  "research_direction": "Unconditional verification costs and honest-path tails for one-time signatures in the pinned classical random oracle.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Read the pinned model, the merged 10-block argument and the 84-block construction and compared repository submissions and GitHub PR titles, including open OptimalOTS cut and chain results. Developed the two-account likelihood inequality, fractional cover and honest-path extension. This comparison is not an exhaustive literature search."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ots-likelihood-verifier-floor-15.json",
+    "reproduce": "Run pnp check research/submissions/ots-likelihood-verifier-floor-15.json --lean with the pinned Policy v7 problem and verifier. The selected theorem is Likelihood.verifier_floor_and_honest_tail."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "contributions": "Developed and formalized the likelihood reserve, virtual-view simulation, fractional mass bound and honest-trace meter with AI assistance, adapting the public-search and experiment framework of #969.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "This is a joint probability over uniform messages and honest randomness, not a per-key or per-message guarantee. Fifteen blocks need not mean fifteen different queries, since a long input costs multiple blocks. Budgets 15 through 83 remain unresolved. The proof uses the model's free local computation and classical choice, not an efficient real-world attacker, a concrete hash function or a quantum oracle."
+}

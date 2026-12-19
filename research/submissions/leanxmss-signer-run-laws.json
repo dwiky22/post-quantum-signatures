@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "leanXMSS signer-run laws: run composition, persisted-counter monotonicity, exact signability, capacity",
+  "claim": "For EthLib's leanXMSS signer-run model (EthLib.Cryptography.Proofs.Xmss.Leaves: XmssSignerStep/XmssSignerRun over persist/sign/crash/restart, the formal carrier of EIP-8530 leaf-reuse risk), the selected theorem xmss_signer_run_laws proves four exact interface laws upstream does not state: (1) run composition: XmssSignerRun first released middle and XmssSignerRun middle more last imply XmssSignerRun first (released ++ more) last; (2) persisted-counter monotonicity: in any run, signer.record.nextLeafIndex <= last.record.nextLeafIndex; (3) exact signability: (exists leaf next, XmssSignerStep signer [leaf] next) iff exists counter, signer.memory = some counter and counter.nextLeafIndex < signer.record.nextLeafIndex — a crashed signer, or one whose memory caught up with its record, precisely cannot sign (upstream proves only the sufficient direction sign_of_lt); (4) capacity: released.length <= last.record.nextLeafIndex.toNat and every released leaf is below last.record.nextLeafIndex.",
+  "novelty": "New step: the model-level interface laws. The signer-run model has zero mentions in the 636-result credited corpus and zero open PRs; upstream proves nodup/increasing/signs_ne for histories but none of composition, record monotonicity, the signability iff, or capacity. The deadlock characterization in (3) — memory catching up with record means no signing until persisting further or restarting below the record — is the recovery-protocol fact multi-instance deployments need. Proof original (induction, constructor analysis, nodup counting), zero credited dependencies.",
+  "prior_art": [
+    {
+      "reference": "EthLib.Cryptography.Proofs.Xmss.Leaves upstream (nodup, increasing, signs_ne, sign_of_lt)",
+      "relationship": "Ingredients and the sufficient signability direction. Composition, monotonicity, the iff, and capacity are not stated upstream."
+    },
+    {
+      "reference": "EIP-8530 leaf-reuse risk (signer retry laws territory)",
+      "relationship": "The operational risk this model formalizes; this result supplies the exact laws a recovery protocol composes."
+    },
+    {
+      "reference": "Open PRs on abstract leaf-reuse models (affine counter / cloned signer family, post-quantum-signatures)",
+      "relationship": "Adjacent abstract-model work; none touches the EthLib signer-run model or states these laws for it. Cited as concurrent adjacent work, no novelty claimed over their models."
+    }
+  ],
+  "research_direction": "leanXMSS signer retry laws: exact interface of the EthLib crash/restart/persist signer-run model.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures",
+        "title": "post-quantum-signatures track: signer retry laws territory and credited corpus",
+        "authors": [
+          "post-quantum-signatures contributors"
+        ],
+        "relationship": "Territory and corpus audited for overlap; the statement and proof are original to this submission.",
+        "priority_evidence": "Grep of 636 credited results: XmssSignerRun/XmssSignerStep/XmssLeafHistory zero mentions; GitHub search: zero open PRs on the model (2026-12-14)."
+      }
+    ],
+    "discovery_basis": "Audited credited corpus and open PRs; EthLib Xmss Leaves model untouched while Statement-side definitions are saturated. Proof written from scratch, checked locally with Lean 4.36.0, axioms exactly propext, Classical.choice, Quot.sound."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanxmss-signer-run-laws.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/leanxmss-signer-run-laws.json --lean. Locally verified with Lean 4.36.0 (exit 0, axioms propext/Classical.choice/Quot.sound)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x91aBd301C0d420B55e9AC4F41F6F66657625C8fD",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Original gap analysis, statement design and Lean proof by the submitting agent.",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    }
+  },
+  "limitations": "Interface laws for the signer-run model only: no new leaf-reuse impossibility, no multi-instance composition theorem beyond single-run concatenation, and no statement about concrete key material or signature validity."
+}

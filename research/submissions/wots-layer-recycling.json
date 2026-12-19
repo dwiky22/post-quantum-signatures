@@ -1,0 +1,46 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Optimal byte deadlines for recycled WOTS+C layer ranks: 20, 27 and 45 bytes for one, three and eight ranks",
+  "claim": "For each m > 1, expand unresolved byte prefixes into 256 children each, allocating complete blocks of m to ranks in order. Lean proves conservation, residual 256^k mod m and minimal unresolved mass among equal-multiplicity depth-k allocations at every depth. For 379061020 raised to 1, 3 or 8, the exact first byte counts attaining failure at most 2^-128 are 20, 27 and 45.",
+  "novelty": "Connects classical entropy recycling to joint WOTS+C layer rank deadlines. Eight jointly drawn ranks need a 45-byte cap compared with 160 bytes for eight separate 20-byte buffers with individual tail guarantees. This compares fixed caps, not mean consumption.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/921",
+      "relationship": "Provides WOTS+C unranking. We study the uniform dense rank input to such an unranker."
+    },
+    {
+      "reference": "research/submissions/wots-c-layer-autocorrelation.json",
+      "relationship": "Reports layer cardinality 379061020 for cap 3, length 16, sum 24. This is a numerical input here."
+    }
+  ],
+  "research_direction": "Bound random byte buffers for WOTS+C layer encoders with a hard stopping deadline.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://arxiv.org/abs/1304.1916",
+        "title": "Optimal Discrete Uniform Generation from Coin Flips, and Applications",
+        "authors": [
+          "Jérémie Lumbroso"
+        ],
+        "relationship": "Fast Dice Roller recycles the unresolved interval. We formalize a byte-prefix counting version.",
+        "priority_evidence": "The original 2013 preprint predates this formalization."
+      }
+    ],
+    "discovery_basis": "Searched the track for recycling, reservoirs and rank/unrank results. Recycling itself is classical."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/wots-layer-recycling.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/wots-layer-recycling.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x6ae94e555a486ed09bfb5956591d9945c8af6f92",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formalized the byte recurrence, optimality and exact deadlines in Lean and cross-checked cardinality and tails using integer arithmetic."
+  },
+  "limitations": "Assumes equiprobable byte prefixes and a dense rank decoder. The layer cardinality is an input. Joint sampling requires simultaneous rank availability. The theorem covers prefix counts and sampler exhaustion, without a concrete decoder implementation or a signature security claim."
+}

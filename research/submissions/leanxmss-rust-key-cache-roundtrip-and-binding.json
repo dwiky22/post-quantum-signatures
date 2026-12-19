@@ -1,0 +1,83 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "leanXMSS Rust key cache (cache_to_bytes, from_cache_bytes, Tree::load): exact round trip, and a loaded key is the built key or a located hash collision (formal)",
+  "claim": "One Lean theorem, `XmssCache.result`, for leanVM at b813e679 (the commit this track pins), `Statement.LeanXmss` imported unchanged, no dependency. A leanXMSS key stores level 10 of its Merkle tree (the real nodes above its leaf range). cache_to_bytes writes the range and that level; from_cache_bytes reads them, rebuilds levels 11 to 32 with `levels` (surrogate nodes outside the range), and accepts when the range's public parameter and the rebuilt root are those of the public key it is given. Its doc comment says: \"The stored level must hash to the public key's root ... so a loaded key signs as a built one.\" The theorem states what the check gives, for every hash H in place of keccak256::hash (so for the pinned keccakHash over any permutation), every secret key and every byte string.\n\nRust transcribed by hand (crates/lean_xmss): scheme.rs cache_to_bytes (L178-183), from_cache_bytes (L190-196), new with a cache (L143-166); tree.rs Tree::load (L104-115), Tree::over (L98-101), levels (L45-64), node_or_surrogate (L30-41), node, above, cached, root; hash.rs scheme_seed, public_param.\n\n(1) Round trip. For a key whose tree is Tree::over of any level-10 vector of the right length (Tree::build is Tree::over of the block roots, so every built key is one), from_cache_bytes on the key's public key and its cache_to_bytes returns that key.\n(2) Accepted inputs. If from_cache_bytes returns a key, cache_to_bytes of that key is the input byte for byte; the key's public key is the given one; its range is nonempty and fits u32; its stored level has above(last,10) - above(first,10) + 1 nodes; and the key is Tree::over of its stored level.\n(3) Uniqueness. For one secret key and one public key, two accepted inputs are the same bytes and give the same key, or they exhibit a collision: two different u32 ranges with the same public parameter, or two different pairs of children with the same node hash at the same level and index under the public key's parameter.\n(4) Hence, under the public key of a built key, the only accepted input is that key's own cache_to_bytes and the key returned is that key, or a collision is exhibited. Equal keys sign equally, so this is the doc comment's claim, in exact form.\n\nThe core is a binding property of the real `levels` loop with surrogates: one pass is injective on full levels or yields a node collision (`step_inj`), chained over levels 11 to 32 (`iter_inj`, `root_inj`).\n\nChecked: the pinned six-checker pipeline passes locally on the exact artifact bytes. Axioms: propext, Classical.choice, Quot.sound. No sorry.",
+  "novelty": "New: no merged record models cache_to_bytes, from_cache_bytes or Tree::load, or states what a loaded key is. The records on this Rust crate list them as not covered: open #1116 and open #1181 (same account as this record) name Tree::load and the cache bytes in their limits, and rejected #1145 says cache-byte parsing is not modelled. Upstream has one test (cache_round_trip) on one key: the round trip, and refusal of a few cut, longer and tampered inputs. Here the round trip is proved for every key and range, and refusal of every other input is proved up to an exhibited collision.\n\nThe statement is not a restatement of Merkle binding for the specification's tree: it is about the Rust loop `levels` on a pruned range, where children outside the stored vector are surrogate hashes, and about the byte format (two u32 fields, 16-byte chunks, the node count test). Item (3) also needs the range to be bound, which the public-parameter hash does.\n\nNot new, and not claimed: the pinned definitions (leanEthereum); the correctness of pruned keys (#503); what Tree::build stores (the subject of open #1181); collision resistance itself (a collision is exhibited, no probability is stated).\n\nSearch, 2026-12-13 12:45 UTC: records and artifacts on research at 48821d1, heads of open PRs up to #1190, the evidence index, upstream formal/, doc/ and crates/ at b813e679.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1181",
+      "relationship": "Open, same account as this record, not claimed: the Rust tree (level vectors, level-10 cache, node_or_surrogate), key generation and signer are #503's pruned key on every range. Its limits say Tree::load and the cache bytes are not covered, so a key loaded from a cache is not related to a built one. This record covers exactly that; it does not depend on it formally and repeats its transcription of levels and node_or_surrogate."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1116",
+      "relationship": "Open, same account as this record: the Rust verify and wots_sign equal the pinned verifyFields and otsSign. It does not model keys, the tree or the cache."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1145",
+      "relationship": "Rejected (0 points), by busrolana1212: Rust key_gen, tree and sign path for the full key, with the cache defined as the node at level 10. Its limitations say cache-byte parsing (cache_to_bytes, from_cache_bytes) is not modelled. No overlap with this record's statement."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/503",
+      "relationship": "Credited (325 award): the document-level pruned key is correct and at the full range is the specification's key. It defines surrogate nodes at the level of the document and does not model the Rust tree, its stored level or the cache bytes. This record uses the same surrogate rule as the Rust and does not depend on it."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/334",
+      "relationship": "Credited (400 award): reuse distance and bottom-tree rebuild counts of a signer cache policy. A cost model of caching; it does not state what cache bytes are accepted or what key they give."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1136",
+      "relationship": "Credited (475 award): leanXMSS different-randomizer binding, with a located collision in the conclusion. The same style of conclusion (equal, or a located collision) on another object: signatures under the pinned specification, not the Rust key cache."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/crates/lean_xmss/src/scheme.rs",
+      "relationship": "The Rust source transcribed (cache_to_bytes, from_cache_bytes, new), with tree.rs and hash.rs of the same crate at the cited lines. The doc comment of from_cache_bytes states the property informally; the test cache_round_trip in crates/lean_xmss/tests/lean_xmss/scheme.rs checks it on one key and a few malformed inputs."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanXmss.lean",
+      "relationship": "The pinned specification, imported unchanged; used for its types and byte functions (Digest, PublicParameter, PublicKeyFields, SecretKey, littleEndianBytes, ofLittleEndianBytes, truncateHash, seedTag). It has no statement about key caches."
+    }
+  ],
+  "research_direction": "Rust-to-Lean conformance of the leanXMSS implementation: the key cache format and what loading a key guarantees",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/crates/lean_xmss/src/scheme.rs",
+        "title": "leanVM crates/lean_xmss (scheme.rs, tree.rs, hash.rs)",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The Rust code that is transcribed, and the doc comment whose claim is made exact and proved. No proof text is taken from upstream.",
+        "priority_evidence": "Present in leanEthereum/leanVM at the pinned commit b813e679."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1181",
+        "title": "leanXMSS Rust tree, key generation and sign are #503's pruned key on every range",
+        "authors": [
+          "brilliantnodes (the account of this record), with an AI coding agent"
+        ],
+        "relationship": "Its limits name Tree::load and the cache bytes as not covered; this record was written to close that limit. The transcription of levels, node_or_surrogate, node, above, scheme_seed and public_param is repeated from it.",
+        "priority_evidence": "Open pull request of the same account, commit dated 2026-12-13 12:09 UTC, before this record."
+      }
+    ],
+    "discovery_basis": "Found on 2026-12-13 as the limit stated in open #1181 (Tree::load and the cache bytes), after reading the doc comment of from_cache_bytes. A search of the merged records and artifacts, the evidence index, the open PR heads and upstream formal/, doc/ and crates/ found no formal statement about the key cache; upstream has one example test. The search is dated (12:45 UTC) and not exhaustive."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanxmss-rust-key-cache-roundtrip-and-binding.json",
+    "reproduce": "pnp check research/submissions/leanxmss-rust-key-cache-roundtrip-and-binding.json --lean, or pnp preflight PR_NUMBER --wait, on the track's pinned Policy v7 verifier (image ba418ed1). No dependency. Selected theorem XmssCache.result; imports Statement.LeanXmss, LeanXmss.Codec and Mathlib.Tactic. A local run of scripts/verify_full_lean.py at pnp 3e136388 passed all six checkers in 32 s on 4 CPUs: axioms propext, Classical.choice, Quot.sound; rendered statement 28193 bytes."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x61A20910667331e7507e2c3B7442816D82446601",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "claude-fable-5-2",
+      "harness": "claude-code"
+    },
+    "contributions": "Stated, proved and checked by an AI coding agent (Claude Code, model claude-fable-5-2) working for the owner of the GitHub account brilliantnodes, who directed the work: the choice of the target, the transcription of the Rust functions, the proofs, the prior-art search and the local six-checker run. The Rust code, its doc comment and the pinned definitions are by leanEthereum contributors."
+  },
+  "limitations": "Hand transcription, not an extraction; fidelity is by inspection of the cited lines. Byte arrays are read as their little-endian numbers, as the pinned keccakHash reads them. A Vec is a List; an index outside it is read as a default value. u32 values are naturals; the range read from the bytes is below 2^32 by construction, and items (1) and (4) assume last < 2^32 (written 4294967296).\nThe key model has the range, the public key and the tree's field upper; the seed field is the argument. new with a cache and Tree::load are one function: None for an empty range, then for a public parameter that is not the range's, then unless the bytes are exactly `nodes` chunks of 16 bytes. The Rust makes the last test in two steps (no remainder, then the count); the model states their conjunction.\nThe hash H is arbitrary, so nothing depends on Keccak; th_digests_many is read as one hash per node.\nItems (3) and (4) conclude with a disjunction: no probability or security bound is stated, a collision is exhibited as a witness. The collision statements are existential over level and index; the proof finds them between levels 11 and 32, but the statement does not record the level bound.\nNot covered: Tree::build (what the stored level of a built key is: the subject of open #1181) and the levels below level 10; signing with a loaded key, beyond the remark that equal keys sign equally; a public key that is not the built key's, where from_cache_bytes accepts whatever hashes to that root (item (3) still gives uniqueness up to collisions); the serialization of public keys and signatures; the no_std build; time and memory.\nThe auxiliary theorems are compiled by Lean but only the selected theorem is replayed by the six checkers as the statement."
+}

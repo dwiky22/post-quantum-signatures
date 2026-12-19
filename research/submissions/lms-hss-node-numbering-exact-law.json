@@ -1,0 +1,55 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact LMS/HSS node-numbering law: level-offset uniqueness, sibling iff, root climb in exactly h steps, verifier fold, index decomposition",
+  "research_direction": "RFC 8554 LMS/HSS hash-tree node numbering, authentication path, verifier root recomputation and two-level HSS leaf-index decomposition.",
+  "claim": "RFC 8554 LMS tree of height h: root node 1, leaves 2^h+q for q<2^h, interior node r hashing I||u32str(r)||u16str(D_INTR=0x8383)||T[2r]||T[2r+1] and leaf r hashing I||u32str(r)||u16str(D_LEAF=0x8282)||K_q; HSS stacks such trees. Kernel-checked exact law: (1) Every node r>=1 has a unique level/offset decomposition r=2^l+o with o<2^l. (2) For r,s>1, s is the sibling of r iff s!=r and s/2=r/2 (same parent), with even nodes left children (sibling r+1) and odd nodes right children (sibling r-1). (3) Ancestor characterization: climb r k = r/2^k = a iff a*2^k<=r<(a+1)*2^k. (4) From leaf 2^h+q, the k-th ancestor lies in [2^(h-k),2^(h-k+1)) for k<=h and equals the root 1 iff k=h: exactly h parent steps, no fewer. (5) Authentication-path node i<h lies in the same level interval, differs from the ancestor it siblings, siblings back to it, shares its parent, and path nodes strictly decrease with i (distinct levels). (6) Verifier fold: for any node hash H and node values T satisfying T(r)=H(r,T(2r),T(2r+1)) for r>=1, the RFC ordered fold from T(2^h+q) with true path siblings reaches T(1) in h steps. (7) Hash-input field code r d=r*65536+d (u32str(r)||u16str(d)) is injective iff fields are in range, decodes by div/mod 65536, and D_LEAF=33410 and D_INTR=33667 never collide at the same r. (8) Largest RFC height h=25 has 33554432 leaves and 67108863 nodes. (9) Two-level HSS index decomposition: q1<2^a and q2<2^b give q1*2^b+q2<2^(a+b), and every N<2^(a+b) decomposes uniquely as N=q1*2^b+q2 with q1<2^a, q2<2^b.",
+  "novelty": "Deduped fresh 2026-12-13 against all six tracks: post-quantum-signatures (558 submissions, 1220 PR titles, research 8ecbd0c421ed), keccak-proving (347/873), pq-theory (241/615), verified-ethereum (543/1322), pq-evm-blueprints (510/1378), pq-ratchets (161/645). Zero PR-title and zero submission-slug hits in all six for node number, node numbering, bds, szydlo and this slug. LMS/HSS presence in post-quantum-signatures is only three items: LMS Winternitz-width frontier #1172, HSS level/height frontier #1071 (rejected: contributor-defined cost formulas, sufficient-only price conditions, verifier not connected), and LM-OTS checksum encoding #1068/#1062. None states level/offset uniqueness, the sibling iff, the ancestor interval iff, exactly-h root climb with necessity, path-node level/distinctness, the ordered verifier fold recovering T(1), u32||u16 field injectivity with D_LEAF/D_INTR separation, or unique two-level HSS index decomposition. This package is not a size/price frontier: every quantity is RFC 8554's own node numbering, with necessity and sufficiency both proved, endpoints included, and the fold tied to the actual verifier root-recomputation equation.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1172",
+      "relationship": "LMS Winternitz-width frontier (byte/hash price intervals). No node-numbering, sibling, path or verifier-fold law."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1071",
+      "relationship": "HSS level/height frontier, rejected on merit. Size/setup-price arithmetic; no node numbering or index decomposition uniqueness."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1068",
+      "relationship": "LM-OTS checksum encoding exact/minimal/antichain. Leaf one-time-signature internals, not tree node numbering or authentication path."
+    }
+  ],
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://www.rfc-editor.org/rfc/rfc8554",
+        "title": "RFC 8554: Leighton-Micali Hash-Based Signatures, IETF, April 2019",
+        "authors": [
+          "David McGrew",
+          "Michael Curcio",
+          "Scott Fluhrer"
+        ],
+        "relationship": "LMS node numbering r=1..2^(h+1)-1, leaf r=2^h+q, D_LEAF=0x8282, D_INTR=0x8383, heights h in {5,10,15,20,25}, authentication path and verifier root recomputation, HSS stacking; no text or code copied.",
+        "priority_evidence": "RFC 8554 final, April 2019, Sections 5-6; accessed 2026-12-13."
+      }
+    ],
+    "discovery_basis": "Level/offset is the binary interval decomposition r in [2^l,2^(l+1)); sibling is the unique other child of floor(r/2), giving the same-parent-and-distinct iff; ancestor climb r/2^k=a is the division interval a*2^k<=r<(a+1)*2^k; from leaf 2^h+q ancestors stay in [2^(h-k),2^(h-k+1)) so root 1 is reached iff k=h; path nodes are siblings of ancestors hence same level interval, involutive, same parent, strictly decreasing in i; the ordered verifier fold invariant is T at the current ancestor, using T(r)=H(r,T(2r),T(2r+1)) and child order by parity; u32||u16 field code is mixed-radix r*65536+d, injective with div/mod decode and distinct leaf/interior tags; two-level HSS index is mixed-radix division by 2^b, unique by the division algorithm."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/lms-hss-node-numbering-exact-law.json",
+    "reproduce": "Verify LmsNodeLaw.exact_law under Lean 4.36 Policy v7; locally compiled lean -DwarningAsError=true exit 0 in about 5 s, axioms propext/Classical.choice/Quot.sound only, canonical statement approx 25810 B by the export-size estimator."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x5699664f94Bc006a1C693951a1DdB84e1c60aB2B",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "Muse"
+    },
+    "contributions": "Original formalisation and proof by the contributor's agent; kernel-checked locally under Lean 4.36.0, no sorry, no native_decide."
+  },
+  "limitations": "Scope is RFC 8554 LMS/HSS node numbering and the verifier root-recomputation equation, abstracted over the node hash H and true node values T: LM-OTS leaf internals, the concrete hash function and its collision/second-preimage security, key generation, state management and one-time-key reuse, and HSS levels beyond the proved two-level index decomposition are not formalised, and no security reduction is claimed. Node numbering, siblings and Merkle authentication paths are textbook; the claimed novelty is the exact kernel-checked package as a whole (unique level/offset decomposition, sibling and ancestor iff characterisations with endpoints, root reached iff exactly h steps, path-node level/distinctness, ordered verifier fold recovering T(1), u32||u16 field injectivity with D_LEAF/D_INTR separation, and unique two-level HSS index decomposition), which the six-track dedupe found nowhere. Heights are proved for general h with the h=25 census as the largest RFC 8554 instance."
+}

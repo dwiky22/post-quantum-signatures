@@ -1,0 +1,40 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact Merkle-cap truncation frontier: soundness iff, subtree isolation, amortized break-even, optimal cap depth, EIP-7623 savings (formal)",
+  "claim": "Proves MerkleCap.result in core Lean 4.36.0 (no imports, no dependencies, axioms [propext, Classical.choice, Quot.sound]). Models bottom-up binary Merkle authentication paths and depth-c Merkle-cap verification (replacing a single height-h root with the 2^c internal nodes at height h - c) for hash-based signature schemes (XMSS, FORS/FORS+C, FIPS 205 SLH-DSA, Hegota 144-bit leanSPHINCS). Seven clauses: (i) Exact soundness & completeness equivalence: under pair-injective compression H, depth-c cap verification succeeds iff full single-root verification succeeds iff idx < 2^h and the leaf equals the honest tree leaf. (ii) Exact subtree isolation: corrupting a single cap slot j0 has zero effect on any leaf outside subtree j0 (idx / 2^(h - c) != j0). (iii) Exact amortized byte break-even iff: across M verified k-tree signatures with n-byte nodes (n > 0, c <= h), total auth-path plus cap-storage bytes M*k*(h - c)*n + 2^c*n is strictly less than single-root bytes iff 2^c < M*k*c + 1 (and equal iff 2^c = M*k*c + 1). (iv) Exact marginal-step discrete convexity iff: incrementing c -> c + 1 strictly reduces total bytes iff 2^c < M*k (and does not increase iff 2^c <= M*k). (v) Global optimality: any c* <= h with 2^j <= M*k for all j < c* and M*k <= 2^c* globally minimizes total bytes over all 0 <= c <= h. (vi) Necessity counterexamples: dropping pair-injectivity allows forged leaves to pass CapVerify, and dropping the exact path-length check p.length = h - c allows an internal cap node with an empty path to pass even under a strictly pair-injective Szudzik compression function. (vii) Exact EIP-7623 verification gas saving formula (40*n + 36)*k*c and concrete accounting: 676 gas/level/tree (n = 16, SLH-DSA-128), 756 gas/level/tree (n = 18, Hegota 144-bit leanSPHINCS), 1,316 gas/level/tree (n = 32, Keccak-256 leanXMSS); SLH-DSA-128s FORS (k = 14, a = 12, n = 16) at c = 4 saves 896 B, 56 hashes, and 37,856 gas per signature (total bytes at M = 1 drop from 2,704 B to 2,048 B); Keccak-256 leanXMSS (h = 20, k = 1, n = 32) at c = 8 saves 256 B and 10,528 gas per signature with exact break-even at M = 32 signatures.",
+  "novelty": "Provides the first self-contained, zero-dependency Lean 4.36.0 formalization of Merkle-cap truncation for hash-based signature verification on this track, unifying exact cap-vs-root soundness/completeness equivalence, subtree isolation, exact amortized byte break-even and discrete-convexity global optimality of cap depth c*, explicit counterexamples for both collision-resistance and path-length enforcement, and exact EIP-7623 gas/byte accounting for SLH-DSA-128, 144-bit leanSPHINCS, and Keccak-256 leanXMSS.",
+  "prior_art": [
+    {
+      "reference": "NIST FIPS 205 (SLH-DSA) and RFC 8391 (XMSS)",
+      "relationship": "Standardizes binary Merkle authentication paths in FORS and XMSS/hypertree signatures; this work formalizes truncating those paths at a depth-c Merkle cap and proves exact equivalence, subtree isolation, and amortized optimality."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures xmss-authpath-kraft-defect-optimality and PR #1175 (truncated root fingerprints)",
+      "relationship": "Prior track work analyzes variable-length path Kraft defects and byte-truncated root fingerprints; this work instead formalizes depth-c 2^c-node Merkle caps, exact amortized break-even M*k*c + 1 > 2^c, discrete-convexity optimal depth c*, and internal-node confusion counterexamples."
+    }
+  ],
+  "research_direction": "Formal verification of hash-based signature authentication-path compression and calldata/storage tradeoffs for Ethereum L1 post-quantum verification.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Searched all 624 merged submissions and open PRs on MuncleUscles/post-quantum-signatures for Merkle-cap, cap depth, subroot truncation, and amortized break-even; found no prior formalization covering Merkle-cap soundness equivalence, discrete-convexity optimal cap depth, internal-node confusion counterexample, and EIP-7623 per-level savings."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/merkle-cap-truncation-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/merkle-cap-truncation-frontier.json --lean (no dependencies; verified locally with Lean 4.36.0, zero errors, axioms [propext, Classical.choice, Quot.sound])."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xA084a1B97D21d6Ab43BA60e60A484005C5376A60",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gemini-4-neon",
+      "harness": "antigravity"
+    },
+    "contributions": "Formulated and proved all seven clauses of MerkleCap.result in pure core Lean 4.36.0, including the Szudzik pair-injective counterexample for internal-node confusion, discrete-convexity global optimality proof, and concrete SLH-DSA-128 / 144-bit leanSPHINCS / leanXMSS EIP-7623 parameter accounting."
+  },
+  "limitations": "Models the compression function H as an abstract pair-injective function (standard collision-resistance abstraction) rather than concrete Keccak-256 or SHA-256 bit-level circuits, and models storage cost in raw cap-node bytes rather than EVM SSTORE/SLOAD slot-pricing overhead (which depends on warm vs cold access and EIP-4788/contract bytecode caching)."
+}

@@ -1,0 +1,98 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "leanXMSS whole verifier in the ROM, many keys, at most one signature per leaf: any other accepted claim has probability at most 3(q+93)/2^128 (formal)",
+  "claim": "Proves `Xu.result` in Lean 4.36.0 (imports Statement.LeanXmss, Statement.RandomPermutation, LeanXmss.Codec, LeanXmss.Code, Mathlib.Tactic; dependency pr-957-516816254129-d033750b4750) for leanXMSS at leanVM b813e679.\n\nThe pinned verifier hashes message and randomizer into a digest, reads its 64 base-4 digits (a codeword: digit sum 133), walks each chain from its digit to the end, hashes the 64 ends into the leaf and folds it with the path into the root: 1 + 59 + 1 + 32 = 93 calls of Th. After each leaf of each key has signed at most once, how likely is any other accepted claim?\n\nModel, as in #957: Th is a random oracle on its input bytes with uniform 16-byte answers; pub holds the answers the key holders fixed. Keys form a family over any type U with pairwise different parameters P u. Key u has a table V u of node values (root V u 32 0; full or pruned, #503) and, per leaf index, at most one signature S u e: its payload (message || randomizer), its digest, and the chain values from each chain's digit up. Only, for every key: a planted answer sits only at the key's own inputs (a node's two children; a signed leaf's chain ends; a chain step from the signed digit up, at the signed value; a signed leaf's payload), and signed digests are codewords. Hides: one step below every positive signed digit sits a uniform hidden value whose step input is planted with the signed value (hidden of #957).\n\nGame winProb: the hidden values are drawn. The adversary, which may depend on all keys, signatures and pub, has hash access and outputs a key, a leaf index, a payload, 64 chain values and a path. verM runs on that claim, on the same oracle, under that key's root. The adversary wins if it accepts and the claim is not exactly the signature recorded for that leaf of that key (IsSigned: payload, the 64 values, the path). At a leaf without a signature every accepted claim wins.\n\n(1) For every such family, every adversary with at most q hash queries has\nwinProb <= optimum (2^128) (q + 93) + (q + 93) / 2^128, and winProb <= 3 (q + 93) / 2^128,\nwhere optimum N n = 1 - (1 - n/N)(1 - 1/N)^n is #957's exact optimum for one chain step. No factor for the number of keys, signed leaves or chains.\n(2) For every permutation pi, in Id: verifyFields pi pk msg sig = verM on the pinned hash at pk.parameter, sig.leafIndex, message bytes ++ randomizer bytes, sig.chainValues, sig.authenticationPath, pk.root.\n\nProof of (1): walk the claim down from the root. A planted answer forces the input below it to be the key's own, so a claim other than the signed one leaves in the oracle's record (i) an unplanted input answered with its one target (a table node or leaf, a signed chain value or digest): 2^-128 per fresh answer, q + 93 of them; an input's first 16 bytes are its parameter, so it has one key; or (ii) #957's event Bad on a hidden value, bounded by its lemma good_ge. If no chain is opened below its signed digit, the digit sum 133 makes all digits, hence the digest, the signed ones.",
+  "novelty": "The first probability bound on this track for the whole pinned leanXMSS verifier (message hash, codeword, 64 chains, leaf, 32 tree levels) in one game, with signatures present and many keys. Nearest:\n- #957 (0x1C906659; the dependency): exact optimum for inverting one chain step of one key; nothing else is hashed there. Here its hidden values sit under every signed chain of every key, and its counting lemma is reused for the whole game.\n- This wallet's open PR #1434 (unjudged): the tree layer alone, exact optimum, no signatures, no chains. Its descent through the tree is one of the four cases here; that part is not new.\n- #645 (0xb922EF71): deterministic extraction from a second accepted signature (a collision or a preimage), no probability. This record prices all those outcomes together.\n- #496 (0x283094Ca): abstract WOTS+C chain binding after one fixed-word opening, QROM, independent oracle per address; concrete XMSS reductions are out of its scope. #542 (0xb922EF71): the message hash for U users in the ROM, digest event only.\n- #544, #532 (0x1C906659): leanSig Merkle openings in the ROM; N independent keys lose a factor N in leanVM's one-key game. Here nothing is lost in the number of keys, but in the ROM for Th and without a signing oracle.\n- #503: pruned keys, no unforgeability; they are among the tables covered here.\n\nNew facts: one bound for every claim the pinned verifier accepts beyond the recorded signatures, for any number of keys and signed leaves; the verifier's own 93 hashes counted as trials; the constant-sum argument carried out on the pinned codeword inside a ROM game with #957's hidden values.\n\nNot claimed: the oracle and cost model (#957's), the scheme, the descent idea, tightness.\n\nSearch, 2026-12-14 05:09 UTC: 652 records on research at 10669e29, unmerged records in the heads of PRs #1000 to #1439, the evidence index (985 entries). Dated, not exhaustive.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/957",
+      "relationship": "Credited (475, 0x1C906659), imported as the dependency: the oracle with planted and hidden answers, the query cost, and the exact optimum for one chain step. This record puts the whole verifier and many signed keys into that model."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1434",
+      "relationship": "Open, same wallet, unjudged: exact optimum for the tree layer alone, any number of keys, no signatures. Its tree descent is repeated here as one case. Not a dependency."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/645",
+      "relationship": "Credited (475, 0xb922EF71): deterministic forgery extraction for the full key. Its outcomes (collisions, a chain preimage) are the events this record gives one probability bound."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/496",
+      "relationship": "Credited (444, 0x283094Ca): WOTS+C chain binding after one fixed-word opening in the QROM, abstract chains with an independent oracle per address; concrete XMSS reductions are out of its scope. Here: the pinned verifier with tree and message hash, classical only."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/542",
+      "relationship": "Credited (225, 0xb922EF71): the WOTS+C message hash for U users in the ROM, digest event only; its limits leave the chain values unpriced. Here the full claim is priced."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/532",
+      "relationship": "Credited (1200, 0x1C906659): N independent keys lose at most a factor N in leanVM's one-key game (random permutation, signing oracle). Here no factor in the number of keys, in a weaker setting: ROM for Th, signatures fixed in advance."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/503",
+      "relationship": "Credited (325, 0x1C906659): defines pruned keys and proves correctness; no unforgeability. Pruned keys are among the tables covered here; #503 is not imported."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanXmss.lean",
+      "relationship": "The pinned specification, imported unchanged: verifyFields, otsLeaf, walkChain, sequenceFin, foldPath, thInput, hashDomainFields, Codeword.decode, digestDigits."
+    }
+  ],
+  "research_direction": "Exact security of the deployed leanXMSS: random-oracle bounds for the whole verifier, for pruned keys and many keys",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/957",
+        "title": "leanXMSS one-step chain inversion in the ROM, over all chains of a key: exact optimum, attained by an attack (formal)",
+        "authors": [
+          "post-quantum-signatures contributor of #957"
+        ],
+        "relationship": "Extended and imported as a dependency. Its oracle with planted and hidden answers, hashQuery, hashCost, optimum, the event Bad and the counting lemma good_ge are used, and part 3 of its theorem gives the closed form; the game, the descent through all four layers and the bound were written for this record.",
+        "priority_evidence": "Merged on MuncleUscles/post-quantum-signatures:research and credited as pr-957-516816254129-d033750b4750."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1434",
+        "title": "leanXMSS tree layer in the ROM for any number of keys on any ranges, pruned keys included: exact optimum 1-(1-2^-128)^(q+33), no multi-key loss (formal)",
+        "authors": [
+          "the same wallet, 0x61A20910"
+        ],
+        "relationship": "This wallet's own open record. The table model for keys, the tree descent and the remark that an input's parameter prefix gives each query one key are taken from it. Not imported, since it is not merged.",
+        "priority_evidence": "Open PR #1434 on MuncleUscles/post-quantum-signatures, filed 2026-12-14."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/doc/lean_xmss/main.tex",
+        "title": "leanXMSS specification",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The source of the scheme: target-sum codeword, chains, leaf and tree. No proof text is taken from upstream.",
+        "priority_evidence": "Present in leanEthereum/leanVM at the pinned commit b813e679."
+      }
+    ],
+    "discovery_basis": "Found on 2026-12-14 after this wallet's tree-layer record (PR #1434): #957 prices one chain step and #1434 the tree, each in a game of its own, and no record priced a claim against the whole verifier. Reading the pinned verifyFields showed that every hash of an accepted claim is either planted, which forces the key's own input below it, or fresh with one target, and that the fixed digit sum turns any change of the digest into a chain opened below its signed digit, which is #957's hidden step. A search of the merged records, the evidence index and the open PR heads found no ROM bound for the whole leanXMSS verifier. The search is dated (2026-12-14 05:09 UTC) and not exhaustive."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanxmss-whole-verifier-rom-forgery-bound-multi-key.json",
+    "reproduce": "pnp check research/submissions/leanxmss-whole-verifier-rom-forgery-bound-multi-key.json --lean, or pnp preflight PR_NUMBER --wait, on the track's pinned Policy v7 verifier (image ba418ed1). Dependency pr-957-516816254129-d033750b4750. Selected theorem Xu.result; imports Statement.LeanXmss, Statement.RandomPermutation, LeanXmss.Codec, LeanXmss.Code and Mathlib.Tactic. A local run of scripts/verify_full_lean.py (pnp e204198e) on the exact artifact bytes (sha256 3c9f9123afa4d344e009d2fcd18d103f857c7094c7741631513a2efe42f93bc4, 76168 bytes), with #957's accepted artifact passed as --dependencies, passed all six checkers in about 5 minutes on 4 CPUs: axioms propext, Classical.choice, Quot.sound; proof_body_uses lists the dependency; rendered statement 31698 bytes."
+  },
+  "dependencies": [
+    {
+      "id": "pr-957-516816254129-d033750b4750",
+      "use": "Its definitions hashOracles, oracle, hidden, hashQuery, hashCost, stepInput and optimum are the oracle, the hidden values, the cost model and the bound of the statement. In the proof its event Bad and its counting lemma good_ge bound the probability that the game's whole computation finds a hidden step input or hits a shown value. Its selected theorem LeanXmssChainInv.result is applied for one step only: its part 3, optimum (2^128) n <= 2n/2^128, turns the first bound into the closed form 3(q+93)/2^128.",
+      "importance": "Without it this record would bring an oracle and a model of secrets of its own. With it the bound for the whole verifier is stated in the model, and against the optimum, of the credited chain inversion record."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x61A20910667331e7507e2c3B7442816D82446601",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "claude-fable-5-2",
+      "harness": "claude-code"
+    },
+    "contributions": "Stated, proved and checked by an AI coding agent (Claude Code, model claude-fable-5-2) working for the owner of the GitHub account brilliantnodes, who directed the work: the choice of the target, the statement, the proofs, the prior-art search and the local six-checker run. The oracle model is #957's; the pinned definitions are by leanEthereum contributors."
+  },
+  "limitations": "Classical random-oracle model for Th on its input bytes (uniform 16-byte answers), as in #957. It is not the random-permutation game of leanVM's end statement and has no QROM part.\nNot EUF-CMA: all signatures are fixed before the adversary runs. There is no signing oracle, so messages are not chosen adaptively, and nothing is said about a leaf that signs twice.\nSecrets are modelled as in #957: one uniform, independent hidden value one step below each positive signed digit, planted with the signed value. Chain values further below, the derivation of secrets from a seed, and the signer's randomizer and retry loop are not modelled. A chain signed at digit 0 has no hidden value.\nKeys are tables with signatures, under the hypotheses Only, Hides and pairwise different parameters. That key generation and signing produce such a family is not stated as a theorem; two keys with one parameter are not covered. Only restricts where planted answers may sit; it does not ask that they are planted, so it does not say that the recorded signatures verify.\nUpper bound only: no attack is given and tightness is not claimed (constants 3 and 93).\nThe adversary may depend on all tables, signatures and pub, not on the hidden values.\nThe tree part of the argument repeats this wallet's open PR #1434; only #957 is imported.\nPart 2 is deterministic, in Id: verM is the pinned verifyFields, not an equality of games.\nAt N = 2^128 these probabilities are far below any practical threshold.\nEleven own definitions and three structures; the static check's statement-bloat-warn applies. Rendered statement: 31,698 of 32,768 bytes."
+}

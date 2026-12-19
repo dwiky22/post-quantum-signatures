@@ -1,0 +1,55 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact LM-OTS hash-input classification law: four RFC 8554 formats pairwise disjoint, offset-20/22 discriminators, sharp boundaries, width census",
+  "research_direction": "RFC 8554 LM-OTS hash-input formats, domain separation, chain/seed/public-key/message classification and Winternitz width parameters.",
+  "claim": "RFC 8554 LM-OTS (the one-time signature inside LMS/HSS) hashes four internal input formats, all of shape I||u32str(q)||[a,b]||rest with 16-byte identifier I and 4-byte leaf index: chain I||u32(q)||u16(i)||u8(j)||tmp (55 bytes), seed derivation with step byte 0xff (55 bytes), public key I||u32(q)||u16(D_PBLC=0x8080)||y (22+32p bytes), message I||u32(q)||u16(D_MESG=0x8181)||C||M (54+|M| bytes). Kernel-checked exact law: (1) The byte at offset 20 is a=i/256<=1 for chain/seed (chain index i<=p-1<=264, with i/256=1 iff i>=256), 128 for public-key, 129 for message; the byte at offset 22 is the chain step j<=254 resp. the 0xff seed marker. (2) Distinct offset-20 bytes give disjoint formats and j<=254 vs 255 separates chain from seed, so all four formats are pairwise disjoint. (3) Each format is injective at fixed field widths: I, q-field, both discriminator bytes and the remaining field are recoverable. (4) Every boundary is necessary, with exact collision constructions: allowing j=255 makes chain identical to seed; i=0x8080 makes a chain input identical to a public-key input; i=0x8181 makes a 55-byte chain input identical to a message input; dropping the fixed 32-byte C width gives two distinct C/M splits of one message input. (5) Four-width census (w,p,max j,gap to 0xff,chain templates per leaf,public-key length,message length-collision size) = (1,265,0,255,265,8502,8448), (2,133,2,253,399,4278,4224), (4,67,14,241,1005,2166,2112), (8,34,254,1,8670,1110,1056); the 0xff gap is sharp (equal to 1) iff w=8. (6) Length alone does not classify: chain and seed share length 55 and message length equals public-key length iff |M|=32p-32 (p>=1), so the offset-20/22 bytes are necessary.",
+  "novelty": "Deduped fresh 2026-12-14 against all six tracks: post-quantum-signatures (616 submissions, 1319 PR titles, research 03a01c6005b2), keccak-proving (364/957), pq-theory (283/708), verified-ethereum (558/1658), pq-evm-blueprints (527/1592), pq-ratchets (162/667). Zero hits in all six for the exact terms 0xff marker byte, typecode and this slug; the whole LMS/HSS/LM-OTS family has only five PRs in post-quantum-signatures and none elsewhere: LMS width frontier #1172, HSS frontier #1071 (rejected), LM-OTS checksum antichain #1068, LM-OTS checksum-chain minimality #1062, and LMS node-numbering #1223 (merged and credited; covers the LMS tree D_LEAF/D_INTR formats, explicitly excluded here). Nearest domain-separation neighbours are SPHINCS+/Merkle results (#964, #1185, #1208) and none states the RFC 8554 LM-OTS-internal classification. This is not a size/price frontier: necessity and sufficiency are both proved, with collision constructions showing each RFC boundary (j<=254 vs 0xff, i<=264 vs 0x8080/0x8181, fixed C width) is sharp, plus the four-width census and the length-collision iff.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1223",
+      "relationship": "LMS/HSS node-numbering law, merged and credited. Covers LMS tree formats D_LEAF/D_INTR and authentication paths; LM-OTS-internal chain/seed/public-key/message formats excluded there and classified here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1068",
+      "relationship": "LM-OTS checksum encoding exact/minimal/antichain. Checksum digit law, not hash-input format classification."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1172",
+      "relationship": "LMS Winternitz-width frontier (byte/hash price intervals). No format disjointness, discriminator or sharpness law."
+    }
+  ],
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://www.rfc-editor.org/rfc/rfc8554",
+        "title": "RFC 8554: Leighton-Micali Hash-Based Signatures, IETF, April 2019",
+        "authors": [
+          "David McGrew",
+          "Michael Curcio",
+          "Scott Fluhrer"
+        ],
+        "relationship": "LM-OTS parameter sets (n=32, w in {1,2,4,8}, p in {265,133,67,34}), chain/seed/public-key/message hash input formats, D_PBLC=0x8080, D_MESG=0x8181, 0xff seed marker; no text or code copied.",
+        "priority_evidence": "RFC 8554 final, April 2019, Sections 4 and 9.1; accessed 2026-12-14."
+      }
+    ],
+    "discovery_basis": "All four formats share the prefix I||u32str(q) of length 20, so classification is decided by the next two bytes: chain/seed carry u16str(i) with i<=264 hence first byte i/256<=1, public-key carries 0x8080, message carries 0x8181; chain and seed then differ at offset 22 by j<=2^w-2<=254 versus the 0xff marker. Fixed field widths make each encoding injective by successive prefix splitting. Sharpness is by direct substitution: j=255, i=32896 and i=33153 turn the chain format byte-for-byte into the seed, public-key and message formats respectively, and a 33/0 versus 32/1 split shows the fixed C width is necessary. The census evaluates p, max j, the 0xff gap, templates per leaf and format lengths at the four RFC widths; the gap equals 1 exactly at w=8."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/lm-ots-hash-input-classification-law.json",
+    "reproduce": "Verify LmOtsHashInputLaw.exact_law under Lean 4.36 Policy v7; locally compiled lean -DwarningAsError=true exit 0 in about 1 s, axioms propext/Classical.choice/Quot.sound only, canonical statement approx 29566 B by the export-size estimator."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x5699664f94Bc006a1C693951a1DdB84e1c60aB2B",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "Muse"
+    },
+    "contributions": "Original formalisation and proof by the contributor's agent; kernel-checked locally under Lean 4.36.0, no sorry, no native_decide."
+  },
+  "limitations": "Scope is the four LM-OTS-internal hash input formats of RFC 8554 at n=32, abstracted over the identifier I, the 4-byte leaf-index field and the payload fields as byte lists of the RFC lengths: the concrete hash function and its collision/second-preimage security, LM-OTS checksum/digit law (covered by #1068/#1062), LMS tree formats D_LEAF/D_INTR (covered by #1223), key generation and state management are not formalised, and no security reduction is claimed. RFC 8554 Section 9.1 already argues in prose that the hash input formats are distinct; the claimed novelty is the exact kernel-checked classification package as a whole (offset-20/22 discriminator values with the i/256=1 iff, pairwise disjointness, fixed-width injectivity, necessity collision constructions for every boundary, four-width census with the sharp-gap iff, and the length-collision iff), which the six-track dedupe found nowhere."
+}

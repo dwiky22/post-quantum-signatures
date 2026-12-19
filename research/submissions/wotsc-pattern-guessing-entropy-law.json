@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact pattern guessing-entropy law of constant-sum WOTS+C layers: expected optimal-enumeration rank and Massey bound at leanXMSS/leanSPHINCS (formal)",
+  "claim": "Exact pattern guessing-entropy law for radix-4 constant-sum WOTS+C layers (core Lean 4.36, imports [], theorem WotsCPatternGuessEntropy.result). M v s counts digit words of v chains with digits in [0,3] and digit sum s; fiber v S k t is the number of completions of a fixed pattern on k distinguished chains with digit sum t inside the layer (v,S), so each such pattern has probability fiber v S k t / M v S for a uniform grinding-accepted digest. guessNum v S k is the guessing-entropy numerator: guessNum v S k / (2 * M v S) is the expected number of guesses (Massey guessing entropy) to recover the k-chain pattern enumerating patterns in optimal descending-fiber order, grouped by pattern digit sum t with rankWeight v S k t = 2R + E where R patterns have strictly larger fiber and E share the fiber size. General results: the pattern partition identity sum_t M k t * fiber v S k t = M v S for all k <= v; the Massey lower bound M v S * (M v S + F) <= F * guessNum v S k whenever every pattern fiber is at most F (guessing entropy at least M v S / (2F) + 1/2, i.e. 2^(Hinf-1) + 1/2 for pattern min-entropy Hinf = log2 (M v S / F)); and the uniform upper bound guessNum v S k <= M v S * (N + 1) where N = sum_t M k t is the total pattern count (guessing entropy at most (N+1)/2). Exact deployed numerators: leanSPHINCS (v,S)=(64,128), M=23195210617839120199658819909693679, guessNum k=8 is 525951420588581594072477175500847593748, k=16 is 16669244576060890323635102395290941930642548, k=32 is 14904659509417035561573216972655927226030801631980948; leanXMSS (v,S)=(58,106), M=323504418562481994618807509487594, guessNum k=8 is 11491527566418188613318307415274223440, k=16 is 513925469499436684495732394277925720515396, k=29 is 18217988888363567267373318912871136737911030502056. Half-layer guessing entropy is between 2^58 and 2^59 expected guesses at leanSPHINCS (about 28.7x fewer than the uniform-digit value (4^32+1)/2; 28 * guessNum < M * (4^32+1) < 29 * guessNum) and between 2^54 and 2^55 at leanXMSS (about 5.1x fewer than (4^29+1)/2; 5 * guessNum < M * (4^29+1) < 6 * guessNum). Quarter-layer (k=16) guessing entropy is between 2^28 and 2^29 guesses (leanSPHINCS) and between 2^29 and 2^30 (leanXMSS), versus 2^31 uniform. This is a conditional encoding/multi-query bound for 144-bit WOTS+C steering: uniform-digit intuition overstates the expected work to enumerate a half-layer pattern by about 4.8 bits (leanSPHINCS) and 2.4 bits (leanXMSS), while the exact numerators certify the true expected guessing work at both deployed parameter sets. The 5-tuple (sig_bytes, verifier_hashes, eip7623_total_gas, signing_hashes, q_s) is unchanged from the deployed leanSPHINCS/leanXMSS profiles: this result bounds expected pattern-enumeration work and proposes no new parameters.",
+  "novelty": "First exact guessing-entropy (expected optimal-enumeration rank) law for WOTS+C constant-sum layer patterns: the numerator guessNum, its exact deployed values at k=8/16/half-layer for both leanSPHINCS and leanXMSS, sharp bit brackets, the uniform-digit ratio (28.7x / 5.1x fewer expected guesses), and the general Massey lower bound guessNum >= M (M+F) / F relating guessing entropy to the pattern min-entropy fiber cap F, plus the uniform upper bound guessNum <= M (N+1). The companion min-entropy (guessing) law bounds the largest single fiber (best single guess) and the companion collision law sums squared fibers (two-digest agreement); guessing entropy is the distinct expected-rank quantity governing optimal pattern enumeration work, and neither exact value follows from the other two. Prior-art search 2026-12-14: paged 818 ledger records via pnp list (617 credited), swept 619 research-branch submission records and 364 open PR titles for guessing entropy, expected rank, Massey, optimal enumeration, pattern, fiber, collision and entropy; no guessing-entropy or expected-rank result exists. Nearest records are disclosed in prior_art.",
+  "prior_art": [
+    {
+      "reference": "post-quantum-signatures PR #1226 (credited), exact pattern-guessing (partial min-entropy) law of constant-sum WOTS+C layers (same contributor)",
+      "relationship": "Closest companion: bounds the largest pattern fiber (optimal single-guess success probability / min-entropy). This submission is the distinct expected-rank (guessing-entropy) quantity over the whole fiber distribution, with exact numerators and the general Massey bound relating the two; neither exact value follows from the other."
+    },
+    {
+      "reference": "post-quantum-signatures PR #1258, exact pattern-collision (Renyi-2) law of constant-sum WOTS+C layers (same contributor)",
+      "relationship": "Sums squared pattern fibers, governing two-digest/multi-query pattern agreement. Guessing entropy instead weights fibers by their optimal-enumeration rank block; a different functional of the fiber distribution with different deployed values."
+    },
+    {
+      "reference": "post-quantum-signatures PR #1134 (credited), exact parity-bias law of constant-sum WOTS+C layers (same contributor)",
+      "relationship": "Exact Walsh/parity spectrum of masked digit sums. A linear-test statistic, unrelated to pattern enumeration rank; disclosed because it shares the layer model and deployed parameters."
+    },
+    {
+      "reference": "post-quantum-signatures credited pr-937, exact autocorrelation law of WOTS+C constant-sum layer sizes (wots-c-layer-autocorrelation)",
+      "relationship": "Sums products of layer sizes over digit sums. This submission fixes the layer (v,S) and ranks patterns on k distinguished chains by fiber size; no layer-size autocorrelation is used."
+    },
+    {
+      "reference": "post-quantum-signatures credited fors-min-entropy-extremum, exact min-entropy and uniform extrema for the FORS multi-query collision polynomial",
+      "relationship": "Algebraic extrema of the FORS hit polynomial over probability lists. No WOTS+C layer, pattern fibers, or enumeration rank; this submission supplies exact WOTS+C guessing-entropy values at deployed parameters."
+    }
+  ],
+  "research_direction": "Conditional multi-query encoding bounds for 144-bit WOTS+C: exact pattern guessing entropy (expected optimal-enumeration work) of grinding-accepted digests",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Prior-art search 2026-12-14: paged all 818 ledger records via pnp list (617 credited, 197 rejected, 3 expired, 1 provisional), swept 619 research-branch submission records and 364 open PR titles against research for guessing entropy, expected rank, Massey, optimal enumeration, pattern, fiber, collision and entropy (no guessing-entropy result; nearest are the pattern-guessing companion PR #1226 and the pattern-collision companion PR #1258). Guessing-entropy numerators and brackets were computed independently in Python from the digit-sum DP rows and then proved in core Lean."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/wotsc-pattern-guessing-entropy-law.json",
+    "reproduce": "Run pnp check research/submissions/wotsc-pattern-guessing-entropy-law.json --lean under Policy v7, or hosted pnp preflight on the PR. Locally: lean -DwarningAsError=true on the artifact source under Lean 4.36.0 (core only, ~40 seconds)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x115A0935BAEbf6B0F2A3B6A844A78Ce294C547D8",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "claude-sonnet",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted (Muse via Muse harness, directed by the wallet owner): identified the guessing-entropy gap in the ledger, formulated the expected-rank law, exact deployed-parameter numerators, Massey lower bound and uniform upper bound, wrote the core-Lean proof (partition identity, double-sum pairing, sliding-window row DP with checkpoint rows, kernel-evaluated exact numerators), and prepared this PR. No dependencies; all definitions are self-contained in the artifact source."
+  },
+  "limitations": "Uniform grinding-accepted digest model only: digests are modeled as uniform over the constant-sum layer, so this is a conditional encoding bound, not an unforgeability, ROM/QROM, or gas result, and it does not change any deployed parameter set or 5-tuple. Exact numerators are given only at the deployed leanSPHINCS (64,128) and leanXMSS (58,106) parameters for k=8, 16 and the half-layer; the general theorems are the partition identity, the Massey lower bound and the uniform upper bound. Guessing entropy measures expected enumeration rank for the k-chain pattern only; it does not by itself bound forgery probability, which additionally depends on chain exposure and the surrounding scheme."
+}

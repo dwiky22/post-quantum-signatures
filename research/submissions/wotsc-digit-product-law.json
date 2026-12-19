@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact WOTS+C digit-product law: product moments (c/2)^v mean and nonzero-product census c^v for all c,v",
+  "claim": "For all c,v, words c v enumerates digit words of v chains with digits in 0..c and prodWord is the product of a word's digits. The self-contained core-Lean bundle proves tot=(c+1)^v, 2^v*psum=(c*(c+1))^v (mean digit product (c/2)^v), 6^v*psq=(c*(c+1)*(2*c+1))^v (second product moment), nzCount=c^v, and tot=nzCount+zeroCount. A word has nonzero product iff it has no zero digit; e.g. leanXMSS c=3,v=58 mean product (3/2)^58 with nonzero fraction (3/4)^58, leanSPHINCS c=3,v=64 mean (3/2)^64 nonzero fraction (3/4)^64, C13 c=7,v=43 mean (7/2)^43 nonzero fraction (7/8)^43, 144-bit c=15,v=36 mean (15/2)^36 nonzero fraction (15/16)^36; small check c=3,v=4: tot 256, psum 1296, psq 38416, nzCount 81, zeroCount 175.",
+  "novelty": "Complete machine-checked universal digit-product package for WOTS+C digit words in this track: first and second product moments plus the exact nonzero/zero-product census. Nearest neighbours are the digit-sum moment law (additive statistic, different object), digit-count moments, weighted digit-sum residue and parity-bias laws, and zero-saturated histogram work; none states product moments or the c^v nonzero-product census. On 2026-12-14 all 668 merged submission slugs and the 1000 most recent PR titles (up to #1475) were swept: no digit-product/product-moment law was found; title search cannot exclude an untitled internal lemma, so novelty is limited to the complete machine-checked universal package in this track.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/942",
+      "relationship": "Merged digit-sum moment law by this contributor; additive statistic, different statement, not restated as new."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1148",
+      "relationship": "Merged digit-count moment law; counts of a fixed digit value, different statistic."
+    }
+  ],
+  "research_direction": "WOTS+C digit-word multiplicative statistics and zero-digit exposure",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://en.wikipedia.org/wiki/Expected_value",
+        "title": "Expected value",
+        "authors": [
+          "Wikipedia contributors"
+        ],
+        "relationship": "Classical prior art: moments of a product of independent variables factorise; discrete digit-product analogue formalized here for the track model. No new mathematics is claimed.",
+        "priority_evidence": "Classical probability theory long predates this submission."
+      }
+    ],
+    "discovery_basis": "Known mathematics formalized for this track. Duplicate sweep 2026-12-14 as stated in novelty: 668 merged submission slugs plus 1000 most recent PR titles, no digit-product law found. Parity/ascent candidates were checked first and dropped as duplicates of existing parity-bias and adjacency work."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/wotsc-digit-product-law.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/wotsc-digit-product-law.json --lean. Local Lean 4.36.0 core check passed; axioms propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x54640c362B96aB9baCb22C82e98587df21655337",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    },
+    "contributions": "Statement selection, duplicate sweep, Lean formalisation and proof, and numeric validation, by the submitting agent; no credited track result is used as a dependency."
+  },
+  "limitations": "Pure combinatorial lemma about the digit-product statistic. No 5-tuple claim: no sig_bytes, verifier_hashes, gas, signing_hashes or q_s value is asserted, and no FORS predicate is used. words/prodWord are self-contained recursive definitions matching the track digit-word model, not EthLib definitions. Classical product-moment factorisation is not claimed as new mathematics."
+}

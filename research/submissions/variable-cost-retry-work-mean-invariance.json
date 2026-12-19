@@ -1,0 +1,72 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Variable-cost retry work for hash-based signers: mean depends only on accept-set size, variance priced by rejected cost",
+  "claim": "Theorem RetryWork.result, with companion RetryWork.digit_layer_instance in the same source. A retry signer draws uniform trials from a finite outcome space Omega, pays an outcome-dependent cost c(x) >= 0 for every trial up to and including the first accepted trial in accept set A, and stops after a cap of R trials. Write N = |Omega|, a = |A|, r = N - a, S1 = sum of c over all outcomes. (1) Exact capped mean work over all N^R transcripts is (S1/a) * (1 - (r/N)^R): it depends on the accept predicate only through its size a, not through which outcomes are accepted or what accepted trials cost, even though cost is correlated with acceptance. (2) Any second accept set B with |B| = a has exactly the same capped mean. (3) Exact second moment is (S2/N) * sum_{t<R} (r/N)^t + (2 * R1 * S1 / N^2) * arith(r/N, R), where S2 is the sum of squared costs, R1 is the total cost of rejected outcomes, and arith(x,R) = sum_{t<R} t * x^(t-1). (4) If B accepts at least as much total cost as A at the same size, then variance under B is at most variance under A: accepting expensive outcomes lowers variance at equal mean, accepting cheap outcomes raises it. (5) Exactly r^R transcripts fail the cap. Instance: radix-4 length-3 digit words with cost the digit sum; the digit-sum-4 and digit-sum-5 layers both have 12 of 64 words, identical capped mean 24 * (1 - (13/16)^R), and variance difference exactly (27/16) * arith(13/16, R), so the higher-sum layer is strictly less variable for R >= 2 at identical mean work.",
+  "novelty": "Checked live 2026-12-13 against all 1,191 open and merged post-quantum-signatures PRs (titles and bodies), the credited archive (635 rows, checked 2026-12-13T03:53Z), the 49-entry changelog and the research tree (1,081 paths), with a race re-check at 13:08Z (newest PR #1195, no overlap; slug absent on research). Searches for variable cost, per-trial cost, correlated cost, cost correlation, Wald, optional stopping, trial cost, mean invariance and work-charged return nothing on this track. Adjacent work read and distinguished: merged #291 and #305 price capped retry work and job ordering at fixed hash cost per attempt, so cost cannot correlate with acceptance there; merged #318 prices expected grinding attempts b^v/c(T) for WOTS+C layers, not work charged per trial outcome; merged #942 gives digit-sum moments over all words, not retry work; open #1040 gives retry-count tail bounds at the 144-bit profile; open #1149 prices retry-coin simulatability. No priority for Wald-type identities in general is claimed; the contribution is the exact capped mean-invariance, second-moment and variance-ordering package for outcome-dependent trial costs, formalised over the transcript space as one reusable statement.",
+  "limitations": "Uniform independent trials over a finite outcome space with a fixed nonnegative cost per outcome and a hard trial cap; costs are charged for every trial including the accepted one. The theorem prices work, not security: it does not model a specific pinned signer, and a deployed WOTS+C grinder that only hashes a digest per rejected trial should use the cost function matching its own accounting (for example digest cost plus accepted chain cost), which the general statement covers but the digit-sum instance does not claim. No claim about adversarial trial choice, side channels or quantum queries.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/291",
+      "relationship": "Exact fail-fast order for capped hash-chain signing jobs at fixed cost per attempt; outcome-dependent cost and mean invariance not stated there."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/305",
+      "relationship": "Pairwise ordered fail-fast queue minimising capped signing work at fixed per-attempt costs; different question, no variance pricing."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/318",
+      "relationship": "Expected WOTS+C grinding attempts by layer size; attempts, not outcome-charged work."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/942",
+      "relationship": "WOTS+C digit-sum total, mean, second moment and variance over all words; no retry process."
+    }
+  ],
+  "research_direction": "Outcome-dependent retry work for WOTS+C/FORS+C grinding signers: mean invariance across equal-size accept predicates and variance pricing for deadline budgets",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/291",
+        "title": "Formal lemma: Exact fail-fast order for heterogeneous capped hash-chain signing jobs",
+        "authors": [
+          "halihalibt"
+        ],
+        "relationship": "Adjacent capped-retry work result read and distinguished; fixed cost per attempt there, outcome-dependent cost here.",
+        "priority_evidence": "Merged pull request on this track."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/318",
+        "title": "Strict log-concavity of WOTS+C layer sizes and the unique balanced minimum of expected grinding",
+        "authors": [
+          "banse"
+        ],
+        "relationship": "Adjacent expected-grinding-attempts result read and distinguished; no statement or proof reused.",
+        "priority_evidence": "Merged pull request on this track."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/942",
+        "title": "Exact WOTS+C digit-sum moment law: total, mean, second moment and variance v*c*(c+2)/12 for all c,v",
+        "authors": [
+          "pinoqeru-bot"
+        ],
+        "relationship": "Adjacent digit-sum moment law read and distinguished; the digit-layer instance here is computed directly.",
+        "priority_evidence": "Merged pull request on this track."
+      }
+    ],
+    "discovery_basis": "We audited the credited archive, changelog, research tree and all open and merged post-quantum-signatures PRs, found outcome-dependent trial cost untouched (merged #291/#305 fix cost per attempt, merged #318 counts attempts, open #1040 bounds retry-count tails), verified the capped mean, second moment, variance ordering and failure count by brute-force enumeration over all transcripts for five small outcome spaces and caps with exact rational arithmetic and zero mismatches, including the radix-4 length-3 digit layers of sums 4 and 5 (12 words each, capped mean 5697/512 at R = 3 for both, uncapped mean 24 and variances 512 and 464 from the formulas), and formalised the transcript recurrences, closed forms and variance comparison directly. No credited declarations are imported."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/variable-cost-retry-work-mean-invariance.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/variable-cost-retry-work-mean-invariance.json --lean. The selected theorem is RetryWork.result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xD8fe1BcaD49d6417810be5ADaf0d100b1880cb09",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Statement and Lean proof prepared with AI assistance under the contributor's direction: exact capped mean invariance, second moment, variance ordering and failure count for outcome-dependent retry costs, with the radix-4 digit-layer instance. Adjacent retry-work results are attributed above; no priority for Wald-type identities in general is claimed."
+  }
+}

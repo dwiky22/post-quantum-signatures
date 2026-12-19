@@ -1,0 +1,61 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Sanitizable signatures: sanitizer rewrites the mutable part, fixed part stays SUF-CMA (formal)",
+  "claim": "Proves Sanitizable.result in Lean 4.36.0 (import Statement.HashSignatures; dependency pr-532) over leanVM@b813e679's random-permutation SUF-CMA game. Sanitizable.sanScheme A is the sanitizable scheme over a base scheme A: a request is a pair (fixed, mutable), the signer signs the fixed part and the designated sanitizer signs the mutable part, the response is the pair of base signatures, verification checks both components, and the public key handed to the adversary is the signer's public key together with the complete sanitizer key pair, so the adversary is the sanitizer. A forgery is a pair of base forgeries; it verifies when both components verify and wins when the fixed component wins against A on the fixed parts of the requests made (fixedLog). (1) If A's key generation and signer make at most K and S permutation calls on every path and A is strongly unforgeable up to Qs signings, every adversary holding the complete sanitizer key, with q own calls and Qs signing requests, forges the fixed part with probability at most (q+2K+2QsS+slack)*2^-bits: revealing the sanitizer key costs no loss factor. The reduction generates the sanitizer key itself (hence can hand it over), routes fixed parts to its one-key signing oracle and answers mutable parts with the revealed sanitizer key; the sanitizable game and the reduction's game share the same prelude after projecting the transcript to fixed parts, the mutable verification can only lower the winning probability, and the bound is the credited multi-key bound pr-532 at one key applied directly. (2) Exact scope frontier: sanitizing keeps the fixed component untouched and replaces the mutable component by a fresh sanitizer signature (sanitize equality), and the winning condition is unchanged by changing every mutable request and response in the log: modification authority is total on the mutable part and zero on the fixed part. (3) The scheme's own key-generation cost 2K and signing cost 2S, so the theorem iterates. Local hosted-exact compile passes, axioms [propext, Classical.choice, Quot.sound].",
+  "novelty": "First sanitizable-signature result in the track. Collision searches 2026-12-13 over open+closed+merged PRs: sanitizable returns no hits; blind, deniable, homomorphic and group signature return no relevant hits; adaptor pre-signatures are already merged, ring and domain-separation papers are open under different notions. Nearest neighbours distinguished at statement level: proxy warrant-scope (a delegate signs whole messages inside a warrant; here the sanitizer cannot sign the fixed part at all and only substitutes the designated mutable part of an already-signed request), plain n-of-n multisignatures (every signer signs the same request, no designated mutable part and no revealed key), designated-verifier either-combiner (either party signs and either component verifies; here both components must verify and one complete key is revealed, which is authority separation rather than an either-combiner), chameleon redactable signatures (trapdoor hash opening outside the pinned game; here substitution is under the sanitizer's own key inside the pinned SUF-CMA game), forward-secure break-in and identity-based selective extraction (compromise ordered by period or identity; here compromise is scoped by message part). The new content is the exact scoping of modification authority in the pinned game: total on the mutable part, zero on the fixed part, at no security loss even with the sanitizer key fully revealed.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures (credited pr-532, multi-key SUF-CMA)",
+      "relationship": "One-key game and bound; snapped dependency applied with the reduction generating and revealing the sanitizer key itself."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/SufCma.lean",
+      "relationship": "The SUF-CMA game, StronglyUnforgeable and query costs, used unchanged; sanitizer compromise is encoded in the scheme's public key."
+    }
+  ],
+  "research_direction": "Sanitizable signatures and scoped modification authority in the pinned random-permutation SUF-CMA game",
+  "provenance": {
+    "mode": "formalization",
+    "discovery_basis": "Prior-art search before writing on 2026-12-13: gh search over open+closed+merged PRs for sanitizable (no hits), blind, deniable, homomorphic, group signature, adaptor, ring, chameleon, redactable, domain separation and threshold, plus credited-corpus grep for sanitiz/blind/deniable/homomorphic (no hits); neighbours proxy warrant-scope, multisignatures, designated-verifier, chameleon redactable, forward-secure and identity-based read at statement level. The construction encodes sanitizer compromise in the public key (complete sanitizer key pair revealed) and fixed-part freshness in the winning condition (fixedLog projection) so the pinned one-key game states the notion unchanged, and the reduction generates the sanitizer key itself so it can hand it to the adversary while reducing fixed-part forgery to the one-key bound. Limits: search covers this track's PRs at writing time; concurrent unmerged work under different terminology could exist.",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures (credited pr-532)",
+        "title": "Multi-key SUF-CMA from leanVM's one-key game (pr-532)",
+        "authors": [
+          "MuncleUscles contributors"
+        ],
+        "relationship": "Snapped dependency: multiScheme, keyLog, implWM, genKeys, liftL, qca lemmas and result, referenced directly in the main proof.",
+        "priority_evidence": "Credited record pr-532-d943fbe24b94-22d4e1c1d832 on the research branch."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/SufCma.lean",
+        "title": "leanVM formal statements (b813e679)",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The pinned SUF-CMA game the result is stated over.",
+        "priority_evidence": "Track policy pin leanEthereum/leanVM@b813e679."
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/sanitizable-fixed-part-suf-cma.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/sanitizable-fixed-part-suf-cma.json --lean."
+  },
+  "dependencies": [
+    {
+      "id": "pr-532-d943fbe24b94-22d4e1c1d832",
+      "use": "MultiKey.multiScheme, keyLog, implWM, genKeys, gen1, liftL, qca lemmas and result (multi-key bound at one key), referenced directly in the main proof",
+      "importance": "Provides the one-key game and bound the sanitizer reduction reduces to"
+    }
+  ],
+  "attribution": {
+    "wallet": "0x2161258CDde4065182C83A6e792b6e5841cCB7B5",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Defined the sanitizable scheme in the pinned game, the reduction that generates and reveals the sanitizer key, the transcript-projection coupling to the one-key game, the query-cost accounting, and the exact modification-authority frontier. Written with AI assistance (Muse) under the contributor's direction; all statements checked by the hosted preflight."
+  },
+  "limitations": "The mutable part is a whole base request signed under the sanitizer's own key; finer-grained sanitization inside one base message (designated blocks of a single digest) and accountability/transparency properties of sanitizable signatures (who sanitized, signer-sanitizer dispute resolution) are not covered. The sanitizer key pair is revealed at setup, so the bound covers a fully compromised or adversarial sanitizer but does not model an honest sanitizer's privacy. No concrete leanXMSS/leanSPHINCS instantiation or numeric bound is stated, since the base key-generation and signing costs K and S are hypotheses."
+}

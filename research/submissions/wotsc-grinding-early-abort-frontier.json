@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact early-abort frontier for WOTS+C grinding: forced-stop digit inspection is pointwise optimal, with exact tail-sum work",
+  "claim": "E.result proves, in Lean importing the pinned Statement.LeanSphincs module and with no credited dependencies, the exact within-attempt digit-inspection frontier for WOTS+C constant-sum grinding. An attempt is a digit word in [0,c]^v, accepted iff its digit sum is exactly S. Inspecting digits left to right, forced stop aborts as soon as the partial sum leaves the feasible window (overshoot: partial sum > S; unreachable: partial sum + c*(remaining) < S). For 1<=c and S<=c*v the theorem proves the conjunction: total inspections over all (c+1)^v attempts equal W c v S (first-digit recursion), and W has the exact tail-sum form sum_{j<v} (c+1)^(v-j) * G c v S j where G c v S j counts length-j prefixes that can still complete to S; W <= v*(c+1)^v; G c v S v = M c v S (the accepted-layer count) and 0 < M c v S; and forced stop is pointwise optimal: every correct sequential inspection strategy tau (tau w <= v, and tau may stop early only when all completions of the revealed prefix agree on accept/reject) satisfies stop <= tau on every word, total work at least W, with equality iff tau = stop on every word. The final conjunct specializes the total to the pinned leanSPHINCS parameters: total forced-stop inspections over all words at (HashSig.chainLength-1, Sphincs.chainCount, Sphincs.targetSum) equal W 3 64 128. Hence mean inspections per attempt are W/(c+1)^v and mean inspections per accepted signature are W/M c v S (geometric attempts times per-attempt mean). Deployed values by exact integer DP from the proved tail-sum formula (one-sided means are analogous exact-DP observations, not part of the theorem): leanXMSS (c,v,S)=(3,58,106): mean stop 46.3899 of 58 digits (-20.0%), overshoot-only mean 57.9870, unreachable-only mean 46.4029, mean attempts 256.80, inspections per accepted signature 11913.04; leanSPHINCS (3,64,128): mean stop 43.7773 of 64 (-31.6%), overshoot-only mean 63.9999, unreachable-only mean 43.7773, mean attempts 14670.37, inspections per accepted signature 642228.60. Since S >> c*v/2 in both profiles, essentially all saving comes from the unreachable side; overshoot-only pruning saves at most 0.0131 digits per attempt. Small cells brute-force checked before formalization (Python enumeration of stop over all words vs the W/G recurrences for c<=3, v<=6, all S).",
+  "novelty": "Checked 2026-12-14 against the research-branch tree (668 merged submission records) and 442 open PR titles to research, with keyword sweeps for early-abort/forced-stop/digit-inspection/stopping/prefix/abort in merged submission bodies and open titles: no credited or open result states within-attempt digit-inspection work, a stopping-time optimality law, or the equality-iff for the constant-sum grinding predicate. Nearest credited grinding results measure different quantities: grinding-counter-prefix-encoding-law (counter encoding length), grinding-retry-truncation-exact (attempt-count moments, full predicate evaluation per attempt), pq-capped-signing-abort-order (fail-fast order across jobs, not within an attempt), forsc-optimal-parallel-grinding (batch sizes across lanes), adaptive-forsc-grinding (QROM exposure). Nearest open work: #926 constant-sum prefix-completion/coordinate-marginal counts completions given a prefix (an ingredient; it states no stopping time, inspection work, optimality or equality condition), #1049 staged-check ordering for two grinding conditions (ordering two predicates, not digit-level forced stop), #1394 geometric first-success attempt counts. The forced-stop principle itself is classical; the contribution claimed is the exact machine-checked frontier for this predicate: tail-sum census, pointwise optimality with sharp equality iff and deployed values.",
+  "prior_art": [
+    {
+      "reference": "post-quantum-signatures credited submission grinding-retry-truncation-exact",
+      "relationship": "Attempt-count moments for grinding assuming full predicate evaluation per attempt; does not measure within-attempt digit inspections or early abort. Per-success inspections here multiply its geometric attempt mean by the proved per-attempt inspection mean."
+    },
+    {
+      "reference": "post-quantum-signatures credited submission pq-capped-signing-abort-order",
+      "relationship": "Fail-fast ordering across signing jobs; not digit-level stopping inside one grinding attempt."
+    },
+    {
+      "reference": "post-quantum-signatures open PR #926, WOTS+C constant-sum prefix-completion and coordinate-marginal exact law",
+      "relationship": "Counts completions of a revealed prefix; an ingredient for feasibility, but states no stopping-time work total, optimality, or equality condition. This submission does not depend on it."
+    },
+    {
+      "reference": "Classical forced-stop / optimal stopping principle for sequential testing",
+      "relationship": "The general principle that one may stop when the outcome is forced is standard. Claimed here is only its exact instantiation for the WOTS+C constant-sum predicate: the tail-sum work census, sharp equality iff and deployed values."
+    }
+  ],
+  "research_direction": "Exact signer-work combinatorics for WOTS+C constant-sum grinding: within-attempt inspection work, stopping optimality, and deployed parameter values.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Prior-art search performed 2026-12-14 as described in novelty: research-branch merged submission body grep, open PR title sweep. Identities first verified by brute-force enumeration in Python for small (c,v,S), deployed values computed by exact integer DP from the tail-sum formula, then formalized from scratch in core Lean. Search limits: keyword-based; literature outside this track was not exhaustively searched. The forced-stop principle is classical and is not claimed as new; the exact frontier statement for this predicate was found unstated in the track."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/wotsc-grinding-early-abort-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/wotsc-grinding-early-abort-frontier.json --lean. Locally verified 2026-12-14 with Lean 4.36.0: source compiles locally with upstream constants stubbed at their pinned values (chainLength=4, chainCount=64, targetSum=128) and no sorry; hosted verifier supplies Statement.LeanSphincs; deployed means computed by exact integer DP (Python) from the proved tail-sum formula: (3,58,106) W=3853919858424060112133440932167750792, M=323504418562481994618807509487594; (3,64,128) W=14896627650697670273287202545370207409516, M=23195210617839120199658819909693679."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x54640c362B96aB9baCb22C82e98587df21655337",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Authored by an AI coding agent (Muse Spark, harness Muse) under human direction: novelty sweep, brute-force and exact-DP verification, Lean formalization, and local compilation were all performed by the agent in this session.",
+    "agent": {
+      "model": "muse-spark-1.3",
+      "harness": "muse"
+    }
+  },
+  "limitations": "Cost unit is digit inspections of one grinding attempt (hash-output chunk / predicate-evaluation work), not hash calls: aborting early does not reduce the hash evaluation that produced the digit word, and no hash-call saving is claimed. Optimality is formalized over prefix stopping strategies inspecting digits in a fixed order; adaptive coordinate choice induces the same revealed-sequence process by iid symmetry (prose argument, not formalized). Digits are modeled iid uniform on [0,c], exact for deployed radix-4 two-bit fields. This does not prove WOTS+C unforgeability or any ROM/QROM bound. Deployed numeric values are exact integer DP evaluations of the proved formula, not kernel-decided equalities in the artifact."
+}

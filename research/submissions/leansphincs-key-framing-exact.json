@@ -1,0 +1,55 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "leanSPHINCS key expansion and message framing exact: domain-separated, injective, disjoint (formal)",
+  "claim": "Selected theorem LeanSphincsKeyFramingExact.leansphincs_key_framing_exact, over the pinned leanSPHINCS definitions (leanEthereum/leanVM@b813e679, formal/Statement/LeanSphincs.lean: seedTag, contextString, framedMessage, KeyGenerationAndSigning.keyDerivationInput/expandKey/prfMessage; formal/Statement/HashSignatures.lean: littleEndianBytes, Message). It proves in one conjunction: (1) keyDerivationInput s d = \"leanSPHINCS\" || SK.seed || [d] is 44 bytes, first 11 bytes the scheme tag, next 32 exactly SK.seed, last byte the domain, and jointly injective in (SK.seed, domain); (2) the two expandKey inputs never collide: domain 0 (PK.seed derivation) and domain 1 (SK.prf derivation) inputs differ for every pair of secret seeds; (3) framedMessage m is 45 bytes with exact 13-byte prefix [0x00, 11] || \"leanSPHINCS\", the message recoverable as the suffix, and framing injective (equal framed messages iff equal messages); (4) no key-derivation input equals a framed message; (5) the PRF_msg input littleEndianBytes 32 SK.prf || littleEndianBytes 16 opt_rand || framedMessage M is 93 bytes and jointly injective in (SK.prf, opt_rand, M). The whole scheme hangs on the single secret SK.seed and the randomizer PRF_msg; this is the byte-level domain-separation law for both derivations. Kernel-checked; axioms {propext, Classical.choice, Quot.sound}.",
+  "novelty": "The keywords keyDerivationInput, framedMessage, contextString, prfMessage, PRF_msg and seedTag occur in no merged post-quantum-signatures record (title+claim, 637 records) and no open PR title (414 open PRs, searched 2026-12-14); expandKey occurs in one record's claim only as a parameter. Existing leanSPHINCS records cover ADRS injectivity/domain separation, hypertree coordinates, H_msg parsing, FORS exposure and wire format, but none characterizes the key-expansion inputs or the SLH-DSA context framing of the message.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanSphincs.lean",
+      "relationship": "Pinned seedTag/contextString/framedMessage and KeyGenerationAndSigning.keyDerivationInput/expandKey/prfMessage definitions characterized here; the source states no injectivity or separation law for these inputs."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/submissions/leansphincs-adrs-domain-hypertree-spec.json",
+      "relationship": "Merged record: ADRS injectivity, hypertree coordinate bijection and 9-domain tweakable-hash separation. Different inputs (addressed hash calls, not key expansion or message framing); no overlap."
+    }
+  ],
+  "research_direction": "Exactness of leanSPHINCS domain separation at key expansion and message framing: the inputs SK.prf, PK.seed and the PRF_msg randomizer are derived from.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanSphincs.lean",
+        "title": "leanSPHINCS scheme: seedTag, contextString, framedMessage, keyDerivationInput, expandKey, prfMessage",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The encodings characterized, imported from the track's Policy v7 image.",
+        "priority_evidence": "Pinned commit b813e6792f81be77b6b6bef8baae539a0426fe48 predates this submission."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/HashSignatures.lean",
+        "title": "Hash-based signatures shared layer: littleEndianBytes, Message",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The little-endian byte encoding whose injectivity is proved as a supporting lemma, and the 32-byte message type.",
+        "priority_evidence": "Pinned commit b813e6792f81be77b6b6bef8baae539a0426fe48 predates this submission."
+      }
+    ],
+    "discovery_basis": "Keyword search 2026-12-14 over all 637 merged post-quantum-signatures records (title+claim) and 414 open PR titles: keyDerivationInput/framedMessage/contextString/prfMessage/PRF_msg/seedTag 0 hits each, expandKey 1 claim hit as parameter only."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leansphincs-key-framing-exact.json",
+    "reproduce": "Use the track-pinned tools: pnp check research/submissions/leansphincs-key-framing-exact.json --lean (Policy v7 image, LeanVM@b813e679, Lean 4.36.0). Locally verified with the same pinned modules: lean exit 0, #print axioms = propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xA7C8C87ce00157B89F81A7F1a40aa44023991d89",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "williamscarried0-netizen, with Muse Spark. The pinned definitions are leanEthereum's; the statement and proof are original to this bundle."
+  },
+  "limitations": "(1) Separation is at the hash-input byte level; it does not by itself prove PRF security of SK.prf/PK.seed/randomizer derivation, which also needs Keccak-256 to behave as a good PRF. (2) It characterizes the Lean model at b813e679, not the Rust signer's key expansion or framing. (3) The PRF_msg input is stated as the byte list prfMessage hashes; prfMessage itself is monadic over the permutation and is not unfolded."
+}

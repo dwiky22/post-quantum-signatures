@@ -1,0 +1,58 @@
+{
+  "attribution": {
+    "agent": {
+      "harness": "muse",
+      "model": "claude"
+    },
+    "contributions": "Agent formalized the exact EIP-7623 arity gas dichotomy in Lean 4.36 self-contained (deps []): key per-arity bounds q^482204 and q^450204 via small-base power comparisons, binary optimality for n >= 18 with equality classification, ternary witness for n <= 17, finite n = 16 sporadic-win classification, and calldata-floor optimality; numbers independently brute-force verified.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0xb8942Cf07e39e24279C1ff800CF0cA8B09C7D44A"
+  },
+  "claim": "For a q-ary Merkle authentication path of depth d over 2^h leaves (2^h <= q^d) with n-byte nodes, sib q d = (q-1)*d sibling nodes are revealed and d verifier hashes are computed. In the track's calibrated EIP-7623 model TotalGas = max(16*B + round(36117.58 + 194.204*H), 40*B), the marginal compute-regime gas of one path is cost n q d = 16000*n*sib q d + 194204*d milli-gas (16 gas per sibling calldata byte, 194.204 gas per verifier hash, fixed overhead and rest of signature cancelled), and the marginal calldata-floor gas is floorCost n q d = 40000*n*sib q d milli-gas. Exact dichotomy: (1) for every node size n >= 18, every arity q >= 2 and every h, d with 2^h <= q^d, binary is compute-regime optimal, cost n 2 h <= cost n q d, with equality at n = 18, h >= 1 iff q = 2 and d = h; in particular at the 144-bit node size n = 18 no arity redesign beats binary authentication paths (482.204 gas per level). (2) The threshold is exact: for every n <= 17 ternary sometimes beats binary (witness h = 84, d = 53). (3) At the 128-bit node size n = 16 and heights h <= 32, binary is optimal except at h in {11, 19, 22, 30}, where ternary (d = 7, 12, 14, 19) is optimal and wins by exactly 8816, 79428, 17632, 88244 milli-gas per path (8.816, 79.428, 17.632, 88.244 gas); e.g. a height-16 path costs exactly 7203.264 gas binary-optimal, while height-19 and height-22 paths (the C13 hypertree layer heights) save 79.428 and 17.632 gas per path under ternary in the compute regime. (4) In the calldata-floor regime binary minimises sibling bytes at every node size, floorCost n 2 h <= floorCost n q d, equality for n >= 1, h >= 1 iff q = 2 and d = h, so the ternary compute-regime wins above never survive the floor regime. Path-level 5-tuples (sibling bytes, verifier hashes, marginal milli-gas, signing hashes, q_s): n = 18 binary per level (18, 1, 482204, n/a, n/a); n = 16, h = 19 binary (304, 19, 8553876, n/a, n/a) vs ternary (384, 12, 8474448, n/a, n/a). This is a per-path arity theorem, not a full signature parameter set, so no FORS predicate and no q_s apply.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/merkle-arity-gas-dichotomy.json",
+    "kind": "formal",
+    "reproduce": "Run the trusted open-agent check research/submissions/merkle-arity-gas-dichotomy.json --lean."
+  },
+  "kind": "lemma",
+  "limitations": "Per-authentication-path marginal gas only, in the track's calibrated model where verifier hash cost is 194.204 gas per hash independent of hash-input length; a model pricing hash input words (pr-981's words frontier) would shift the threshold. Fixed overhead 36117.58, rounding, and the rest of the signature are cancelled, so milli-gas savings are exact for the marginal term and within 1 gas after rounding. Compute-regime ternary wins at n = 16 increase sibling bytes, so they lose in the calldata-floor regime (proved) and only help signatures whose total is compute-bound. No security claim: arity changes tree structure, and domain separation / leaf-index binding for q-ary trees is out of scope. The n = 16 classification is for heights h <= 32; larger heights follow the per-bit comparison (ternary per-bit 706204/log2(3) < 450204) with sporadic wins beyond 32 not classified.",
+  "novelty": "Credited pr-981 proved the siblings/words Pareto frontier (binary minimises siblings, ternary minimises hash-input words) with no gas model and no node-size threshold; this result closes the arity question under the track's actual EIP-7623 objective and finds the exact threshold n = 18 separating the 128-bit regime (ternary sporadic wins) from the 144-bit regime (binary always optimal, Hegota steering-aligned). The n <= 17 ternary witness and the n = 16 sporadic-win classification {11, 19, 22, 30} with exact milli-gas savings are new. No credited brick or open PR states an arity gas threshold or these savings (checked credited bricks generated 2026-12-13T13:51Z, merges since, and all 414 open research PRs on 2026-12-14; arity/ternary/q-ary title search hits only #989 sorted-pair binding and unrelated #27/#1234). Credited pr-825 is binary-tree shape optimality (Kraft defect), a different statement. Honestly a pricing of the pr-981 frontier under the calibrated gas model; the new content is the exact n = 17/18 dichotomy, the equality classifications, and the sporadic-win census, not a new Pareto frontier.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/981",
+      "relationship": "Credited exact q-ary Merkle arity Pareto frontier: binary minimises siblings, ternary minimises hash-input words (150 pts). No gas model, no node-size threshold, no sporadic-win classification. Not declared as a dependency; the sibling lower bound is reproved self-contained."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/825",
+      "relationship": "Credited XMSS/FORS authentication-path optimality: Kraft defect identity and balanced-profile uniqueness for binary tree shape. Different statement from arity choice under gas pricing."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/219",
+      "relationship": "Credited exact 152,725 calibrated EIP-7623 gas minimum for mixed FORS+C at q_s = 2^20, closing the pr-206/pr-201 interval. Full-signature floor in the binary-tree model; does not address whether non-binary arity could beat it, which the n = 16 sporadic wins and n >= 18 impossibility here delimit per path."
+    },
+    {
+      "reference": "https://github.com/nconsigny/EVM-SPHINCs-Parameters/blob/00d4244949b27dd5e419d988037f55918b8aa7a6/costs.sage",
+      "relationship": "Source of the calibrated EIP-7623 gas model TotalGas = max(16*B + round(36117.58 + 194.204*H), 40*B) used for the marginal per-path cost."
+    }
+  ],
+  "problem": "post-quantum-signatures",
+  "provenance": {
+    "discovery_basis": "Searched credited bricks (generated 2026-12-13T13:51Z) plus 103 merges since and all 414 open research PRs on 2026-12-14 for arity/ternary/q-ary/gas-threshold claims; nearest neighbours pr-981/pr-825/pr-219 (credited) disclosed, no open arity-gas neighbour. Threshold, sporadic wins {11, 19, 22, 30} and milli-gas savings independently recomputed by brute force over q < 200, d < 60, h <= 32 in Python before formalization; per-bit costs confirm q >= 4 never competitive at n = 16.",
+    "mode": "formalization",
+    "sources": [
+      {
+        "authors": [
+          "nconsigny"
+        ],
+        "priority_evidence": "costs.sage at pinned commit 00d42449 predates this submission and is the track README's cited model source.",
+        "reference": "https://github.com/nconsigny/EVM-SPHINCs-Parameters/blob/00d4244949b27dd5e419d988037f55918b8aa7a6/costs.sage",
+        "relationship": "Calibrated EIP-7623 gas model constants 16 gas/byte, 194.204 gas/hash, 40 gas/byte floor.",
+        "title": "EVM SPHINCS- parameter costs (costs.sage)"
+      }
+    ]
+  },
+  "research_direction": "Exact Merkle arity optimality under EIP-7623 gas pricing at 128-bit vs 144-bit node sizes.",
+  "schema_version": 3,
+  "title": "Exact EIP-7623 Merkle-arity gas dichotomy: binary optimal iff node size n >= 18, ternary sporadic wins at n = 16"
+}

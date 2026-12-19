@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact inversion census of constant-sum WOTS+C layers by word enumeration: inversions = non-inversions, equal pairs C(v,2)X, 4I+v(v-1)X=v(v-1)N (formal)",
+  "claim": "WotsCInversionCensus.result_enum proves, in core Lean 4.36.0 with imports [] and no dependencies, the exact all-pairs order census of constant-sum WOTS+C layers for every digit cap c, length v=w+2 and target sum S, stated by explicit word enumeration: layerWords is the list of length-v words over digits [0,c] with digit sum S, invOf/revOf/eqOf count inversions #{i<j:a_i>a_j}, strict non-inversions and equal pairs of one word, and enumInv/enumRev/enumEq/enumCount sum them over the layer. Writing N=enumCount and X=sum_{a=0}^{c} N(v-2,S-2a) (layerCount at length v-2), the theorem is: enumCount = layerCount, enumInv = enumRev exactly, 2*enumEq = v(v-1)X (i.e. enumEq = C(v,2)X), and 4*enumInv + v(v-1)X = v(v-1)*enumCount. Hence when N>0 the average inversions per codeword is C(v,2)(1-X/N)/2. The bundle proves the enumeration totals equal the prepend-a-digit DP totals (invTotal_eq_enumInv, layerCount_eq_enumCount) via a position-symmetry entry-count lemma (entryTotal: each of the v positions contributes equally), so the census is about actual words, not only DP tables. It also proves sharp positivity (inversions >0 iff c>=1 and 0<S<v*c, zero at S=0, S=v*c and beyond), inversions >= adjacent descents with strict inequality for v>=3 at interior sums, and the c=15, v=64, S=480 deployed-shape instance.",
+  "novelty": "Checked 2026-12-13 against open and merged PR titles on this track (descent, adjacent, inversions, inversion census, non-inversions, pairwise order, equal pairs, concordant/discordant, runs, moment, variance): no all-pairs inversion census. Nearest neighbour is open PR #973, an adjacent descent-ascent-equal balance law (v-1 adjacent pairs only); this counts all C(v,2) pairs, identifies equal pairs as exactly C(v,2)X and derives 4I+v(v-1)X=v(v-1)N with strict separation from adjacent descents for v>=3. An earlier version of this submission (PR #1135, closed) stated the census only for DP-defined totals and was rejected by the jury for not proving equality with word enumeration; this version adds the explicit enumeration definitions and the full DP-equals-enumeration bridge, and states the main theorem in enumeration form. Digit-sum moments (#942), squared-digit totals (#1122), Hamming moments (#871) and the residue law (#940) measure different statistics.",
+  "prior_art": [
+    {
+      "reference": "post-quantum-signatures PR #1135 (closed, jury accept=false): DP-only inversion census by the same author",
+      "relationship": "Direct predecessor: same census identities for prepend-a-digit DP totals, rejected because equality with enumeration over words was not proved. This submission adds words/layerWords/invOf/revOf/eqOf enumeration, proves DP totals equal enumeration totals, and states result_enum in enumeration form."
+    },
+    {
+      "reference": "post-quantum-signatures open PR #973 (exact WOTS+C descent-ascent-equal adjacency balance law)",
+      "relationship": "Adjacent pairs only (v-1 slots). This counts all C(v,2) pairs with equal-pair total C(v,2)X and strict inversion-versus-descent separation for v>=3."
+    },
+    {
+      "reference": "post-quantum-signatures open PR #942 (digit-sum moment law), #1122 (squared-digit total), #940 (digit-sum residue law)",
+      "relationship": "Digit-value moments and layer distribution by sum modulo m; different statistics from pairwise order within one layer."
+    },
+    {
+      "reference": "Classical inversion counts for random words/permutations (textbook combinatorics)",
+      "relationship": "Unrestricted-word inversion mean is classical; the constant-sum conditioning introduces the exact equal-pair correction X/N, proved here for all c,v,S by enumeration in core Lean."
+    }
+  ],
+  "research_direction": "Exact pairwise-order statistics (inversions, non-inversions, equal pairs) of constant-sum WOTS+C layers, by enumeration.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Prior-art search 2026-12-13: searched open/merged PR titles on post-quantum-signatures and across MuncleUscles tracks for descent, adjacent, inversions, inversion census, non-inversions, pairwise order, equal pairs, concordant, discordant, runs, moment, variance; only adjacent-order hit was #973. The first version (PR #1135) was jury-rejected solely for the missing enumeration bridge; this version was derived by adding that bridge. DP definitions were also brute-force checked against enumeration for c<=4, v<=6. Limits: equivalent statements under wholly different terminology in open PR bodies were not exhaustively audited."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/wotsc-constant-sum-inversion-census-enumerated.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/wotsc-constant-sum-inversion-census-enumerated.json --lean (core Lean 4.36.0, imports [], theorem WotsCInversionCensus.result_enum). Locally the source passes lean 4.36.0 with no sorry; DP definitions brute-force verified against enumeration for c<=4, v<=6."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xAE13e3fe91AaBdC8846a28684937D37b4257FA32",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark-1.3",
+      "harness": "muse-app"
+    },
+    "contributions": "Derived the census recurrence and enumeration bridge (position-symmetry entryTotal lemma, DP-equals-enumeration for count/inversions/non-inversions/equal pairs), wrote the complete core-Lean development and this record, with AI agent assistance (Muse Spark via Muse); verified locally under Lean 4.36.0."
+  },
+  "limitations": "Combinatorial layer statistic only: no unforgeability, ROM/QROM bound, byte/gas floor or new parameters claimed. The average-inversions reading C(v,2)(1-X/N)/2 requires N>0 (S<=v*c). X is expressed via layerCount at length v-2, proved equal to enumCount. Adjacent-descent comparison theorems are stated for the DP descTotal; the main census (result_enum) is in enumeration form. At c=0 or boundary sums the layer is a singleton or empty and the census is degenerate, as the sharpness theorems state."
+}

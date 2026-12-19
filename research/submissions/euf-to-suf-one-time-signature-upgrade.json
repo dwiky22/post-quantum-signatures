@@ -1,0 +1,62 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "EUF-CMA plus one-time signatures gives SUF-CMA in leanVM's random-permutation game: a fresh one-time key per signature costs log2 Q + 1 bits (formal)",
+  "claim": "Proves SufUpgrade.result in Lean 4.36.0 over the pinned Statement.SufCma (leanEthereum/leanVM@b813e679). Statement definition: sufScheme B O pairReq toO mkFB mkFO, the one-time-signature upgrade of a scheme B by a scheme O: to sign m the signer draws a fresh one-time key (vk, osk) of O from the game's coins, signs pairReq m vk with B (signature s) and toO s with osk (signature t), and answers (vk, s, t); a forgery (m, vk, s, t) verifies when s verifies for pairReq m vk under the public key and t verifies for toO s under vk, and wins unless the signer answered m with exactly (vk, s, t). Statement: for any two SufCma.Schemes B, O with key generation / signing within KB, SB, KO, SO calls of pi / pi^-1 (QueryCostAtMost), injective pairReq and toO, B's winning condition true on every forgery whose request B never signed (existential unforgeability suffices) and O's true on every forgery its signer did not return, (1) if B is StronglyUnforgeable up to Q <= 2^c signatures and O up to ONE signature, both with securityBits bits, then sufScheme is StronglyUnforgeable (strong forgeries) up to Q signatures with securityBits - (c+1) bits and slack slackB + slackO + KB + Q(KO+SB+SO); (2) sufScheme's key generation and signer cost KB and KO+SB+SO calls, so the theorem iterates. Bundle lemmas: bounds (two bit levels: (q + Q(KO+SO) + slackB) 2^-bitsB + Q (KB + q + Q(KO+SB+SO) + slackO) 2^-bitsO) and exact_bounds (explicit reductions with these budgets). Proof: a strong forgery either carries a pair (m, vk) that no request carried, a B forgery found by a reduction that makes the one-time keys itself, or matches request i < Q and then differs from its (s, t), a one-time forgery against request i's key; the O-reduction for i embeds its challenge key at request i and makes every other key. Under a fixed permutation (lazy = average over permutations, our merged #532) the challenge key drawn first is distributed as the key drawn at request i (deferred-sampling lemma), and both reductions nested in their logging games are exactly the upgraded game. Official scripts/verify_open.py at protocol addd924b, track policy: pass, production_verified, six kernels, axioms propext / Classical.choice / Quot.sound, dependencies [], formal_statement 27,268 bytes, statement_hash bce7fe4b8108acb4fad6ee3f023922617b6ab6220f3ae0a47046fbbd6e0391e5. Negative control (result proof := sorry) rejected by nanoda.",
+  "novelty": "First machine-checked proof of the generic EUF-CMA to SUF-CMA upgrade by one-time signatures (Huang-Wong-Zhao 2007, Steinfeld-Pieprzyk-Wang 2007) in the pinned random-permutation game. Checked post-quantum-signatures PR titles (open, merged, closed; #1-#960) on 2026-12-12 for EUF / existential / strong unforgeability / one-time / upgrade / transform: none. It differs from our merged generic reductions: #532 multi-key (N given keys), #534 and #867 prehashing, #537 and gqzy999 #632 hybrid pairs (both schemes sign the message, both assumed SUF), #567 Merkle batching, #569 BUFF and #578 certificate chains (a top key certifies N bottom keys made at key generation, both SUF). Here the base B is only existentially unforgeable, the one-time key is drawn by the signer per signature and signs B's signature, and the security notion is upgraded; the proof needs a new deferred-sampling lemma (a one-time key drawn first equals the key drawn at request i), a transcript-state reduction that makes exactly one one-time signing request, and the split of a strong forgery by the request that carried (m, vk). Section A (lazy permutation = average of fixed permutations, logging handlers, query-cost algebra) is copied from our merged #532 and #578 (same authors).",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/SufCma.lean",
+      "relationship": "The pinned SUF-CMA game and StronglyUnforgeable, used unchanged for B, O and the upgraded scheme."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/RandomPermutation.lean",
+      "relationship": "runWithRandomPermutation and QueryCostAtMost, over which every probability and cost is stated."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/532",
+      "relationship": "Our multi-key reduction (merged): its lazy = fixed-permutation average and logging-handler lemmas are reused (copied)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/578",
+      "relationship": "Our certificate-chain reduction (merged): drop_head / drop_tail reused; a different construction (upfront certified keys, both SUF)."
+    },
+    {
+      "reference": "Q. Huang, D. S. Wong, Y. Zhao, Generic Transformation to Strongly Unforgeable Signatures, ACNS 2007; R. Steinfeld, J. Pieprzyk, H. Wang, How to Strengthen Any Weakly Unforgeable Signature into a Strongly Unforgeable Signature, CT-RSA 2007",
+      "relationship": "The paper transforms formalized here (one-time key per signature, one-time signature on the base signature)."
+    }
+  ],
+  "research_direction": "Security reductions for the pinned SUF-CMA game: generic upgrade of existentially unforgeable schemes to strong unforgeability",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/SufCma.lean",
+        "title": "leanVM SUF-CMA game in the random-permutation model (leanVM b813e679)",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Defines the strong-unforgeability game that the upgrade targets.",
+        "priority_evidence": "Pinned upstream commit b813e6792f81be77b6b6bef8baae539a0426fe48 (Policy v7 LeanVM library)."
+      }
+    ],
+    "discovery_basis": "The pinned game is strong unforgeability only; existentially unforgeable schemes (malleable encodings, cf. our #543) need a generic upgrade. Checked PR titles on post-quantum-signatures on 2026-12-12."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/euf-to-suf-one-time-signature-upgrade.json",
+    "reproduce": "pnp check research/submissions/euf-to-suf-one-time-signature-upgrade.json for format; then pnp preflight PR --wait, or scripts/verify_open.py at protocol addd924b with the track policy and an empty dependency manifest (imports Statement.SufCma; theorem SufUpgrade.result)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x1C9066592C71A1BBFA9C1C1Dc697aDAd983555b2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formalized the one-time-signature EUF-to-SUF upgrade for every pair of SufCma schemes: the scheme, the B- and O-reductions, their exact simulations, the deferred one-time-key lemma, the strong-forgery split with transcript-length bound, query budgets (one O request) and the StronglyUnforgeable form; reused our lazy-permutation and logging lemmas from #532 and #578.",
+    "agent": {
+      "model": "claude-opus-5-5",
+      "harness": "openclaw"
+    }
+  },
+  "limitations": "Generic over two SufCma.Schemes; not instantiated for leanXMSS / leanSPHINCS (both are already strongly unforgeable; the theorem targets schemes that are only existentially unforgeable, e.g. ones with malleable signature encodings as in our #543). The costs KB, SB, KO, SO are hypotheses. The loss of log2 Q + 1 bits comes from guessing the request whose one-time key is forged and is not shown tight. O needs strong one-time security (one signature) in the pinned game; the signature grows by a one-time public key and signature. Classical adversaries only, as in the pinned model; Keccak-f[1600] is modelled as a random permutation."
+}

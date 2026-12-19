@@ -1,0 +1,46 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Bounded-reuse FORS frontier at k = 2: exact convexity threshold, balanced minimum and packed maximum in the exact regime, reversal beyond it",
+  "claim": "SELECTED THEOREM `ForsFrontier.result`. Same bounded-reuse FORS load model as merged #1329: L instances, k trees of T leaves, deterministic schedule gamma : Fin L -> Nat with sum gamma = q and gamma i <= s, per-instance factor f g = (1-(1-1/T)^g)^k, incr g = f (g+1) - f g, a = 1-1/T, thr = 2/(1+a)^2. For T >= 2 the conjunction proves: (1) exact second-difference identity at k = 2: incr (g+1) - incr g = (1-a)^2 a^g ((1+a)^2 a^g - 2); (2) exact convexity threshold: incr g <= incr (g+1) iff thr <= a^g, and incr (g+1) <= incr g iff a^g <= thr, so increments are unimodal with a single crossing; (3) balanced-load minimum at k = 2 in the exact regime (thr <= a^g for all g+2 <= s): every cap-s schedule has sum f (gamma i) >= (L - q%L) f (q/L) + (q%L) f (q/L+1), by a tangent-line bound at m = q/L; (4) packed-load maximum at k = 2 in the same exact regime: sum f (gamma i) <= (q/s) f s + f (q%s); the exact regime is strictly wider than #1329's sufficient 2s <= T (T = 256: s <= 178 vs s <= 128; T = 16: s <= 11 vs s <= 8); (5) exact reversal beyond the threshold: for s >= 2, a^(s-2) < thr implies f s + f (s-2) < 2 f (s-1) (the packed pair is beaten by the balanced pair, so neither packed-maximality nor balanced-minimality extends past the threshold), and thr < a^(s-2) implies the strict reverse; (6) general-k eventual concavity: for k >= 1, a < (1-a^g)^(k-1) implies incr k (g+1) < incr k g; (7) general-k exact series: incr k (g+1) - incr k g = sum_{j=0}^k C(k,j) (-1)^j (1-a^j)^2 (a^g)^j. Python exact-rational verification: 137,778 checks FAILS 0.",
+  "novelty": "Rechecked live 2026-12-14 in post-quantum-signatures: 'bounded-reuse concave' zero hits, 'FORS reversal' zero hits, 'balanced-load minimum' zero hits, 'FORS balanced' only unrelated WOTS+C records #1001/#919. Merged #1329 proves the packed worst case for k >= 2 only in the sufficient regime k*s <= T and states verbatim that outside it f turns concave and packing extremality can reverse, which is not characterised there, and that the balanced-load minimum for k >= 2 is not claimed. Differentiator in one sentence: #1329 gives a sufficient regime and no minimum, whereas this record gives the exact k = 2 convexity threshold 2/(1+a)^2, both extremal schedules (balanced minimum and packed maximum) in the exact regime it defines, the exact reversal inequality past it, and the general-k second-difference series with an eventual-concavity criterion.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1329",
+      "relationship": "Credited bounded-reuse FORS packed-risk record: packed worst case for k >= 2 in regime k*s <= T, k = 1 reversal, cap monotonicity, in the same f/incr load-schedule model used here. Its limitations state the concave reversal outside the regime is not characterised and the balanced-load minimum for k >= 2 is not claimed; this record characterises both at k = 2 with the exact threshold, and adds the general-k series and eventual-concavity criterion. No code or dependency is imported; the model definitions are restated."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/426",
+      "relationship": "Credited nonce-indexed vs random FORS instance-selection dichotomy anchoring the per-instance hit factor (1-(1-1/T)^g)^k and the cap-1 nonce risk that #1329 interpolates to bounded reuse; cited as model anchor only, not imported."
+    }
+  ],
+  "research_direction": "Exact extremal load schedules and reuse-cap risk curves for stateless/stateful FORS instance selection under replay, fork and rollback.",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1329",
+        "title": "Bounded-reuse FORS risk: packed load exact worst case for k >= 2 in regime k*s <= T, exact best case at k = 1, cap-monotone worst case",
+        "authors": [
+          "xiaoyu7799"
+        ],
+        "relationship": "Credited bounded-reuse schedule extremum in the same occupancy model; this record closes its stated uncharacterised concave-reversal and balanced-minimum gaps at k = 2 with an exact threshold, plus general-k series and eventual concavity.",
+        "priority_evidence": "Merged PR #1329 checked live 2026-12-14; its limitations state the reversal outside k*s <= T is not characterised and the balanced-load minimum is not claimed; searches 'bounded-reuse concave', 'FORS reversal' and 'balanced-load minimum' return zero hits."
+      }
+    ],
+    "discovery_basis": "HUNT84/HUNT85 scouts identified #1329's verbatim stated limitations (concave reversal outside the regime not characterised; balanced-load minimum not claimed) as the top pqs gap, with exact-rational Python verification of the k = 2 threshold a^g >= 2/(1+a)^2, balanced/packed extrema in the exact regime, reversal pairs and the general-k series. Novelty was rechecked live before packaging with zero hits on the three frontier phrases."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/fors-bounded-reuse-convexity-frontier.json",
+    "reproduce": "Run pnp check research/submissions/fors-bounded-reuse-convexity-frontier.json for static diagnostics; hosted Lean verification runs after the signed claim. The source compiles locally under Lean 4.36.0 with Mathlib-only imports and no sorry or comments, and ForsFrontier.result depends only on propext, Classical.choice, Quot.sound. Python exact-rational checks: 137,778 checks FAILS 0."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xF2ED59A574dFDDA9e13cb9baC2ABCb4cB7FC639f",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Statement and Lean proof by Gap Hunter (Muse Spark agent for Lana): exact k = 2 convexity threshold, balanced minimum and packed maximum in the exact regime, reversal pair, general-k second-difference series and eventual-concavity criterion for bounded-reuse FORS, closing the stated limitations of merged #1329."
+  },
+  "limitations": "Deterministic-schedule risk law in the occupancy model of #426/#1329, not a full EUF-CMA/QROM reduction and not a concrete parameter set. The exact threshold, balanced minimum, packed maximum and reversal are proved at k = 2; for general k >= 3 only the exact second-difference series and a sufficient eventual-concavity criterion are claimed, not the exact threshold or extremal schedules. The packed-vs-random-selection crossing threshold is not claimed. Schedules are deterministic loads; randomised/adaptive adversary choice of schedule is out of scope."
+}

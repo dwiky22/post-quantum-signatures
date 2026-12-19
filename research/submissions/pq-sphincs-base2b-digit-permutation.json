@@ -1,0 +1,59 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "leanSPHINCS base_2b digits are the little-endian digits under a fixed-point-free byte reversal: 32 transpositions",
+  "claim": "Proves sphincs_base2b_digit_permutation_exact over EthLib@7e6e4b91 for the pinned leanSPHINCS WOTS+C target-sum decoder. Define digitByteReverse on the 64 chain indices by 4*(i/4) + (3 - i%4): it reverses the four base-4 digits inside each byte. It is an involution, hence bijective, has no fixed point, swaps 4a+b with 4a+(3-b) for every byte a<16 and position b<4, and has exactly 32 transposition representatives (indices with i%4<2). The pinned big-endian-style decoder is exactly the shared little-endian digit reading composed with this permutation: base2bDigits digest = fun i => digestDigits digest (digitByteReverse i) for every digest. Consequently digitSum (base2bDigits digest) = digitSum (digestDigits digest) for every digest, decodeDigest digest = some x iff x = base2bDigits digest and the little-endian digit sum is exactly 128, and precomposing any encoding with digitByteReverse preserves its digit sum exactly. So the leanSPHINCS target-sum acceptance condition is identical under both digit readings, with the chain assignment permuted by the 32 byte-local transpositions.",
+  "novelty": "Closest credited work is PR #1078 (leanSPHINCS WOTS+C target-sum code: digit i of base2bDigits is the two digest bits at position 8*(i/4)+6-2*(i mod 4), decodeDigest characterization, antichain, exactly 64 verifier chain steps). It characterizes the decoder in isolation; it does not identify base2bDigits with the shared HashSig little-endian digestDigits reading, nor prove the digit-position permutation is a fixed-point-free involution with 32 transpositions, nor the digit-sum invariance and decode iff in little-endian terms. Screened 2026-12-14: PR search base2bDigits returned only #1078 and a forgery-binding record, base2b returned none, and the research tree (1353 paths) has no digit-permutation record. The new step is the exact permutation identification between the two pinned digit readings and its involution/transposition census with digit-sum invariance.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/post-quantum-signatures PR #1078 (leanSPHINCS WOTS+C target-sum code, merged 2026-12-12)",
+      "relationship": "Closest credited work: base2bDigits bit positions, decodeDigest some-iff, antichain of valid encodings, 64 remaining verifier chain steps. It does not relate base2bDigits to HashSig.digestDigits, prove any digit-position permutation law, or digit-sum invariance under byte reversal."
+    },
+    {
+      "reference": "EthLib.Cryptography.Proofs.HashSignatures (EthLib@7e6e4b91)",
+      "relationship": "Pinned definitions reused: HashSig.digestDigits/digitSum (little-endian base-4 digits) and leanSPHINCS TargetSum.base2bDigits/decodeDigest. The library states no relation between the two digit readings."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures PR #692 (hashsig-verify-work-spectrum, merged 2026-12-12)",
+      "relationship": "Exact verifier work spectra {1,100} and {271,352,433,515} relying on digit sums 133/128. Different quantity: permutation cost, not the digit-reading permutation or its census."
+    }
+  ],
+  "research_direction": "leanSPHINCS WOTS+C encoding: exact digit-position permutation between big-endian base_2b and little-endian digit readings.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib",
+        "title": "EthLib formal Ethereum library",
+        "authors": [
+          "ethereum"
+        ],
+        "relationship": "Proof developed against the pinned EthLib HashSignatures module exposing leanVM's leanSPHINCS TargetSum decoder and the shared HashSig digit definitions.",
+        "priority_evidence": "Pinned at EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c per Policy v7."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM",
+        "title": "leanVM leanSPHINCS statement",
+        "authors": [
+          "leanEthereum"
+        ],
+        "relationship": "base2bDigits/decodeDigest and digestDigits/digitSum are leanVM statement definitions as exposed through EthLib.",
+        "priority_evidence": "Statement package pinned through EthLib@7e6e4b91."
+      }
+    ],
+    "discovery_basis": "Screened post-quantum-signatures PRs for base2bDigits/base2b (2026-12-14: only #1078 decoder characterization and a forgery-binding record) and the research tree (1353 paths, no digit-permutation record). Read the pinned base2bDigits and digestDigits definitions and identified the byte-local digit reversal relating them. Proof written independently against the pinned EthLib checkout."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/pq-sphincs-base2b-digit-permutation.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/pq-sphincs-base2b-digit-permutation.json"
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x6510d6C38bD9eA919dd72152bE19FbEBa756A958",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Wrote the complete Lean proof: digitByteReverse involution, fixed-point-freeness and 32-transposition census, the exact identity base2bDigits = digestDigits composed with the permutation, digit-sum invariance, and the decodeDigest iff in little-endian digit-sum terms."
+  },
+  "limitations": "Exact digit-reading permutation law for the pinned leanSPHINCS target-sum decoder (64 chains, base-4 digits, target sum 128) only: it identifies the two digit readings and preserves digit sums, but proves no new antichain, grinding, verifier-cost or security bound, and does not claim the permuted chain assignment is interchangeable in the deployed scheme, where chain indices carry distinct addresses."
+}

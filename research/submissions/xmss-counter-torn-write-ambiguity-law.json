@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "XMSS counter torn-write ambiguity is exactly 2^hamming: Gray frontier, whole-space worst case, total budget",
+  "claim": "TornWrite.result machine-checks the exact torn-write ambiguity law for a bijective b-bit XMSS leaf-index counter encoding f of the 2^b leaf indices. A torn read of an increment (each bit read as its old or new value) decodes to exactly 2^(hamming distance between the old and new counter words) candidate leaf indices. Ambiguity two, i.e. decoding only to the old or new index, holds if and only if the increment flips exactly one bit, which is the Gray-code frontier. Every genuine increment has ambiguity at least two. Ambiguity never exceeds the whole leaf space 2^b, with equality if and only if the two counter words are bitwise complements, and this worst case is attained by some encoding (the plain-binary increment shape). Summed over all 2^b-1 increments, total torn-read ambiguity is at least 2(2^b-1), so any non-Gray increment pays a multiplicative candidate-leaf budget that a crash-recovery decoder must skip or risk leaf reuse.",
+  "novelty": "The credited erase-budget counter frontier (capacity min(2^b, b+2E+1)) states in its limitations that torn-write decoding is not claimed; credited thermometer and Gray counter results exhibit specific encodings whose torn writes decode to n or n+1 but do not price ambiguity for an arbitrary encoding. This bundle proves the exact ambiguity function 2^hamming for every bijective encoding, characterizes the ambiguity-two frontier as exactly the one-bit increments, proves the whole-space worst case and its attainment, and lower-bounds total ambiguity over all increments. Collision search on 2026-12-13 over 364 open PR titles and credited titles found no torn-write ambiguity law; the nearest open work is hypertree crash recovery from the global index, a different reconstruction problem.",
+  "prior_art": [
+    {
+      "reference": "Accepted track contribution erase-budget-counter-frontier (capacity min(2^b, b+2E+1), Gray not erase-optimal for b>=3)",
+      "relationship": "Its limitations state torn-write decoding is not claimed; this bundle prices exactly that decoding ambiguity."
+    },
+    {
+      "reference": "Accepted track contribution on flash thermometer XMSS counter (torn writes decode to n or n+1)",
+      "relationship": "Exhibits one encoding family with ambiguity two; no arbitrary-encoding ambiguity function is proved there."
+    },
+    {
+      "reference": "Accepted track contribution on erase-capable Gray XMSS counter (2^b capacity, one-bit increments)",
+      "relationship": "Exhibits the one-bit-increment encoding; this bundle proves one-bit increments are exactly the ambiguity-two frontier for every encoding."
+    }
+  ],
+  "research_direction": "Exact torn-write decoding ambiguity budgets for stateful XMSS leaf-index counters",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures",
+        "title": "Erase-budget XMSS counter frontier exact",
+        "authors": [
+          "track contributors"
+        ],
+        "relationship": "Credited counter frontier whose limitations exclude torn-write decoding.",
+        "priority_evidence": "Credited merged contribution precedes this formalisation."
+      }
+    ],
+    "discovery_basis": "Gap stated in credited erase-budget counter limitations (torn-write decoding not claimed). Collision search 2026-12-13 over open and credited titles found no arbitrary-encoding torn-write ambiguity law."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/xmss-counter-torn-write-ambiguity-law.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/xmss-counter-torn-write-ambiguity-law.json (Mathlib imports listed in the artifact, no dependencies)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7b1EB8533B6a8a2FaE101a782C13984BD9cE4d75",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "The Lean statement, proofs and this record were prepared by an AI coding agent for the signing wallet. The exact 2^hamming ambiguity law, Gray frontier characterization, worst-case attainment and total budget are the contribution here."
+  },
+  "limitations": "The torn-read model is bitwise old-or-new mixing of the two counter words during one increment; multi-word state, flash wear levelling, erase budgets and deployed XMSS parameter bytes are not claimed, and no defect in any deployed counter is asserted. Ambiguity counts candidate indices consistent with the torn word, not the probability of each candidate or a specific decoder policy. Gray-code existence is credited prior art; here one-bit increments are characterized as the exact ambiguity-two frontier rather than constructed. Local verification was Lean 4.36.0 compilation with axiom audit (propext, Classical.choice, Quot.sound only); the production six-checker run happens through hosted preflight."
+}

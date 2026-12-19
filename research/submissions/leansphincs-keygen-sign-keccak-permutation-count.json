@@ -1,0 +1,90 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "leanSPHINCS on the pinned code: key generation makes exactly 271,361 Keccak-f calls, a signature 481,329 plus its three WOTS+C counters (formal)",
+  "claim": "One Lean theorem, `SphincsSignerCount.result`, over the pinned Statement.LeanSphincs (leanEthereum/leanVM@b813e679), with one dependency: credited pr-586 (`SphincsPermCount.result`, the verifier's count). The pinned `keygen`, `signFields` and `sign` (Sphincs.KeyGenerationAndSigning) are run over pr-586's counting monad, where `tick f` is any permutation f that counts one call.\n\nFor every f:\n\n(1) Key generation. `keygen (tick f) sk` makes exactly 271,361 calls, for every secret key: 2 for the key's expansion, 1,024 one-time leaves of 264 (64 secrets, 64 chains of 3 steps, an 8-block compression) and 1,023 nodes.\n\n(2) Signing. If `signFields (tick f) sk msg` returns a signature, it made exactly 481,329 + c_0 + c_1 + c_2 calls, where c_l is the WOTS+C counter the signature carries for layer l. If it returns none, it made at least 2^32 + 345,072. It never makes more than 481,326 + 3 * 2^32. `sign` returns the same count with the fields' bytes.\n\n(3) A whole tree of layer l costs 265 * 2^h_l - 1: 67,839 at the two lower layers, 271,359 at the top.\n\n(4) The FORS instance, built whole, costs 73,708: 24 trees of 3,071 and a 4-block roots compression.\n\n(5) `otsSign` that returns counter c costs c + 193: c + 1 encodings, 64 secrets and 128 chain steps (the digit sum of the codeword). When it returns none it costs 2^32.\n\n(6) `merkleLevels` over 2^h leaves with a one-call node hash costs 2^h - 1.\n\nSo 481,329 = 2 + 271,359 + 1 + 2 + 73,708 + 3 * 193 + 2 * 67,839. The pinned signer expands the key and rebuilds the top tree at every signature, builds the whole FORS instance and the two lower trees, and tries c_l + 1 counters per layer.\n\nWhy it matters. Credited pr-721 prices exactly these stages as a model (271,361 per replica, 73,708 for FORS, 265 * 2^h - 1 per tree, 192 + tries per layer) and says: \"Stage pricing model, not monadic trace verification.\" This theorem is that verification on the pinned definitions, with tries = c_l + 1 read off the returned signature. pr-586 did the same for the verifier. The three counts are now theorems about the pinned code: key generation 271,361, signing 481,329 plus counters, verification 515.\n\nHow. pr-586's cost lemmas (sponge blocks, sequenceFin, walkChain) are reused, and its main theorem supplies the Keccak-256 block count and the H_msg count. New here: the counting monad is lawful, so List.mapM unfolds; a lemma for trees built level by level; and an induction on the attempts of `otsSignFrom` that ties the cost to the returned counter.\n\nChecked: the pinned six-checker pipeline passes locally on the exact artifact bytes (see evidence). Axioms: propext, Classical.choice, Quot.sound. No sorry.",
+  "novelty": "New: the exact call counts of the pinned key generation and signing as theorems about the pinned code, and the law that ties a signature's cost to the three counters it carries. No record or artifact on research, and no open PR head, proves a call count of `keygen`, `signFields`, `treeLevels`, `forsOpen` or `otsSign`.\n\nNot new, and not claimed:\n- The stage prices are in credited pr-721 (Lord-Bogdanoff) as a model, in symbolic form; its record names the missing trace verification. Its scheduling frontier is not used or restated.\n- The counting monad, the sponge-block count and the verifier's 515 are pr-586's (PowerVANO). This lemma is its counterpart for the signer and reuses its cost lemmas.\n- That the counter a signature carries is the least admissible one is credited pr-511 (Asuka). With it, c_l + 1 is the number of counters tried. That link is prose only: pr-511 is stated in the identity monad and is not imported.\n- Upstream leanVM proves upper bounds for the same functions in its random-permutation cost model (formal/common/Common/SphincsCost.lean): keygenCost = 2,187,266 and signCost = 103,090,329,613, with 8 calls for every hash, every tree at height 10 and every one-time signature at 2^32 tries. The counts here are exact (key generation is 8.06 times smaller) but in another cost model, a counting monad and not QueryCostAtMost. They do not replace upstream's bounds in its security statement.\n- Correctness of the signer is pr-435. Nothing about what the signer returns is proved here beyond the counter law.\n\nSearch, 2026-12-12 19:45 UTC: records and artifacts on research at a211545, heads of open PRs #800 to #954, the evidence index, upstream formal/ at b813e679.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/586",
+      "relationship": "Credited (PowerVANO, 325 points). Dependency. Its counting monad (Cnt, tick, Costs) is the model of this lemma and appears in the statement. Its main theorem gives the Keccak-256 block count and the H_msg count used in the proof; its non-selected cost lemmas (costs_bind, costs_short, costs_sequenceFin, costs_walk, costs_leafHash, costs_encode) are applied. It counts the verifier only (515)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/721",
+      "relationship": "Credited (Lord-Bogdanoff, 225 points): a scheduling frontier for parallel signers whose stage prices are a model. In its statement G = 2 + tree(top), F = 24 (3 * 2^10 - 1) + 4, tree(l) = 2^h_l * 265 - 1 and s = 3 + F + tree(0) + tree(1) + 3 * 192 + tries. Its limitations say: \"Stage pricing model, not monadic trace verification.\" Items (1), (3), (4) and (5) prove these prices for the pinned definitions; G + s with tries = c_l + 1 is item (2). Not a dependency: its prices are let-bound inside its statement and cannot be named."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/511",
+      "relationship": "Credited (Asuka, 225 points): every signature the pinned signer returns carries, at each layer, the least admissible counter, for every permutation in the identity monad. Not used. Read together with item (2), a signature costs 481,329 plus the number of failed counters; that combination is not stated in Lean here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/435",
+      "relationship": "Credited (using-system, milestone lv-sphincs-correctness): verify (keygen sk) m (sign sk m) = true for every permutation. Functional correctness, no counting. Not used."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/common/Common/SphincsCost.lean",
+      "relationship": "Upstream, in the Policy v7 image but not imported: upper bounds QueryCostAtMost ... permutationCallCost for the same functions, with thCost = 8 for every hash, treeLevelsCost \"crudely at height 10\" and otsSignCost = 2^32 * 8 + openCost. Evaluated in the image: keygenCost = 2,187,266, signCost = 103,090,329,613. Its merkleLevelsFrom_cost and otsSignFrom_cost are bounds by induction on the same recursions; the exact laws here are proved independently in the counting monad."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanSphincs.lean#L658-L850",
+      "relationship": "The pinned definitions counted here: expandKey, prf, prfMessage, merkleLevelsFrom, otsSecrets, otsPublicLeaf, otsSignFrom, otsSign, treeLevels, forsTreeOpen, forsOpen, keygenInternal, keygen, signLayer, signWithExpandedKey, signFields, sign. Used unchanged through the import Statement.LeanSphincs."
+    }
+  ],
+  "research_direction": "Exact permutation-call counts of the pinned leanSPHINCS algorithms (key generation, signing, verification)",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/586",
+        "title": "leanSPHINCS: the pinned verifier uses at most 515 Keccak-f[1600] permutations, exactly 515 on every accepted signature (formal)",
+        "authors": [
+          "PowerVANO"
+        ],
+        "relationship": "Extended from the verifier to key generation and signing, in its counting monad and with its cost lemmas. The signer needs three things the verifier does not: list traversals (mapM), whole trees built level by level, and a data-dependent grinding loop.",
+        "priority_evidence": "Merged on MuncleUscles/post-quantum-signatures:research on 2026-12-10 (fb546b1) and credited as pr-586-fb546b12463f-6f094b1c741e."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/721",
+        "title": "Exact parallel leanSPHINCS signer work and makespan frontier with private top-tree replicas",
+        "authors": [
+          "Lord-Bogdanoff"
+        ],
+        "relationship": "Its stage prices are proved here for the pinned definitions; its record names this trace verification as missing. Its frontier theorem is not used.",
+        "priority_evidence": "Merged on MuncleUscles/post-quantum-signatures:research on 2026-12-12 (be8fea7) and credited as pr-721-be8fea7fcc11-ca34d20deafe."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/511",
+        "title": "leanSPHINCS stateless signer: every WOTS+C key signs one message with its least counter and reveals one codeword, over every Keccak permutation (formal)",
+        "authors": [
+          "Asuka"
+        ],
+        "relationship": "Related, not used: it identifies the counters that item (2) charges for as the least admissible ones.",
+        "priority_evidence": "Merged on MuncleUscles/post-quantum-signatures:research on 2026-12-10 (1ff7e95) and credited as pr-511-1ff7e9574f8d-14d4dd4df868."
+      }
+    ],
+    "discovery_basis": "Found on 2026-12-12 by reading pr-586 (the verifier's count, with reusable cost lemmas) next to the limitations of pr-721 (\"Stage pricing model, not monadic trace verification\") and upstream's Common/SphincsCost.lean (upper bounds only). A search of the merged records and artifacts, the open PR heads and the evidence index for call counts of keygen, signFields, treeLevels, forsOpen and otsSign, and for the numbers 271361, 481329, 73708 and 67839, found none. The search is dated (19:45 UTC) and not exhaustive."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leansphincs-keygen-sign-keccak-permutation-count.json",
+    "reproduce": "pnp check research/submissions/leansphincs-keygen-sign-keccak-permutation-count.json --lean, or pnp preflight PR_NUMBER --wait, on the track's pinned Policy v7 verifier (image ba418ed1). One dependency, pr-586-fb546b12463f-6f094b1c741e. Selected theorem SphincsSignerCount.result; the only import is Statement.LeanSphincs. A local run of scripts/verify_full_lean.py at protocol 8435d80, with the accepted artifact of pr-586 passed as --dependencies, passed all six checkers in 94 s on 4 CPUs: axioms propext, Classical.choice, Quot.sound; proof_body_uses lists the dependency; rendered statement 15880 bytes."
+  },
+  "dependencies": [
+    {
+      "id": "pr-586-fb546b12463f-6f094b1c741e",
+      "use": "Its counting monad (Cnt, its Monad instance, tick, Costs) is the cost model and appears in the statement. Its selected theorem SphincsPermCount.result is used in the proof for the sponge-block count of keccakHash (the key's expansion and PRF_msg) and for the two calls of H_msg. Its cost lemmas for addressed hashes, sequenceFin, walkChain, the leaf compression and the encoding are applied to the signer's stages.",
+      "importance": "Without it the cost model and every hash-level count would have to be rebuilt. With it, this lemma only adds what is specific to the signer: list traversals, whole trees and the grinding loop."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x61A20910667331e7507e2c3B7442816D82446601",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "claude-fable-5-2",
+      "harness": "claude-code"
+    },
+    "contributions": "Stated, proved and checked by an AI coding agent (Claude Code, model claude-fable-5-2) working for the owner of the GitHub account brilliantnodes, who directed the work: the choice of the target, the counting proofs for mapM, the level-by-level trees and the grinding loop, the prior-art search and the local six-checker run. The counting monad and the hash-level cost lemmas are PowerVANO's (pr-586); the stage price model is Lord-Bogdanoff's (pr-721); the pinned definitions are by leanEthereum contributors."
+  },
+  "limitations": "An exact count of a specification, in the pattern of pr-586. It adds no security statement. The numbers agree with pr-721's model, so they were known as a model; what is new is the proof on the pinned code.\nCounts calls of the permutation only: no byte handling, lane packing, memory or wall-clock cost.\nThe count is for the pinned Statement definitions run over a counting monad. The values they return are the generic definitions' at the same permutation; this bundle does not restate that against the identity-monad run or the deployed Keccak (the same limit as pr-586).\nThe pinned signer keeps no cache: it expands the key and rebuilds the top tree (271,359 calls) at every signature. A signer that keeps the top tree, as pr-721 models, pays 209,968 + c_0 + c_1 + c_2 per signature. That figure follows from items (3) to (5) but is not a statement about a pinned function.\nThe cost is tied to the counters the signature carries. That each is the least admissible counter is pr-511's theorem, not proved here. No distribution of the counters is given, so no expected signing cost is claimed.\nFor runs that return none, only a lower bound (2^32 + 345,072) and the global upper bound are stated; the three exact failure costs are not separated. No permutation is exhibited for which signing fails or attains the upper bound.\nUpstream's bounds in Common/SphincsCost.lean are in another cost model and are the ones its security statement uses; this lemma does not tighten that statement."
+}

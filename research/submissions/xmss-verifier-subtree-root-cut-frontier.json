@@ -1,0 +1,77 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "XMSS verifier subtree-root cut frontier: stored roots versus path length, exact worst/average bounds and amortized optimum (formal)",
+  "claim": "For a height-H XMSS/LMS tree whose verifier public key is an arbitrary antichain cut of subtree roots (modelled by the list of remaining subtree heights r, partitioning the leaves: leafCount cut = 2^H, B = cut.length stored roots, a signature in a height-r subtree carrying an r-node authentication path), XmssCutFrontier.result proves the exact storage-versus-calldata frontier. (1) Worst case: if every r <= L then 2^H <= B * 2^L, so at least 2^(H-L) stored roots are necessary for worst-case path length L, and equality B * 2^L = 2^H forces every r = L. (2) Average: for every L, (L+1) * 2^H <= pathWork cut + B * 2^L, where pathWork sums path length over all leaves; hence a cut storing 2^(H-L) roots has average path length at least L however uneven it is. (3) The level cut of 2^(H-L) roots with every r = L attains both bounds exactly: it partitions the 2^H leaves and its worst-case and average path lengths are both exactly L. (4) Total nodes: B + L >= H + 1 for every such cut, so splitting the key never beats single-root key plus full path in total node count. (5) Amortized over q verified signatures, level-cut cost 2^(H-L) + q*L steps down from L to L+1 exactly while q > 2^(H-L-1) (both iff directions), and remaining height L is globally optimal over all L' <= H whenever 2^(H-L-1) <= q <= 2^(H-L): store about q subtree roots. (6) Reconstruction: folding the honest r-node authentication path of any leaf from its leaf value yields exactly the stored subtree root, for every combine function and leaf assignment. (7) Sharpness at H=20: 1024 stored roots, 10-node paths, average exactly 10, and L=10 is amortized-optimal at q=1024. Node counts convert to bytes by multiplying by the node size n (32 for leanXMSS); no signature parameter set is fixed, so the FORS predicate and 5-tuple do not apply.",
+  "novelty": "Sweep of 414 open PR titles to research and 644 credited research/submissions slugs on 2026-12-13 found no verifier subtree-root cut frontier (zero hits for subtree-root or verifier-subtree in titles/slugs; slug absent upstream, 404 for both paths). Nearest neighbours: open PR #1349 Merkle-cap truncation frontier (uniform depth-c cap only: soundness, break-even and optimal cap depth for a level cut; no arbitrary antichain cut, no average-path lower bound over uneven cuts, no equality characterization, no total-node floor), open PR #1375 dyadic subtree allocation (Kraft-sum allocation of subtrees to demands, not verifier key storage versus path length), credited xmss-authpath-kraft-defect-optimality (encoding path positions, not stored roots), credited sphincs-cache-cut-frontier (batched-verification cache misses), credited leanxmss-optimal-static-signer-cache (signer-side cache placement and reconstruction work, not verifier public-key size), and credited xmss-auth-sibling-block-involution-law (fixed-height sibling pairing). This bundle proves the arbitrary-cut worst-case and average bounds with equality cases, the H+1 total-node floor, the exact amortized optimum in q, and path reconstruction in one kernel-checked statement.",
+  "prior_art": [
+    {
+      "reference": "XMSS/LMS Merkle authentication paths, classical (RFC 8391; RFC 8554)",
+      "relationship": "Classical single-root public key with H-node authentication path; this bundle generalizes the key to an arbitrary subtree-root cut and proves the exact storage/path frontier. Not used."
+    },
+    {
+      "reference": "Kraft inequality and prefix-code antichains, classical coding theory",
+      "relationship": "Classical leaf-partition counting behind the worst-case bound; the average-path tangent bound, equality characterization, total-node floor and amortized optimum for verifier keys are formalized here. Not used."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures open PR #1349 Merkle-cap truncation frontier",
+      "relationship": "Uniform depth-c cap: soundness, break-even, optimal cap depth. No arbitrary antichain cut, average-path bound over uneven cuts, equality case or total-node floor. Not used."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures open PR #1375 dyadic subtree allocation exact frontier",
+      "relationship": "Kraft-sum allocation of dyadic subtrees to demands with fragmentation; not verifier public-key storage versus authentication-path length. Not used."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures credited leanxmss-optimal-static-signer-cache",
+      "relationship": "Signer-side cache placement minimizing reconstruction work; this is verifier-side stored roots versus signature path nodes. Not used."
+    }
+  ],
+  "research_direction": "XMSS/LMS verifier public-key design: subtree-root cuts, storage versus calldata frontier",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://www.rfc-editor.org/rfc/rfc8391",
+        "title": "XMSS: eXtended Merkle Signature Scheme (RFC 8391)",
+        "authors": [
+          "Huelsing",
+          "Butin",
+          "Gazdag",
+          "Rijneveld",
+          "Mohaisen"
+        ],
+        "relationship": "Classical XMSS Merkle tree and authentication-path setting generalized here to subtree-root verifier keys.",
+        "priority_evidence": "RFC 8391 published 2018, predates this formalization."
+      },
+      {
+        "reference": "https://www.rfc-editor.org/rfc/rfc8554",
+        "title": "Leighton-Micali Hash-Based Signatures (RFC 8554)",
+        "authors": [
+          "McGrew",
+          "Curcio",
+          "Fluhrer"
+        ],
+        "relationship": "Classical LMS/HSS Merkle tree setting, same cut frontier.",
+        "priority_evidence": "RFC 8554 published 2019, predates this formalization."
+      }
+    ],
+    "discovery_basis": "Swept 414 open PR titles to research and 644 credited slugs on 2026-12-13 for subtree-root/verifier-subtree/cut-frontier/storage/calldata/antichain/kraft/amortized; nearest Merkle-cap, dyadic-allocation, kraft-defect, cache-cut and signer-cache results checked. Title/slug sweep plus nearest-neighbour titles, not full text of every bundle."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/xmss-verifier-subtree-root-cut-frontier.json",
+    "reproduce": "Core-only Lean 4.36.0, imports []: extract artifact source to CutFrontier.lean and run lean CutFrontier.lean; #print axioms XmssCutFrontier.result gives [propext, Classical.choice, Quot.sound]. Then pnp check the submission and hosted preflight on the PR."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x8b9734619fd368721677d4c31520c4b0d9759db2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "Authored arbitrary antichain-cut model, worst-case/average/total-node bounds with equality cases, amortized optimum in signature volume, and authentication-path reconstruction proofs in core Lean; ran novelty sweep and nearest-neighbour checks; compiled locally and checked axioms."
+  },
+  "limitations": "Abstract cut model only: the cut is a list of remaining subtree heights whose leaf sets partition the tree, which is exactly the antichain condition, but the bundle does not formalize a concrete key-generation procedure that produces a chosen cut, nor the WOTS+/LMS one-time-signature layer, hash-function security, or collision extraction if a folded path matches a stored root for a wrong leaf. Costs are counted in nodes; converting to bytes multiplies by node size n, and converting to EIP-7623 gas or contract-storage gas requires the deployment's calldata floor and SSTORE pricing, which are not modelled. Average path length is over a uniformly random leaf; skewed leaf-usage distributions can favour uneven cuts beyond the uniform optimum characterized here. The amortized optimum is over level cuts; part (2) bounds uneven cuts' average but a full uneven-cut amortized optimum under skewed usage is not claimed. Novelty sweep was titles/slugs plus nearest-neighbour titles, not full text of every bundle; the uniform-cap PR #1349 is adjacent and disclosed."
+}

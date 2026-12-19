@@ -1,0 +1,42 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "leanSPHINCS H_msg digest parsing: truncation bytes, MSB-first bits, big-endian split, index and FORS leaves (messageDigestByte)",
+  "claim": "Over the pinned leanVM@b813e679 Statement.LeanSphincs definitions: byte p of truncateMessageDigest outputs is byte p of the first hash output for p below 32, and byte p-32 of the second output for p equal 32 or 33, the little-endian truncation law for the two H_msg calls; messageDigestBit d p is the bit of d at position 8*(p/8)+7-p%8 and is at most 1, each byte most significant bit first; messageDigestBigEndian splits at any point, BE(start,a+b) = BE(start,a)*256^b + BE(start+a,b), and is below 256^(a+b); the digest index is exactly ((byte30*256+byte31)*256+byte32) mod 2^18 times 256 plus byte33; and each FORS leaf index is exactly the 10-bit most-significant-first fold of messageDigestBit over its 10 digest bits, below 1024.",
+  "novelty": "Checked 2026-12-13 against bricks.json generated 2026-12-13 (1829 bricks, 445 post-quantum-signatures) and the 600 newest open and closed PRs (newest #1126): digestValue, truncateMessageDigest, messageDigestByte, messageDigestBit and messageDigestBigEndian have zero mentions in credited bricks and in those PRs. digestIndex and digestForsLeaves appear only inside large signer and verifier equivalence results, never with a parsing characterization. This is the first formal parsing law for the pinned H_msg digest.",
+  "prior_art": [
+    {
+      "reference": "Credited leanSPHINCS signer and verifier equivalence results using digestIndex and digestForsLeaves, and the author's credited WOTS+C target-sum decoder pr-1078 on this track",
+      "relationship": "The equivalence results use the digest index and FORS leaves as black boxes inside whole-scheme statements; none states which hash output each truncated byte comes from, the MSB-first bit law, the big-endian split law, or the byte formula for the index. The author's pr-1078 characterizes the WOTS+C encoding decoder, different definitions."
+    }
+  ],
+  "research_direction": "leanSPHINCS H_msg message digest parsing characterization over pinned Statement.LeanSphincs definitions",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/tree/b813e679/formal/Statement",
+        "title": "leanVM Statement formalization at b813e679",
+        "relationship": "Pinned source of every definition in the statement; LeanSphincs.lean defines the 34-byte H_msg digest from two Keccak calls, its byte, bit and big-endian readers, the tree and leaf index cut from bytes 30 to 33, and the 24 FORS leaf indices cut as 10-bit chunks of the first 30 bytes.",
+        "priority_evidence": "LeanSphincs.lean defines digestValue, truncateMessageDigest, messageDigestByte, messageDigestBit and messageDigestBigEndian with no theorem about them in the file; Verification.verifyFields parses the digest with digestIndex and digestForsLeaves before FORS recovery. No credited brick or recent PR mentions the five parsing definitions.",
+        "authors": [
+          "leanEthereum contributors"
+        ]
+      }
+    ],
+    "discovery_basis": "Extracted 167 definition names from the pinned LeanSphincs, LeanXmss and HashSignatures files and checked mentions against all 445 credited post-quantum-signatures bricks and the 600 newest open and closed PRs; 28 names had zero mentions. The five H_msg parsing names were zero-mention and sit on the verifier path. An external model critique ranked the truncation, bit and split laws with index and FORS payoff above signer level lists and serialization offsets, which read as bookkeeping."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/sphincs-hmsg-digest-parsing.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/sphincs-hmsg-digest-parsing.json --lean, or comment Open-Mathematics-Check on the PR for the hosted 6-checker preflight."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x0ba253bf816310c5c5b633f38a59dfb6469b1cd4",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the target from the credited and open-PR maps, wrote the Lean proof (truncation byte law, MSB-first bit law, big-endian split and bound, index byte formula, FORS 10-bit fold), verified the identical proof script compiles over a generic replica locally, and cross-checked merit against an external model. No credited dependency is reused."
+  },
+  "limitations": "This characterizes the pinned digest parsing only: it does not prove signer or verifier correctness, bound grinding or counter search, or say anything about hash security or forgery resistance."
+}

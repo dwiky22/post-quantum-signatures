@@ -1,0 +1,49 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Omitting the FIPS 205 WOTS+ checksum left shift is a forgery exactly when the checksum is not a multiple of 16",
+  "claim": "FIPS 205 Algorithm 7 (wots_sign / wots_pkFromSig) computes csum = sum(15 - m_i) over len1 = 2n base-16 digits, shifts it left by (8 - (len2*lg_w mod 8)) mod 8 = 4 bits, then takes len2 = 3 nibbles of toByte(csum, 2). ChecksumShift.result proves, for every len1 = L with 15L < 4096 (covering L = 32, 48, 64, i.e. all twelve SLH-DSA sets): (1) with the shift, no digit vector m' that is pointwise >= m, distinct from m, with all three checksum chain positions >= those of m exists, so one signature never answers for another message; (2) if the shift is omitted, the three nibbles read are those of floor(csum/16), and a forgery from the signature on m exists if and only if csum(m) mod 16 != 0; the forger raises one digit below 15 by one, csum drops by one and the truncated checksum is unchanged; (3) an in-kernel witness at L = 32 shows the forgery set is nonempty. Chain positions are modelled abstractly: a pointwise >= position is computable from the signed value by forward hashing.",
+  "novelty": "Existing records prove WOTS+ checksum incomparability, the three-digit necessity, and that cutting the checksum to two digits (dropping the most significant nibble) is a forgery at digit-sum offset 256. This result isolates a different, easy implementation slip in the exact FIPS 205 byte pipeline: forgetting the 4-bit left shift silently drops the least significant checksum nibble instead, so a +1 change in one digit is invisible. We give the exact dichotomy (forgeable iff csum is not divisible by 16) for every message, uniformly across all len1 with 15 len1 < 4096, and prove the shifted spec pipeline is secure in the same model.",
+  "research_direction": "Implementation-level soundness of the FIPS 205 WOTS+ checksum encoding pipeline for EVM and zkVM SLH-DSA verifiers.",
+  "prior_art": [
+    {
+      "reference": "https://csrc.nist.gov/pubs/fips/205/final",
+      "relationship": "FIPS 205 Algorithms 7 and 8 define the checksum shift by (8 - (len2*lg_w mod 8)) mod 8 and base_2b(toByte(csum, ceil(len2*lg_w/8)), lg_w, len2) modelled here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/submissions/wots-checksum-truncation-forgery-law.json",
+      "relationship": "Proves that cutting the checksum from three to two digits (dropping the high nibble) is a forgery at offset 256. Our slip drops the low nibble instead and gives an exact per-message dichotomy; no proof imported."
+    }
+  ],
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://csrc.nist.gov/pubs/fips/205/final",
+        "title": "FIPS 205: Stateless Hash-Based Digital Signature Standard",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "Specifies the WOTS+ checksum computation, the left shift and the base_2b nibble extraction modelled in specDigit and noShiftDigit.",
+        "priority_evidence": "Published NIST standard (August 2024), available before this submission."
+      }
+    ],
+    "discovery_basis": "Searched merged research titles and open PR titles on this track for checksum shift, toByte, base_2b and csum; found high-nibble truncation results but no low-nibble shift-omission law. No exhaustive priority claim."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/fips205-wots-checksum-shift-omission.json",
+    "reproduce": "Run pnp check with --lean. ChecksumShift.result proves spec_secure, noShift_forgery_iff for every L with 15L < 4096 and a concrete L = 32 forgery witness; axioms are propext, Classical.choice and Quot.sound only."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x318845423d544183fC850B8b5186A5595DD0671F",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Fauzan Hidayatulloh (cruzlxyz) with an AI agent: identified the shift-omission slip in the FIPS 205 checksum pipeline, stated the exact dichotomy and wrote and locally kernel-checked the Lean proof.",
+    "agent": {
+      "harness": "grok-bot"
+    }
+  },
+  "limitations": "Abstract hash-chain model: forward computability of higher chain positions is assumed, no hash security reduction. Covers only omission of the shift with lg_w = 4 and len2 = 3; not other encoding bugs, not FORS or hypertree layers, and not a claim about any specific deployed implementation."
+}

@@ -1,0 +1,107 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "leanXMSS tree layer in the ROM for any number of keys on any ranges, pruned keys included: exact optimum 1-(1-2^-128)^(q+33), no multi-key loss (formal)",
+  "claim": "Proves `Rb.result` in Lean 4.36.0 (imports Statement.LeanXmss, Statement.RandomPermutation, LeanXmss.Codec, Mathlib.Tactic; dependency pr-957-516816254129-d033750b4750) for leanXMSS at leanVM b813e679.\n\nThe verifier hashes the recovered chain ends into a leaf, Th(P, A_leaf(e), ends), and folds it up 32 levels with Th(P, A_node(l+1, j), left || right). With q hash queries, how likely is an opening, accepted under one of many keys, whose leaf payload is not that key's at that leaf index? For a pruned key (#503) that covers every index outside its range (surrogate nodes).\n\nModel, as in #957: Th is a random oracle on its input bytes with uniform 16-byte answers. hon holds the answers the key holders fixed; any other input is answered fresh, once. Keys form a family over any index type U: key u has a parameter P u, a table V u of node values (root V u 32 0) and leaf payloads X u (none where the key holds no leaf). The parameters are pairwise different. KeyOnly, for each key: a planted answer at a node input is at the payload of the table's two children, one at a leaf input is at X u e. Other inputs (surrogate, chain, message) are free; a surrogate is a table value with nothing planted below it. The adversary, which may depend on all keys and on hon, outputs (u, e, payload, path). The game runs the verifier's walk walkM under P u on the same oracle (33 hashes). winProb: the walk ends in V u 32 0 and the payload is not X u e.\n\n(1) For every such family and record:\n(a) every adversary with at most q hash queries (coins free) has winProb <= opt (q + 33), opt n = 1 - (1 - 2^-128)^n, however many keys there are;\n(b) leafAttack on one key u, at a leaf index e whose 32 nodes above are planted (PathPlanted), hashes q distinct candidates at the leaf of e (unplanted, not the key's) and outputs the first answered with V u 0 e, with the table's path, else one more candidate. It costs q queries and wins with probability exactly opt (q + 33): the bound is the optimum, already for one key;\n(c) for q >= 31, every q-query adversary of this game wins at most as often as #957's q-query attack on one chain step (winProb <= invProb of LeanXmssChainInv.attack).\n(2) (b)'s hypotheses can be met: for every such family, u and e, some record is KeyOnly for all keys, PathPlanted at (u, e), with no planted leaf input there.\n(3) If the pinned verifyFields accepts (any permutation, Id), walkM on the pinned hash, at the signature's leaf index, recovered chain ends and path, ends in pk.root: the game's walk is the verifier's.\n\nProof of (a): walk down from the output key's root. A planted answer at a node input has the table's children as payload, so the input below is answered with the table's value, and so on to the leaf, where a planted answer makes the payload the key's. So an unplanted input was answered with a table value at its own address. Its first 16 bytes are its parameter, so it belongs to one key and has one target: 2^-128 per fresh answer, at most q + 33 of them.",
+  "novelty": "The first probability bound on this track for the tree layer of the pinned leanXMSS, and the first that covers pruned keys and many keys under the unchanged verifier. Nearest:\n- #544 (credited, 0x1C906659): a ROM Merkle-opening bound for leanSig, another code base, with <= 1-(1-p)^(q+33) against an attained 1-(1-p)^q; its limits name that gap. Here the verifier's 33 hashes are shown to be trials: q + 33 is attained exactly, on the pinned leanXMSS bytes.\n- #957 (same wallet; the dependency): exact optimum for one chain step. This record adds the tree layer in that model and compares the two (1c).\n- #532 (credited, 0x1C906659): N independent keys lose at most a factor N in the one-key game; its limits exclude keys of one seed. Here the tree layer loses nothing for any number of keys, and independence is replaced by different parameters.\n- #1161 (0xFb5f4cbA): probability of prescribed digests on fixed paths, no adversary. Open #1306: a quantum compressed-oracle bound on node collisions, not tight, no walk.\n- #645, and this wallet's pruned-key extraction (slug leanxmss-pruned-key-forgery-extraction, filed separately), classify accepted signatures without probability. Their tree outcomes (surrogate opening, node collision, leaf collision) are wins of this game, so (a) bounds them together.\n- #503 defines pruned keys, proves no unforgeability for them, and shows that keys of one seed over different ranges derive their parameters from different inputs. #596 bounds a guarded scheme on an abstract key tape, not the pinned verifier.\n\nNew facts: the exact optimum opt(q+33) with a matching attack; the same value for every key range and every number of keys; the comparison with the chain layer from 31 queries.\n\nNot claimed: the oracle and cost model (#957's), the scheme, the standard descent argument.\n\nSearch, 2026-12-14 03:29 UTC: 643 records on research at bd28bf23, unmerged records in the heads of PRs #1000 to #1421, the evidence index (959 entries). Dated, not exhaustive.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/957",
+      "relationship": "Credited (475, 0x1C906659), imported as the dependency: the oracle with planted answers, the query cost, and the exact optimum for one chain step. This record prices the tree layer in that model and applies #957's theorem in (1c)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/544",
+      "relationship": "Credited (325, 0x1C906659): ROM Merkle-opening bound for leanSig with the bound q + 33 and an attack that attains q, for one key. Another code base and digest type. Here q + 33 is attained, on the pinned leanXMSS bytes, for any family of keys. Not a dependency."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/645",
+      "relationship": "Credited (475, 0xb922EF71): deterministic forgery extraction for the full key. Its node and leaf collisions are wins of this record's game, which gives them a probability."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/503",
+      "relationship": "Credited (325, 0x1C906659): defines pruned keys, proves correctness and that keys of one seed over different ranges derive their parameters from different inputs. Its limits leave unforgeability open. Pruned keys are among the tables covered here; #503 is not imported."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1161",
+      "relationship": "Credited (1200, 0xFb5f4cbA): exact probability that fixed leanXMSS paths take prescribed digests under an archive. No adversary, no query budget, no optimum."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/532",
+      "relationship": "Credited (1200, 0x1C906659): N independent keys lose at most a factor N in leanVM's one-key game. Its limits exclude keys of one seed. Here, for the tree layer, any number of keys with different parameters lose nothing."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/LIMITATIONS.md",
+      "relationship": "Upstream's statement that a pruned key is not the scheme of its theorem and that several keys of one seed are not covered. This record answers both at the tree layer, in the random-oracle model."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanXmss.lean",
+      "relationship": "The pinned specification, imported unchanged: verifyFields, otsLeaf, treeFold, foldPath, leafHash, tweakableHash, thInput, hashDomainFields, recoverChain, Codeword.decode."
+    }
+  ],
+  "research_direction": "Exact security of the deployed leanXMSS for pruned keys and many keys: tight random-oracle bounds for each layer of the verifier",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/957",
+        "title": "leanXMSS one-step chain inversion in the ROM, over all chains of a key: exact optimum, attained by an attack (formal)",
+        "authors": [
+          "post-quantum-signatures contributor of #957"
+        ],
+        "relationship": "Extended and imported as a dependency. The oracle with planted answers, hashQuery, hashCost, its lemmas on one oracle step and its theorem are used; the tree game, the descent, the attack and its exact analysis were written for this record.",
+        "priority_evidence": "Merged on MuncleUscles/post-quantum-signatures:research and credited as pr-957-516816254129-d033750b4750."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/544",
+        "title": "leanSig's missing co-path length check costs one bit: ROM Merkle-opening forgery is 2/N per query, 1/N with the check, and attacks attain both (formal)",
+        "authors": [
+          "post-quantum-signatures contributor of #544"
+        ],
+        "relationship": "The shape of the upper bound (a backward walk that finds a fresh answer in a target set, q + 33 trials) follows it. Its stated gap between q + 33 and the attained q is what part (1b) closes for leanXMSS. Not imported; no proof text is taken from it.",
+        "priority_evidence": "Merged on MuncleUscles/post-quantum-signatures:research and credited as pr-544-2cb5519fb23f-031c6d2aafec."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/503",
+        "title": "leanXMSS pruned keys are correct: every in-range signature verifies, and the full range is exactly the specification's key",
+        "authors": [
+          "post-quantum-signatures contributor of #503"
+        ],
+        "relationship": "Motivation: its limits say that no unforgeability is proved for pruned keys. The table model was chosen so that pruned keys are a special case, and its range separation is why different parameters is the natural hypothesis for many keys.",
+        "priority_evidence": "Merged on MuncleUscles/post-quantum-signatures:research and credited as pr-503-dde02afd3c78-aca61c6b4720."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/doc/lean_xmss/main.tex",
+        "title": "leanXMSS specification, section Pruned keys",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The source of the construction and of the informal claim that nobody can open a surrogate node. No proof text is taken from upstream.",
+        "priority_evidence": "Present in leanEthereum/leanVM at the pinned commit b813e679."
+      }
+    ],
+    "discovery_basis": "Found on 2026-12-14 while preparing this wallet's deterministic extraction for pruned keys: its tree outcomes had no probability, #957 had the oracle model for the pinned bytes, and #544's limits named the gap between q + 33 and q. Reading the pinned foldPath showed that after a miss at the leaf every node input of the walk is new, which makes the verifier's hashes trials, and that the parameter prefix of every input gives each query one key. A search of the merged records, the evidence index and the open PR heads found no ROM bound for the leanXMSS tree layer and none for pruned keys under the pinned verifier. The search is dated (2026-12-14 03:29 UTC) and not exhaustive."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanxmss-tree-layer-rom-multi-key-exact-optimum.json",
+    "reproduce": "pnp check research/submissions/leanxmss-tree-layer-rom-multi-key-exact-optimum.json --lean, or pnp preflight PR_NUMBER --wait, on the track's pinned Policy v7 verifier (image ba418ed1). Dependency pr-957-516816254129-d033750b4750. Selected theorem Rb.result; imports Statement.LeanXmss, Statement.RandomPermutation, LeanXmss.Codec and Mathlib.Tactic. A local run of scripts/verify_full_lean.py (pnp e204198e) on the exact artifact bytes (sha256 e7484522d2081573938d0971c9f284e85321e8d1da43514c7d7de9276c7e59ae, 58976 bytes), with #957's accepted artifact passed as --dependencies, passed all six checkers in about 5 minutes on 4 CPUs: axioms propext, Classical.choice, Quot.sound; proof_body_uses lists the dependency; rendered statement 30924 bytes."
+  },
+  "dependencies": [
+    {
+      "id": "pr-957-516816254129-d033750b4750",
+      "use": "Its definitions hashOracles, oracle, hashQuery and hashCost are the oracle and cost model of the game; invProb, attack and chainInputs appear in part (1c). Its lemmas on one oracle step are used throughout, and its selected theorem LeanXmssChainInv.result is applied in the proof of (1c): the attack's exact value turns the comparison of the two optima into a comparison of the two games.",
+      "importance": "Without it this record would bring an oracle of its own and could not be compared with the chain layer. With it the tree layer and the chain layer of leanXMSS are priced in one model, and (1c) is a theorem about both."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x61A20910667331e7507e2c3B7442816D82446601",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "claude-fable-5-2",
+      "harness": "claude-code"
+    },
+    "contributions": "Stated, proved and checked by an AI coding agent (Claude Code, model claude-fable-5-2) working for the owner of the GitHub account brilliantnodes, who directed the work: the choice of the target, the statement, the proofs, the prior-art search and the local six-checker run. The oracle model is #957's; the pinned definitions are by leanEthereum contributors."
+  },
+  "limitations": "Classical random-oracle model for Th on its input bytes (uniform 16-byte answers), as in #957. It is not the random-permutation game of leanVM's end statement and has no QROM part. It is not a SUF-CMA theorem, for one key or for many: only the tree layer is priced.\nThe one-time layer is not modelled. The leaf payload is arbitrary bytes, which only helps the adversary, and a win is any accepted leaf payload other than the key's. A forgery that keeps the key's chain ends is outside this game; #957 and #547 price those routes, for one key.\nKeys are tables with a record hon under two hypotheses. KeyOnly: that key generation runs yield such a record (one payload per tree address) is not stated as a theorem. Different parameters: for keys of one seed over different ranges this holds unless the parameter hash collides on different inputs (#503, part 3); that event is outside this model, and two keys with one parameter are not covered. #503 is not imported, and nothing is proved about how surrogates are derived.\nThe adversary may depend on all tables and the record, secret values included. That strengthens (a); signatures seen are not modelled separately.\n(b) needs the 32 nodes above the attacked leaf index planted, as they are above every leaf of a key's range, and candidates that are unplanted and not the key's. Part 2 shows that these hypotheses are consistent; its record plants only that one path.\n(c) compares two games on separate oracles and holds from 31 queries. Below that the tree layer's optimum can be the larger one, since the walk gives 33 trials against 1.\nPart 3 is deterministic, in Id: walkM is the pinned verifier's walk, not an equality of games.\nAt N = 2^128 these probabilities are far below any practical threshold: an exact accounting, not an attack.\nTen own definitions. Rendered statement: 30,924 of 32,768 bytes."
+}

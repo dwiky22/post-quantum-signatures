@@ -1,0 +1,55 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "leanXMSS tweak address encoding exact: injective, domain-separated, sharp node truncation (formal)",
+  "claim": "Selected theorem LeanXmssTweakAddressExact.leanxmss_tweak_address_exact, over the pinned leanXMSS definitions (leanEthereum/leanVM@b813e679, formal/Statement/LeanXmss.lean: TweakFields, addressBytes, tweakFields, hashDomainFields, keygenDomainFields; formal/Statement/HashSignatures.lean: littleEndianBytes). It proves in one conjunction: (1) addressBytes f is always 16 bytes with the last 8 zero; (2) addressBytes is injective on TweakFields, so an address determines tag, step, hi and lo exactly; (3) no verification address (hashDomainFields: chain tag 1, leaf tag 2, node tag 3, message tag 12) equals any seed-derivation address (keygenDomainFields: chain-pair tag 0, parameter tag 5), and chain addresses never equal node addresses; (4) sharpness: two node addresses agree iff their levels agree mod 2^24 and node indices agree mod 2^32, so node addresses are injective on the deployed range. Every leanXMSS tweakable-hash call is domain-separated only by this address, so this is the byte-level separation law the scheme's tweakable hash rests on. Kernel-checked; axioms {propext, Classical.choice, Quot.sound}.",
+  "novelty": "The keywords tweakFields and seedTag occur in no merged post-quantum-signatures record (title+claim, 635 records) and no open PR title (300 open PRs, searched 2026-12-14); addressBytes occurs in one record's claim only as a parameter, never characterized. Existing leanXMSS records cover wire-format bijection for keys/signatures, leaf binding, and forgery/tightness, but none states injectivity or domain separation of the tweak address encoding itself.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanXmss.lean",
+      "relationship": "Pinned TweakFields/addressBytes/tweakFields/hashDomainFields/keygenDomainFields definitions characterized here; the source states no injectivity or separation law."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/submissions/leanxmss-leansphincs-wire-format.json",
+      "relationship": "Merged record: exact wire-format bijection for leanXMSS/leanSPHINCS keys and signatures. Different encoding (keys/signatures, not tweak addresses); no overlap."
+    }
+  ],
+  "research_direction": "Exactness of leanXMSS domain separation: the tweak-address encoding every tweakable-hash call is separated by.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanXmss.lean",
+        "title": "leanXMSS scheme: TweakFields, addressBytes, tweakFields, hash/keygen domain fields",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The encoding characterized, imported from the track's Policy v7 image.",
+        "priority_evidence": "Pinned commit b813e6792f81be77b6b6bef8baae539a0426fe48 predates this submission."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/HashSignatures.lean",
+        "title": "Hash-based signatures shared layer: littleEndianBytes",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The little-endian byte encoding whose injectivity is proved as a supporting lemma.",
+        "priority_evidence": "Pinned commit b813e6792f81be77b6b6bef8baae539a0426fe48 predates this submission."
+      }
+    ],
+    "discovery_basis": "Keyword search 2026-12-14 over all 635 merged post-quantum-signatures records (title+claim) and 300 open PR titles: tweakFields 0 hits, addressBytes 1 claim hit as parameter only, SignatureFields/PublicKeyFields title 0 (wire format already merged)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanxmss-tweak-address-exact.json",
+    "reproduce": "Use the track-pinned tools: pnp check research/submissions/leanxmss-tweak-address-exact.json --lean (Policy v7 image, LeanVM@b813e679, Lean 4.36.0). Locally verified with the same pinned modules: lean exit 0, #print axioms = propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xA7C8C87ce00157B89F81A7F1a40aa44023991d89",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "williamscarried0-netizen, with Muse Spark. The pinned definitions are leanEthereum's; the statement and proof are original to this bundle."
+  },
+  "limitations": "(1) Separation is at the address-byte level; it does not by itself prove tweakable-hash security, which also needs the hash to be a good PRF/collision-resistant. (2) Node level/nodeIndex are unbounded Nats in HashDomain, so collisions outside the deployed range exist exactly at the stated congruences; within level <= 32 and nodeIndex < 2^32 there are none. (3) It characterizes the Lean model at b813e679, not the Rust signer's address construction."
+}

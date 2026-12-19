@@ -1,0 +1,71 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact forward-secure hash-based signer state law: dyadic future cover has popcount(2^H-t) node seeds and is optimal",
+  "claim": "ForwardSecureState.result proves, in core Lean 4.36.0 with imports [], the exact state law for forward-secure hash-based signing over a derivation tree of height H with periods 0..2^H-1. A node seed at a dyadic block [a,a+2^l) derives exactly the signing keys of its block. The canonical state at period t is the dyadic partition of the future suffix [t,2^H) built by recursion on the tree halves. The theorem has four parts. (1) Exact size and exposure: for every t<=2^H the state has exactly pc(2^H-t) node seeds, where pc is binary digit sum; its blocks are aligned dyadic intervals (size a power of two, start divisible by size, level at most H) forming a contiguous partition of [t,2^H), so every future period lies in exactly one stored block and no stored block meets any past period below t: compromise of the state exposes exactly the future periods and no past period, in this derivation-tree model. (2) Optimality: any contiguous partition state of [t,2^H) whose block sizes are powers of two has at least pc(2^H-t) blocks, because pc is subadditive and each dyadic block contributes pc=1; alignment is not even needed for the lower bound, and the canonical aligned cover attains it. So pc(2^H-t) is the minimum possible non-redundant dyadic state size at period t. (3) Lifetime profile: for H>=1 the state size is at most H, attained at t=1. (4) Storage-exposure frontier: at block granularity 2^b (b<=H), scaling the cover of the remaining block suffix gives a partition of [q*2^b,2^H) into exactly pc(2^(H-b)-q) blocks of size a multiple of 2^b, hence at most H-b blocks when b<H: each bit of tolerated exposure window (one block of 2^b periods, no earlier period in any block) saves exactly one node seed of worst-case state. Instances: height-32 leanXMSS needs at most 32 node seeds of forward-secure state; a height-10 hypertree layer needs at most 10. The artifact source also contains auxiliary lemmas (not part of the canonical theorem) on the per-period update law: first-block size, transition length change, lifetime expansion total, and cumulative state. By contrast a single master seed is one stored value but exposes every period, past and future.",
+  "novelty": "Checked 2026-12-13 against all 947 post-quantum-signatures PR titles and the 867-path research-branch tree: zero hits for forward-secure, forward secure, key-evolving, key evolving, dyadic cover, future cover, suffix cover, interval cover, or Bellare, and no forward-secure slug in the tree. The closest prior art is different in object and cost. Credited pr-564 (TreeHash retained stack is the bit positions of the leaf count, at most h nodes, h*2^(h-1)+1 cumulative) counts Merkle sibling nodes retained while generating authentication paths; it is not a compromise-exposure statement, gives no optimality over partition states and no future-only exposure partition. Credited pr-657 (hypertree signer state, maximum 2H retained nodes) likewise counts retained authentication-path nodes across layers. Open pr-609 classifies dyadic subtrees by ancestry and interval containment but states no state-size optimum, exposure law, or update cost. Open pr-728 and pr-735 concern TreeHash traversal costs and snapshot placement for recovery. Our own credited pr-893 checkpoints intermediate values inside one Winternitz hash chain; here the stored objects are derivation-tree node seeds covering future signing periods, the constraint is that compromise must expose no past period, and the exact optimum pc(2^H-t) and the storage-exposure frontier in b are new. This is not a parameter sweep: size, optimality, exposure, and lifetime laws hold for every height H and period t.",
+  "prior_art": [
+    {
+      "reference": "post-quantum-signatures credited PR #564: Exact XMSS treehash signer state law: retained stack is the bit positions of the leaf count, at most h nodes, h*2^(h-1)+1 cumulative state",
+      "relationship": "Retained Merkle sibling nodes for authentication-path generation during TreeHash traversal. This result stores derivation-tree node seeds partitioning future signing periods under a compromise constraint; it proves minimum state size over all dyadic partition states, future-only exposure, and the granularity storage-exposure frontier, none of which pr-564 states."
+    },
+    {
+      "reference": "post-quantum-signatures credited PR #657: Exact hypertree signer state law: maximum 2H retained nodes and exact cumulative state over the key lifetime",
+      "relationship": "Retained authentication-path nodes across hypertree layers. Here the state is a forward-secure dyadic future cover of one derivation tree with exact size pc(2^H-t) and optimality; different stored object and security constraint."
+    },
+    {
+      "reference": "post-quantum-signatures open PR #609: Exact dyadic subtree classification for XMSS/FORS Merkle trees: ancestry iff interval containment, disjoint-or-nested, sibling sizes sum to 2^H-1",
+      "relationship": "Structural classification of dyadic subtrees. No signer state size optimum, compromise exposure characterization, update expansion count, or storage-exposure frontier."
+    },
+    {
+      "reference": "post-quantum-signatures credited PR #893: Exact Winternitz hash-chain checkpoint tradeoff: k stored values give optimal worst-case ceil((L+1)/(k+1))-1 steps, with dual threshold",
+      "relationship": "Stored intermediate values inside one hash chain trading storage against forward signing steps. Here stored node seeds partition future periods of a derivation tree trading state size against compromise exposure window; different object, constraint, and exact laws."
+    }
+  ],
+  "research_direction": "Exact forward-secure dyadic future-cover signer state law with optimality and storage-exposure frontier",
+  "provenance": {
+    "mode": "discovery",
+    "discovery_basis": "Brute force in Python for every height H<=8 and period t verified: the recursive dyadic suffix cover partitions [t,2^H), has pc(2^H-t) aligned blocks, matches the dynamic-programming minimum dyadic partition size for H<=7, has first block size 2^H at t=0 and 2^v2(t) afterwards, state-size change expansions-1 at every step, total expansions 2^H-1, maximum state H, and cumulative state H*2^(H-1)+1. Formalized in core Lean via popcount subadditivity for optimality, parity recursion for popcount and v2 sums, and list-chain partition lemmas for exposure.",
+    "sources": [
+      {
+        "reference": "https://www.rfc-editor.org/rfc/rfc8391",
+        "title": "RFC 8391: XMSS: eXtended Merkle Signature Scheme",
+        "authors": [
+          "Andreas Huelsing",
+          "Denis Butin",
+          "Stefan-Lukas Gazdag",
+          "Joost Rijneveld",
+          "Aziz Mohaisen"
+        ],
+        "relationship": "Defines XMSS/XMSS^MT stateful hash-based signing over a Merkle tree of one-time keys, the height-H derivation-tree setting instantiated at H=32 and H=10.",
+        "priority_evidence": "RFC 8391 specifies tree heights and stateful signing but no forward-secure dyadic future-cover state optimum pc(2^H-t) or storage-exposure frontier."
+      },
+      {
+        "reference": "https://ethresear.ch/t/sphincs-minus-efficient-stateless-post-quantum-signature-verification-on-the-evm/25165",
+        "title": "SPHINCS-: Efficient Stateless Post-Quantum Signature Verification on the EVM",
+        "authors": [
+          "Nicolas Consigny"
+        ],
+        "relationship": "Defines the leanXMSS/SPHINCS- hypertree shapes whose layer heights are instantiated in the claim.",
+        "priority_evidence": "The study gives parameter shapes and verifier costs; no forward-secure signer state law or dyadic future-cover optimum appears there."
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/forward-secure-dyadic-state-law.json",
+    "reproduce": "pnp check research/submissions/forward-secure-dyadic-state-law.json --lean under Policy v7; locally the artifact source compiles with Lean 4.36.0 --trust=0 -DwarningAsError=true taskset -c 0 in about 8s, zero sorry, axioms exactly propext/Classical.choice/Quot.sound, imports []. Python brute force for H<=8, every period, plus DP minimum dyadic partition for H<=7, confirms size pc(2^H-t), optimality, first-block size, transition, total expansions 2^H-1, maximum H, and cumulative state H*2^(H-1)+1."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7fC7Ff50Eed40d1Ad72Bd8CEC573cdF77281c371",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: exact forward-secure dyadic future-cover signer state law with optimality over dyadic partition states, future-only compromise exposure, and storage-exposure frontier, Python brute-force and DP discovery, core-Lean formalization, and duplicate check against all track PRs and the research tree."
+  },
+  "limitations": "Abstract derivation-tree model only: a node seed is assumed to derive exactly the signing keys of its dyadic block and no others; no PRF/hash security reduction, authentication-path generation (TreeHash), FORS, gas, or byte-floor claim is made. Optimality is over non-redundant partition states whose block sizes are powers of two; overlapping redundant covers and non-dyadic derivation structures are not claimed. Compromise exposure is stated for the current state: restoring a backed-up older state re-exposes the periods since that backup, and crash/rollback uniqueness of the period counter is a separate mechanism not modeled here. Update expansions count node-seed derivations when splitting the first block, not hash evaluations inside one-time key generation."
+}

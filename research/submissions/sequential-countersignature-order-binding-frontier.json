@@ -1,0 +1,53 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Sequential countersignatures bind signer order and history: transplant forces a new step signature, prefix stripping is free (formal)",
+  "claim": "Proves SeqCounter.result in core Lean 4.36.0 (no imports, no dependencies). Construction: a sequential countersignature chain over a roster of hash-based public roots (16-byte SLH-DSA-128 roots, FIPS 205, or 32-byte Keccak-256 XMSS roots); the signer at position i signs the step digest H prev root message i, where prev is the previous step digest, H is injective in (previous digest, root, message, position) jointly, and a package (one signature per root, for a verification predicate V root digest signature of a WOTS+/XMSS/SLH-DSA scheme) is accepted when every step signature verifies. Seven clauses. (i) Same-length transplant extraction: a package accepted for a nonempty roster L and message m and also for a same-length roster L' and message m' with (m, L) != (m', L') -- a reordering, root substitution or message change -- contains a verifying signature on a step (r, d) of the new chain that was never a step of the original chain, so reuse forces a fresh step signature (a forgery under r on d, or a collision in H); the proof is a first-difference induction on the roster. (ii) Prefix stripping is free: acceptance for P ++ S implies acceptance for the prefix P with the same signatures, and the empty roster is accepted vacuously, so all-or-nothing committee approval must pin the expected roster (or length and final step digest) and reject the empty roster. (iii) Parallel multisignatures bind only the signer set: every sub-roster in any order inherits acceptance, the exact contrast with (i). (iv) History binding is necessary: if the step hash ignores the previous digest, splicing a first signature from one two-signer chain with a second signature from another is accepted for the spliced roster. (v) Message binding is necessary: if the step hash ignores the message, acceptance transplants to every message. (vi) One root signing twice in one chain signs two distinct step digests. (vii) Byte accounting: 512 SLH-DSA-128 signatures of 7,856 B cost 4,022,272 B, exactly the parallel price, so order and history binding cost zero extra signature bytes (step digests are recomputed); roster roots add 8,192 B (4,030,464 B total) and pinning the final step digest against prefix stripping costs one 32-byte digest (8,224 B with the roster). Significance: approval-chain and committee countersigning semantics (who approved after whom) are exactly what sequential chaining binds and parallel multisignatures do not, and the prefix-stripping edge says precisely what else a verifier must pin.",
+  "novelty": "First sequential-countersignature / signer-order result on this track: title and full-text search over open, closed and merged PRs for countersignature, countersign, sequential countersignature, order binding, prefix stripping, splicing, hash-linked, append-only signatures and approval chain returns no prior paper, and none of the 506 credited artifact slugs on research matches (sequential hits are Merkle leaf update order and signer RAM). Nearest neighbours read at statement level: multisig-euf-recombination-frontier (plain parallel n-of-n multisignature, recombination of component vectors, no order or history binding), threshold-aggregation distinct-signer counting (counting rules over a roster), hybrid-signature combiner (two schemes, both must verify). The new content is the first-difference transplant extraction for ordered rosters, the free prefix-stripping edge, the parallel set-only contrast, the splicing and message-transplant necessity constructions for the two binding components, and exact 512-committee byte accounting at SLH-DSA-128 parameters.",
+  "prior_art": [
+    {
+      "reference": "Accepted track contribution multisig-euf-recombination-frontier (plain n-of-n multisignatures)",
+      "relationship": "Parallel concatenation multisignature: every signer signs the same request, with an existential security bound and a recombination frontier for strong freshness. It binds only the signer set; this bundle formalizes the sequential countersignature alternative, where each signer signs the previous step digest, and proves order/history binding with transplant extraction plus the prefix-stripping edge. No theorem of it is used."
+    },
+    {
+      "reference": "FIPS 205, SLH-DSA parameter sets",
+      "relationship": "Defines SLH-DSA-128 (n = 16 root, 7,856 B signature for the 128s set), the instantiation used for the exact 512-committee package and roster byte accounting."
+    },
+    {
+      "reference": "Sequential aggregate signatures (Lysyanskaya, Micali, Reyzin and Shacham, Sequential aggregate signatures from trapdoor permutations, EUROCRYPT 2004)",
+      "relationship": "Classical sequential aggregation: each signer signs the aggregate so far, binding signer order. This bundle formalizes the hash-based countersignature version (each signer signs the previous step digest over hash-based roots), with first-difference transplant extraction, prefix-stripping, splicing necessity and committee byte accounting, which are new here. No code is copied."
+    }
+  ],
+  "research_direction": "Sequential countersignature order and history binding for hash-based committee rosters, transplant extraction and prefix-stripping frontier",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://link.springer.com/chapter/10.1007/978-3-540-24676-3_7",
+        "title": "Sequential Aggregate Signatures from Trapdoor Permutations",
+        "authors": [
+          "Anna Lysyanskaya",
+          "Silvio Micali",
+          "Leonid Reyzin",
+          "Hovav Shacham"
+        ],
+        "relationship": "Classical sequential aggregate signatures bind signer order by signing the aggregate so far. Adapted here to hash-based countersignature chains over SLH-DSA/XMSS roots and formalized in Lean with transplant extraction, prefix stripping, splicing necessity and byte accounting, which are new here.",
+        "priority_evidence": "The 2004 paper precedes this formalization and states the sequential-aggregation idea; the Lean statement and proofs here are original."
+      }
+    ],
+    "discovery_basis": "Collision search on 2026-12-13/14 over open/closed/merged PRs (title and full-text queries: countersignature, countersign, sequential countersignature, signer order, order binding, prefix stripping, splicing, hash-linked, append-only signatures, approval chain, aggregate, multisig, committee) and the 506 credited artifact slugs on research: no sequential-countersignature or signer-order paper exists on the track; nearest neighbours are the parallel multisignature, threshold counting and hybrid combiner, read at statement level."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/sequential-countersignature-order-binding-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/sequential-countersignature-order-binding-frontier.json --lean (no dependencies)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2Bfd15650682e957701CdC2F6a5D55CBe6F5c686",
+    "contributions": "The Lean statement, proofs and this record were prepared by an AI coding agent for the signing wallet. The sequential-countersignature formalization for hash-based committee rosters, transplant extraction, prefix-stripping frontier, splicing necessity and byte accounting are new here. No third-party code was copied.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Abstract deterministic model: underlying unforgeability and step-hash injectivity (collision resistance of the concrete Keccak-256 step encoding) are assumed, not proved; no random-permutation/QROM probability bound, gas floor or parameter-optimality claim is made. The package model is one signature per root (signature assignment), so a root appearing twice reuses its assignment entry and clause (vi) is stated as distinct step digests. Transplant extraction is same-length; shorter rosters are exactly the prefix-stripping edge of clause (ii), which deployments must close by pinning the roster. Byte figures are package/roster accounting at the FIPS 205 signature size, not a new signature-size floor."
+}

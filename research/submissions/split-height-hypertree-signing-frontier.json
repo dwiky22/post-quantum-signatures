@@ -1,0 +1,76 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Split-height hypertree exact signing frontier: balanced heights minimise signing hashes, top height prices keygen, signature nodes invariant",
+  "claim": "Contribution.result proves the exact signing and keygen cost frontier over all split-height hypertree profiles at fixed layer count and total height. Fix d layers with heights hs (bottom to top), total height H = sum hs, and WOTS chains l of length c per leaf. Signature nodes carried by the hypertree part are exactly d * l + H, independent of the height profile, so splitting heights unequally never changes signature size at fixed d and H. Signing hashes spent rebuilding every layer tree on the authentication path are exactly l * (c + 1) * powSum hs - d, where powSum hs is the sum of 2 ^ h over layers, because one layer tree of height h costs exactly l * (c + 1) * 2 ^ h - 1 hashes: 2 ^ h leaves at l * c chain hashes plus l - 1 L-tree hashes each, plus 2 ^ h - 1 internal Merkle nodes. Keygen hashes are exactly l * (c + 1) * 2 ^ top - 1 for top layer height top, since only the top tree is built at keygen. Writing H = d * q + r with r < d, powSum hs is at least (d + r) * 2 ^ q for every profile, with equality if and only if every height is q or q + 1, so the balanced profile is the unique signing minimiser up to permutation and every unbalanced profile pays strictly more signing hashes for the same signature size. With every height at least 1, powSum hs is at most 2 ^ (H - d + 1) + 2 * (d - 1), attained by the extreme profile with one tall layer and the rest height 1. With the top height fixed, signing is minimised exactly by balancing the lower layers, which prices the keygen versus signing tradeoff: lowering the top height cuts keygen exponentially but forces the lower layers taller and signing up. Machine-checked instantiations: SPHINCS- C13 shape (l, c, H, d) = (43, 7, 24, 2) has balanced signing 2,818,046 hypertree hashes, keygen 1,409,023, extreme profile [23, 1] signing 2,885,681,838, and 110 signature nodes; SLH-DSA-128s shape (35, 15, 63, 7) has balanced signing 2,007,033, keygen 286,719, and 308 signature nodes, while dropping the top height to 1 cuts keygen to 1,119 but raises signing to 4,588,633 even with lower layers balanced; the split-height 11/12 profile of PR #154 at (l, c) = (29, 21) is exactly the balanced optimum for H = 23, d = 2 with signing 3,919,870 and 81 signature nodes. This is a cost law over height profiles, not a new parameter tuple: no sig_bytes, verifier_hashes, eip7623_total_gas, or total signing_hashes figure of any named parameter set is changed, the FORS part is constant across profiles so neither the plain k-tree nor the compressed (k - 1)-tree FORS predicate is invoked, and the law is independent of the signature budget, holding at both q_s = 2^16 and q_s = 2^20.",
+  "novelty": "Split-height hypertrees are credited on this track as a construction (PR #154, unequal 11/12 heights beating the d divides h byte floor) and the layer-count byte tax at fixed total height is credited (PR #1060), but neither prices the height profile itself: at fixed d and H every profile carries the same signature nodes, so the only quantities the profile moves are signing and keygen hashes, and no credited record states their exact frontier. Here the signing cost is reduced to one quantity, powSum, with an exact closed form per layer tree, and both ends of the profile range are closed: balanced is the unique signing minimiser up to permutation with an equality classification, the extreme profile is the exact worst case, and fixing the top height gives the exact keygen versus signing tradeoff with attainment. The heterogeneous FORS height extremum (PR #528) is about multi-query occupancy security of FORS trees, where balanced is the worst case; here balanced is the best case for hypertree signing cost, the opposite direction, in a different component. Searches over open, closed, and merged pull requests for unequal heights, balanced heights, hypertree signing hashes, layer heights signing, and split-height signing found no height-profile signing frontier; the nearest neighbours are listed in prior_art.",
+  "prior_art": [
+    {
+      "reference": "post-quantum-signatures PR #154 (merged): split-height hypertree with unequal 11/12 layer heights, 2,984-byte SPHINCS- signature at q_s = 2^20",
+      "relationship": "Uses one unequal profile as a construction to beat the uniform byte floor. Here all profiles at fixed d and H are priced: signature nodes are profile-invariant, the 11/12 profile is proved to be exactly the balanced signing optimum for H = 23, d = 2, and every other profile has an exact signing penalty range."
+    },
+    {
+      "reference": "post-quantum-signatures PR #1060 (open): SPHINCS+ hypertree layer tax exactly 560 bytes per layer at 128s, divisor frontier of height 63",
+      "relationship": "Prices the layer count d at fixed total height in signature bytes for uniform splits. Here d and H are both fixed and the height profile varies: bytes do not move at all, and the exact signing and keygen hash frontier over profiles is proved instead."
+    },
+    {
+      "reference": "post-quantum-signatures PR #528 (merged): heterogeneous FORS height-profile extremum, balanced trees are the unique worst case for multi-query occupancy security",
+      "relationship": "Same convexity shape, opposite conclusion, different component: balanced FORS heights maximise occupancy risk. Here balanced hypertree heights minimise signing hashes, with equality classification and an exact worst-case profile, and keygen is priced through the top height."
+    },
+    {
+      "reference": "post-quantum-signatures PR #1319 (open) and PR #1322 (open): exact XMSS h = 10 and XMSSMT 20/2 key generation hash counts",
+      "relationship": "Exact keygen counts at single deployed shapes. Here keygen is a closed form in the top height for every profile, and its tradeoff against signing at fixed d and H is proved with attainment on both sides."
+    }
+  ],
+  "research_direction": "SPHINCS- and leanSPHINCS hypertree cost laws: exact signing, keygen, and size frontiers over height profiles and layer counts",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/main/README.md",
+        "title": "Post-Quantum Signature Aggregation research brief, C13 parameters (h = 24, d = 2, w = 8, l = 43)",
+        "authors": [
+          "ETHPQ post-quantum-signatures track"
+        ],
+        "relationship": "Source of the C13 shape instantiated in the theorem.",
+        "priority_evidence": "Track README on the main branch, read 2026-12-14."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1060",
+        "title": "SPHINCS+ hypertree layer tax at 128s, shape len = 35, H = 63, d = 7",
+        "authors": [
+          "ETHPQ post-quantum-signatures track"
+        ],
+        "relationship": "Source of the SLH-DSA-128s shape instantiated in the theorem.",
+        "priority_evidence": "Pull request body read 2026-12-14."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/154",
+        "title": "Split-height hypertrees go below the d | h floor, 11/12 profile at l = 29, w = 22",
+        "authors": [
+          "ETHPQ post-quantum-signatures track"
+        ],
+        "relationship": "Source of the split-height profile shown to be the balanced signing optimum.",
+        "priority_evidence": "Pull request body read 2026-12-14."
+      }
+    ],
+    "discovery_basis": "At fixed layer count and total height, signature nodes cannot depend on the height profile, so the profile is purely a signing and keygen cost choice. One layer tree of height h costs exactly l * (c + 1) * 2 ^ h - 1 hashes, so signing cost is an affine function of the sum of 2 ^ h over layers. The tangent line bound (x + 1) * 2 ^ q at most 2 ^ x + q * 2 ^ q, with equality exactly at x = q and x = q + 1, summed over layers gives the balanced lower bound and its equality classification in one step; merging two layers via 2 ^ a + 2 ^ b at most 2 ^ (a + b - 1) + 2 gives the extreme-profile upper bound by induction on the layer count. Keygen builds only the top tree, so fixing the top height and balancing the rest prices the tradeoff exactly. Formalized in core Lean 4.36.0 with no imports, no sorry, no native_decide, and no credited dependencies; axioms propext, Classical.choice, and Quot.sound, checked locally with the pinned toolchain. The numeric statement was brute-force checked over all compositions of H up to 12 into d positive parts for every d, with no mismatch on the minimum or maximum, before formalization. Duplication was checked by repository search for unequal heights, balanced heights, hypertree signing hashes, layer heights signing, convex heights, and split-height signing; the nearest neighbours are listed in prior_art, none of which states this frontier."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/split-height-hypertree-signing-frontier.json",
+    "reproduce": "pnp check research/submissions/split-height-hypertree-signing-frontier.json --lean; locally compiled with Lean 4.36.0, core Lean only, no imports, theorem Contribution.result, no sorry or native_decide, axioms propext, Classical.choice, and Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x5e952cA180d4F90473b87f0BD1e422e800086157",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: duplication scan of credited submissions and pull requests, frontier derivation, brute-force verification of the statement, Lean formalization, and submission record drafting."
+  },
+  "limitations": "Scope is the hypertree part of a hash-based signature at fixed layer count, total height, chain count, and chain length, with signing cost modelled as rebuilding every layer tree on the authentication path from the seed and keygen as building the top tree only. Signers that cache trees or authentication paths pay less than the signing figure, and the FORS part, message hashing, and grinding are constant across profiles and excluded, so the signing numbers are the hypertree component, not total signing hashes. The theorem is a cost law, not a security claim: it does not model the multi-query security predicate, which also depends on total height, and it changes no parameter tuple and claims no gas figure. Equality classification for the maximum is stated as attainment by the extreme profile, not as uniqueness up to permutation."
+}

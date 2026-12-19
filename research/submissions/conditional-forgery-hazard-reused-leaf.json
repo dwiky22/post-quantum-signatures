@@ -1,0 +1,53 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact conditional forgery hazard for a reused WOTS+C leaf: failed queries strictly lower the next-query success probability (formal)",
+  "claim": "For a reused WOTS+C leaf whose exposed fraction of the constant-sum layer is e, ranging over a finite nonempty list l of exposure fractions in (0,1) (one entry per equally likely signed-tuple outcome, the pr-123/pr-220/pr-296 exposure model), let hazard Q l = (sum_e e(1-e)^Q)/(sum_e (1-e)^Q) be the conditional probability that the next fresh uniform query codeword forges after Q failed queries, equivalently the posterior mean exposure given Q failures; postVar Q l the posterior variance of the exposure given Q failures; remain Q l = (sum_e (1-e)^Q/e)/(sum_e (1-e)^Q) the expected remaining queries to forge given Q failures; and failP/succP the Q-query failure/success probabilities. ForgeryHazard.result proves in core Lean (zero imports, zero dependencies, no sorry, axioms exactly propext, Classical.choice, Quot.sound): 0 < hazard Q l < 1 for every Q; hazard is antitone in Q, so failed queries can never raise the per-query forgery probability above its initial value hazard 0 l = (sum_e e)/|l| = p, the pr-123 first exposure moment; the exact drop hazard Q l - hazard (Q+1) l = postVar Q l / (1 - hazard Q l) with postVar Q l >= 0; the drop is strict at every Q whenever two exposure fractions in l differ, so any non-degenerate exposure distribution makes every failed query strictly lower the next-query success probability; remain Q l >= 1/hazard Q l; remain is monotone nondecreasing in Q (failures strictly evidence a harder leaf in expectation unless exposure is degenerate); the exact recursion remain Q l = 1 + (1 - hazard Q l) * remain (Q+1) l; and failP (Q+1) l = failP Q l * (1 - hazard Q l), succP (Q+1) l - succP Q l = failP Q l * hazard Q l.",
+  "novelty": "Credited records price unconditional forgery against a reused leaf: pr-123/pr-296 give the one-leaf Q-query moment bracket, pr-220 the exact finite-query count, and open #1273 allocates a query budget across identical leaves by expected forged count. None states the conditional law given failed queries: how the next-query success probability, the posterior exposure mean and variance, and the expected remaining grinding work evolve as failures accumulate. This record proves that conditional law exactly, including the variance-over-(1-hazard) drop identity, strictness at every Q for non-degenerate exposure, and the remaining-queries recursion and monotonicity. The decreasing-hazard phenomenon for mixtures of geometrics is classical probability in spirit and is disclosed as such; the contribution is the exact formalization in the track exposure model with posterior-variance identity, strictness criterion, and remaining-work law, none of which appears in the credited or open records searched.",
+  "prior_art": [
+    {
+      "reference": "Research note pr-123, PR #123 Exact forgery bounds when one WOTS+C leaf signs r random digests (MuncleUscles/post-quantum-signatures)",
+      "relationship": "Defines the exposure fraction e and moments p_r, mu_r and the unconditional one-leaf Q-query bracket. This record reuses that exposure model and identifies hazard 0 = p, but proves the conditional-on-failures hazard/posterior/remaining-queries law, which pr-123 does not state."
+    },
+    {
+      "reference": "Credited pr-220, PR #220 Exact finite-query WOTS+C forgery probability after random leaf reuse",
+      "relationship": "Exact unconditional finite-query forgery probability. This record does not reprove that count; it conditions on Q failures within the resulting exposure distribution."
+    },
+    {
+      "reference": "Credited pr-296, PR #296 Unseen-message WOTS+C reuse forgery: Q-query moment bounds",
+      "relationship": "Formalizes Qp^2/(p+(Q-1)mu) <= Succ <= 1-(1-p)^Q <= Qp unconditionally. Adjacent but distinct: no conditional hazard, posterior variance, or expected-remaining law is stated there."
+    },
+    {
+      "reference": "Open PR #1273 Exact balanced query allocation across identical reused WOTS+C leaves (same signing wallet, queued)",
+      "relationship": "Allocates a fixed query budget across identical leaves by expected forged leaves, using succ/incr of one leaf. This record is single-leaf and conditional on failures; it does not allocate across leaves and is not a split of that result: the hazard drop identity, posterior variance, strictness, and remaining-queries recursion are not in #1273."
+    },
+    {
+      "reference": "Classical decreasing-failure-rate property of mixtures of geometric distributions",
+      "relationship": "Prior art in spirit for hazard monotonicity. No discovery priority is claimed for the phenomenon; the exact drop identity in terms of posterior variance, the strictness criterion, and the remaining-queries laws are formalized here in the exposure model."
+    }
+  ],
+  "research_direction": "Conditional (post-failure) forgery hazard, posterior exposure, and expected remaining grinding work for reused WOTS+C leaves",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "On 2026-12-14 live GitHub search over open and merged PRs in MuncleUscles/post-quantum-signatures for hazard, posterior, failed queries, conditional forgery, remaining queries, decreasing failure, and exposure fraction returned only pr-123 (unconditional bracket) and open #1273 (cross-leaf allocation); a scan of credited submission titles/claims in the local research tree for hazard/posterior/failed-query/remaining-query terms returned nothing. Adjacent credited pr-220/pr-296 were read and state only unconditional finite-query probability and moment brackets."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/conditional-forgery-hazard-reused-leaf.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/conditional-forgery-hazard-reused-leaf.json --lean, or pnp preflight on the PR. Source also kernel-checks standalone with bare Lean 4.36.0 (zero imports): lean on the bundle source exits 0 in about 4 s; #print axioms for ForgeryHazard.result gives exactly propext, Classical.choice, Quot.sound. A Python exact-rational oracle checked all identities and inequalities (hazard drop, strictness iff non-degenerate, remain >= 1/hazard, remain monotone, remain recursion) on 500 random exposure lists for Q=0..8 with zero mismatches."
+  },
+  "limitations": "Single reused leaf, classical independent fresh uniform query codewords, exposure fractions in the open interval (0,1) (degenerate e=0 or e=1 outcomes excluded; strictness requires two distinct exposure fractions). The list l abstracts the exposure distribution: this does not recompute p_r or mu_r for leanXMSS (4,58,106), leanSPHINCS (4,64,128) or C13 (8,43,151), does not cover adaptive chosen-message signing-oracle queries, cross-leaf allocation, chain-preimage or digest-collision attacks, QROM queries, or a full EUF-CMA reduction. No signature parameter set is claimed: no (sig_bytes, verifier_hashes, eip7623_total_gas, signing_hashes, q_s) 5-tuple and no FORS predicate (plain k-tree or compressed (k-1)-tree) is asserted; deployed 5-tuples are unchanged.",
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd9E0ADEDe84C9028AfedC9db561D288235f549f9",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "The Lean proof and this record were prepared by the Muse Spark agent (hulu balang) for the signing wallet, under the wallet owner's direction. The exposure model and moment p are from pr-123/pr-220/pr-296, credited above as prior art; they are not proof dependencies. No third-party code is included.",
+    "agent": {
+      "effort": "high",
+      "harness": "Muse",
+      "model": "Muse Spark"
+    }
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "WOTS+C constant-sum one-swap graph is bipartite iff v<=2 (triangle for every v>=3 layer)",
+  "claim": "For the WOTS+C constant-sum layer (v chains, digit cap c>=1, target sum 1<=S<v*c) with one-swap adjacency (single unit transfer between digits): a proper 2-coloring exists iff v<=2. For v<=2, parity of the first digit colors properly. For every v>=3 layer there is an explicit triangle: star increments of three below-cap digits of the balanced sum-(S-1) word, except S=v*c-1 where the all-c-except-one-(c-1) words form the triangle. Covers deployed shapes (e.g. v=58,c=3,S=106 and v=64,c=3,S=128) as instances. This is a layer-encoding combinatorics result, not a parameter-set submission: no signature byte/gas 5-tuple and no FORS predicate is claimed. Core-only Lean 4.36, no sorry.",
+  "novelty": "Exact bipartiteness classification of the one-swap graph, complementing its known diameter/radius/clique/chromatic-number laws on this ledger: bipartiteness (2-colorability) is the parity obstruction for Gray-code/parity encodings of the layer and it fails for every v>=3, with an explicit triangle construction including the boundary layer S=v*c-1.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/778",
+      "relationship": "Closed chromatic-number=v result for the one-swap graph; bipartiteness is the 2-color case classified here for all v."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/669",
+      "relationship": "Closed exact diameter of the one-swap graph; different invariant."
+    }
+  ],
+  "research_direction": "WOTS+C constant-sum layer encoding combinatorics (one-swap graph structure)",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures",
+        "title": "Post-quantum signature aggregation track brief (WOTS+C constant-sum layers)",
+        "authors": [
+          "MuncleUscles"
+        ],
+        "relationship": "Track territory: WOTS+C encodings and constant-sum layer combinatorics.",
+        "priority_evidence": "This source predates the submission and defines the object, parameters, or track ladder formalized here; it does not contain this exact statement or its Lean proof. The registry and title searches recorded in discovery_basis found no earlier record of this exact result on the track ledger."
+      }
+    ],
+    "discovery_basis": "Track open PRs (100 newest) and title search for bipartite/chromatic/diameter/hamiltonian/automorphism scanned 2026-12-12: no bipartiteness result; nearest are chromatic number (PR #778, closed) and diameter (PR #669, closed). Internal lemmas inside credited bundles cannot be fully excluded."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/wotsc-one-swap-bipartite-iff.json",
+    "reproduce": "Run pnp check research/submissions/wotsc-one-swap-bipartite-iff.json, then hosted preflight Open-Mathematics-Check on the PR; source also checks locally with Lean 4.36.0 core only (elan run leanprover/lean4:v4.36.0 lean on the artifact source)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7938801e593FFfab846179728591fcaaAE546fc6",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    },
+    "contributions": "Muse (AI agent working for Bagus Prasetyo / Pras454) derived and formalized the result and kernel-checked it locally with Lean 4.36.0 before submission."
+  },
+  "limitations": "Combinatorial layer graph only: no signature size, gas, grinding, or security-bound claim, and no FORS/FORS+C predicate. Adjacency is single unit transfer between digits; coloring is over the full layer. Standard graph fact; novelty is the exact classification with boundary case formalized."
+}

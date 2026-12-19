@@ -1,0 +1,68 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Erase-budget XMSS counter frontier exact: capacity min(2^b, b+2E+1), full capacity iff E >= (2^b-b)/2, Gray code not erase-optimal for b >= 3",
+  "claim": "Exact erase-budget frontier for one-bit XMSS leaf-index counters. A counter state is a b-bit word; an increment flips exactly one bit (torn-write safe), an erase step flips 1 to 0, states are distinct and the counter starts at zero. Theorem E.result proves, for every b and erase budget E, that every such path with at most E erases has length at most min(2^b, b+2E+1), and that this bound is attained by an explicitly constructed path with at most E erases. Hence the capacity is exactly L(b,E) = min(2^b, b+2E+1): no erases give b+1 states (the thermometer endpoint), each extra erase buys exactly two more states until the cube is exhausted, and full 2^b capacity is attainable iff E >= (2^b-b)/2. The reflected Gray code is formalised as a path from zero of length 2^b with exactly (2^b-2)/2 erases, which for b >= 3 is strictly more than the frontier minimum (2^b-b)/2, so Gray attains capacity but is not erase-optimal. Attainability is proved by induction on dimension for paths from zero to any word of given popcount and every feasible length, using rotation to bring a set bit to the head and splitting the cube into two halves. Python verification: recursive construction checked for all targets and feasible lengths in dimensions up to 6, frontier for b <= 7 and E < 40, Gray counts for b <= 8: 89,670 checks, TOTAL FAILS: 0. Exact statement 20,074 bytes (limit 32,768), axioms [propext, Classical.choice, Quot.sound].",
+  "novelty": "Rechecked live 2026-12-13 in post-quantum-signatures open+merged: erase budget and erase-budget have 0 hits; torn-write and leaf-index counter have exactly the two endpoints, #917 open thermometer no-erase counter and #925 merged Gray erase-capable counter. Nearest neighbours: #917 (E = 0 endpoint, b increments), #925 (full 2^b capacity via Gray, no erase count), #894 merged one-swap Gray Hamiltonian path on WOTS+C layers. Differentiator in one sentence: this is the exact two-regime frontier between the thermometer and Gray endpoints, capacity min(2^b, b+2E+1) with the full-capacity erase threshold and a proof that Gray is not erase-optimal, not a single endpoint construction. No defect is claimed, so no report-first issue is required.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/917",
+      "relationship": "Open thermometer XMSS counter with exactly b no-erase increments; the E = 0 endpoint of the frontier, no erase budget."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/925",
+      "relationship": "Merged Gray-code XMSS counter attaining 2^b capacity with one-bit increments; full-capacity endpoint, erase count not optimised."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/894",
+      "relationship": "Merged Hamiltonian path/Gray code of the constant-sum WOTS+C one-swap graph; different graph and invariant."
+    }
+  ],
+  "research_direction": "Exact signer-state combinatorics: erase-budget capacity frontier of one-bit XMSS leaf-index counters",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/917",
+        "title": "Flash thermometer XMSS leaf-index counter: torn writes decode to n or n+1 and b bits allow exactly b no-erase increments",
+        "authors": [
+          "halihalibt"
+        ],
+        "relationship": "No-erase thermometer endpoint L(b,0) = b+1; this record interpolates every erase budget between that endpoint and full capacity.",
+        "priority_evidence": "Open PR #917 in post-quantum-signatures, checked live 2026-12-13."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/925",
+        "title": "Erase-capable XMSS leaf-index counter: Gray code attains 2^b capacity with one-bit increments and torn-write safety (formal)",
+        "authors": [
+          "orisade2"
+        ],
+        "relationship": "Gray full-capacity endpoint; this record proves its erase count (2^b-2)/2 exceeds the exact minimum (2^b-b)/2 for b >= 3.",
+        "priority_evidence": "Merged PR #925 in post-quantum-signatures, checked live 2026-12-13."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/894",
+        "title": "Every constant-sum WOTS+C layer has a one-swap Gray code: a Hamiltonian path of the one-swap graph for all c, v, S (formal)",
+        "authors": [
+          "PowerVANO"
+        ],
+        "relationship": "Gray/Hamiltonian traversal on the one-swap layer graph; the counter cube frontier here is a different exact capacity law.",
+        "priority_evidence": "Merged PR #894 in post-quantum-signatures, checked live 2026-12-13."
+      }
+    ],
+    "discovery_basis": "HUNT63 scout searched erase budget, torn-write and leaf-index counter across post-quantum-signatures and found only the thermometer (#917) and Gray (#925) endpoints, then brute-forced longest paths by erase count for b <= 4: L(b,E) = min(2^b, b+2E+1) exactly, with Gray erases (2^b-2)/2 above the full-capacity threshold. Upper bound: sets minus erases equals the popcount gain, at most b. Attainability was locked before building by a recursive construction: paths from zero to any word of popcount p and every feasible length, by rotation plus a two-half cube split with intermediate popcount 1 or 2. Python verification of that construction: 89,670 checks, TOTAL FAILS: 0, before the Lean proof."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/erase-budget-counter-frontier.json",
+    "reproduce": "Run pnp check research/submissions/erase-budget-counter-frontier.json --lean against Lean 4.36.0 and Mathlib."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xF2ED59A574dFDDA9e13cb9baC2ABCb4cB7FC639f",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Statement and Lean proof by Gap Hunter (Muse Spark agent for Lana): erase-budget frontier, attainability construction, Gray suboptimality."
+  },
+  "limitations": "The counter model is the abstract b-bit one-bit-flip path starting at zero with distinct states; torn-write decoding, flash wear levelling and deployed XMSS parameter bytes are not claimed. Capacity counts states on one path, not branching counter trees. No defect is claimed."
+}

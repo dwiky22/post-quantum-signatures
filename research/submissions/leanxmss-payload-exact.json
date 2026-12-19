@@ -1,0 +1,59 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "leanXMSS verification payloads exact: chain/node/message payload injectivity and sharp overlap (formal)",
+  "claim": "Selected theorem LeanXmssPayloadExact.leanxmss_payload_exact, over the pinned leanXMSS definitions (leanEthereum/leanVM@b813e679, formal/Statement/LeanXmss.lean: Verification.chainPayload; formal/Statement/HashSignatures.lean: OverPermutation.nodePayload, littleEndianBytes, Message). It proves in one conjunction: (1) chainPayload i v = LE_16(v) || LE_16(i) is 32 bytes, value in the first 16 bytes, chain index in byte 16, bytes 17-31 zero, jointly injective in (i, v), so distinct chains never share a payload for any values; (2) nodePayload l r = LE_16(l) || LE_16(r) is 32 bytes with children in order, jointly injective in (l, r), and nodePayload l r = nodePayload r l iff l = r; (3) sharp overlap: chainPayload i v = nodePayload l r iff v = l and r = BitVec.ofNat 128 i.val, so payloads alone separate chain steps from Merkle nodes only through the sparsity of the index word (below 64), the rest of the separation being the tweak address's; (4) the message payload M || LE_16(rho) is 48 bytes, jointly injective in (M, rho), and never equals a chain or node payload. Kernel-checked; axioms {propext, Classical.choice, Quot.sound}.",
+  "novelty": "Keyword search 2026-12-14 over all 638 merged post-quantum-signatures records (title+claim) and all 550 open PR titles: chainPayload 0 merged titles / 1 merged claim (named as a definition in the OTS transcript-binding record) / 0 open PRs; nodePayload 0/4/0 (named in equivocation/binding records); 'message payload' and 'payload injectiv' 0/0/0. Existing records cover the tweak address, chain-pair seed splitting, OTS transcript collision location and the shared byte codec, but none characterizes the verification payload layouts, their joint injectivity, or the exact chain/node payload overlap.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanXmss.lean",
+      "relationship": "Pinned Verification.chainPayload and the message-hash payload M || LE_16(rho) characterized here; the source states no injectivity, layout or cross-shape law for these payloads."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/HashSignatures.lean",
+      "relationship": "Pinned OverPermutation.nodePayload and littleEndianBytes; nodePayload's child-order exactness is proved here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/submissions/leanxmss-ots-transcript-binding.json",
+      "relationship": "Merged record: locates chain/leaf/node collisions between two accepted signatures, naming chainPayload/nodePayload as definitions. It does not prove payload layout, joint injectivity, distinct-chain separation or the chain/node overlap characterization; no overlap in the stated laws."
+    }
+  ],
+  "research_direction": "Exactness of leanXMSS hash-input payloads at chain steps, Merkle nodes, and message digesting.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanXmss.lean",
+        "title": "leanXMSS scheme: Verification.chainPayload, messageDigest payload",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The payload encodings characterized, imported from the track's Policy v7 image.",
+        "priority_evidence": "Pinned commit b813e6792f81be77b6b6bef8baae539a0426fe48 predates this submission."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/HashSignatures.lean",
+        "title": "Hash-based signatures shared layer: OverPermutation.nodePayload, littleEndianBytes, Message",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The node payload and the little-endian byte encoding whose injectivity is proved as a supporting lemma.",
+        "priority_evidence": "Pinned commit b813e6792f81be77b6b6bef8baae539a0426fe48 predates this submission."
+      }
+    ],
+    "discovery_basis": "Keyword search 2026-12-14 over all 638 merged post-quantum-signatures records (title+claim) and 550 open PR titles: chainPayload 0 titles/1 claim/0 open, nodePayload 0/4/0, 'message payload' 0/0/0."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanxmss-payload-exact.json",
+    "reproduce": "Use the track-pinned tools: pnp check research/submissions/leanxmss-payload-exact.json --lean (Policy v7 image, LeanVM@b813e679, Lean 4.36.0). Locally verified with the same pinned modules: lean exit 0, #print axioms = propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xA7C8C87ce00157B89F81A7F1a40aa44023991d89",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "williamscarried0-netizen, with Muse Spark. The pinned definitions are leanEthereum's; the statement and proof are original to this bundle."
+  },
+  "limitations": "(1) Payload-level law only: full hash-input separation also needs the tweak address (chain and node payloads provably can coincide, exactly in the sparse case characterized) and Keccak-256 collision resistance. (2) It characterizes the Lean model at b813e679, not the Rust signer's payload construction. (3) The message payload is stated as the byte list Verification.messageDigest hashes; the monadic hash call itself is not unfolded."
+}

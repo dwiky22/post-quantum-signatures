@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact Merkle authentication-path-union extremes for every leaf count: sharp min and max with both extremizers",
+  "claim": "Fix height h and leaf count 1 <= m <= 2^h. For any set S of m leaves, the authentication-path union (all ancestors of S at levels 0..h, leaves included) has size between sum_{l=0}^{h} ceil(m/2^l) and sum_{l=0}^{h} min(m, 2^(h-l)), and both bounds are sharp for every m and h: consecutive leaves range m attain the minimum, and floor-spaced leaves j*2^h/m attain the maximum. Per level the ancestor count is squeezed between ceil(m/2^l) (each ancestor covers at most 2^l leaves) and min(m, 2^(h-l)). Via the credited conservation law helpers + m = hashes + 1, this gives exact min/max multiproof helper counts for arbitrary m, not only powers of two.",
+  "novelty": "Credited multiproof work prices the exact uniform mean (#369), the full size distribution (#1168), conservation (#1066), and sibling extremes only for m = 2^t (#213). The general-m sharp extremes with both extremizers named were open: search on 2026-12-14 for path union / consecutive leaves multiproof found no credited or open statement of this law; nearest open neighbours are a union-size moment (#1346) and the two-leaf law (#976).",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/213",
+      "relationship": "Credited sibling extremes for m = 2^t only. Does not state general-m sharp extremes or the floor-spaced maximizer."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/369",
+      "relationship": "Credited exact uniform expectation of multiproof size. Mean, not extremes."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1168",
+      "relationship": "Credited multiproof size distribution and per-level mean. Distribution, not sharp min/max with extremizers."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1066",
+      "relationship": "Credited conservation helpers + m = hashes + 1, which converts these union extremes into exact helper-count extremes."
+    }
+  ],
+  "research_direction": "Exact extremal combinatorics of Merkle batch authentication: sharp path-union min/max for arbitrary leaf counts with explicit extremizers.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/213",
+        "title": "Merkle sibling extremes for power-of-two leaf counts",
+        "authors": [
+          "Track contributors"
+        ],
+        "relationship": "Power-of-two extremes extended here to every m with both extremizers.",
+        "priority_evidence": "Merged credited contribution predating this submission."
+      }
+    ],
+    "discovery_basis": "Searched post-quantum-signatures open/credited PRs on 2026-12-14 for path union, consecutive leaves, multiproof extremes. No general-m sharp extremes found; adjacent credited work is mean/distribution/conservation and m=2^t extremes."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/merkle-path-union-extremes.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 and Mathlib fc4f59e5 imports listed; audit pathUnion_extremes axioms: propext, Classical.choice, Quot.sound. Locally verified 2026-12-14 with lake env lean -DwarningAsError=true, exit 0."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x230B8CA6FdDd535303ac159f593B8208Dc308b59",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formalized exact Merkle authentication-path-union extremes for arbitrary m and h in Lean: per-level fiber counting lower bound, ancestor-cap upper bound, consecutive-leaf minimizer and floor-spaced maximizer."
+  },
+  "limitations": "Combinatorial node count only: no hash-collision, encoding, or byte-cost model, and helper counts follow only through the credited conservation law. Per-level counting is elementary; novelty claimed is the sharp general-m extremes with both extremizers in one exact law."
+}

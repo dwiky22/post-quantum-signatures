@@ -1,0 +1,60 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Fault-tolerant compromise cliff of a constant-sum WOTS+C layer: exact K_f = ceil((v-f)/zmax), leanSPHINCS 4 to 3 at f=1 (formal)",
+  "claim": "For a constant-sum WOTS+C layer (digit words x : Fin v -> Fin b with digit sum T, 2 <= b, 1 <= T <= (v-1)(b-1)), call a chain i bad for a target y against a signature family S if (y i).val < (s i).val for every s in S (no signature hashes forward to y on that chain), and say S fully f-exposes the layer if every layer target has at most f bad chains -- i.e. a verifier tolerating up to f mismatched chain endpoints is defeated on every target. With zmax = v - ceil(T/(b-1)) (the maximum number of zero digits in a layer codeword) and K_f = ceil((v-f)/zmax), the artifact proves in Lean 4 / Mathlib (theorem FaultTolerantCliff.result, no sorry, standard axioms propext/Classical.choice/Quot.sound only) that under the capacity hypothesis T <= (v-f-1)(b-1) and f < v: (1) the zero-cover criterion -- S fully f-exposes the layer iff at most f chains carry no zero digit of any signature in S; (2) every fully f-exposing S in the layer has K_f <= |S|; (3) some S in the layer with |S| = K_f fully f-exposes it (disjoint zero-block construction), so K_f is the exact minimum; (4) every layer codeword has at most zmax zero digits. The construction with |S| <= K_f needs no capacity hypothesis (lemma exists_fully_card_le in the same source), and f = 0 recovers the classical compromise number ceil(v/zmax) (lemma classic_compromise in the same source; also the f = 0 case of the general statement). Pinned profiles (exact minima stated via the MinCard predicate in the theorem, capacity hypotheses verified in its proof): leanSPHINCS (b,v,T) = (4,64,128) has zmax = 21, K_0 = 4, K_1 = 3 -- tolerating a single mismatched chain endpoint drops the exact compromise number from 4 signatures to 3; SPHINCS- C13 (8,43,151) has zmax = 21, K_0 = 3, K_1 = 2; leanXMSS (4,58,106) has zmax = 22, K_0 = 3, K_13 = 3, K_14 = 2. The capacity hypothesis is essential for the lower bound and the forward direction of the criterion (counterexample b=2, v=10, T=9, f=1 in the source header).",
+  "novelty": "The classical compromise number (#467, f = 0) characterises when reused signatures expose the whole layer under an exact verifier; its limitation does not touch verifier tolerance. This submission adds the tolerance axis: an exact iff zero-cover criterion for fully f-exposing families and the exact fault-tolerant compromise number K_f = ceil((v-f)/zmax) under the capacity hypothesis, with a matching disjoint zero-block construction and pinned cliffs (leanSPHINCS 4 -> 3 already at f = 1, C13 3 -> 2 at f = 1, leanXMSS 3 -> 2 at f = 14). A scan on 2026-12-13 (rechecked before submitting, PRs up to #1097) found zero fault-tolerant WOTS artifacts/PRs; the only fault-tolerant hit is #992, the FORS analogue (each tolerated root mismatch deletes one tree from the forgery exponent, open, not credited), a different scheme and quantity. Omission neighbours #1082-#1084 (verifier skipping digits/trees/leaves) are explicit-forgery counts for dropped checks, not a tolerance-threshold law for the constant-sum layer. #308/#325 are exact-verifier pair-exposure results and #1026 is the exact three-signature maximum exposure at leanSPHINCS parameters; none states a verifier-tolerance criterion or K_f. Honesty: the tolerant verifier is a hypothetical model, not deployed behaviour; this is exact layer combinatorics, not a probability/ROM/QROM/EUF-CMA claim.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/467 (wots-compromise-number)",
+      "relationship": "Exact compromise number of a constant-sum WOTS+C layer under an exact verifier (the f = 0 case recovered here as classic_compromise). Its limitation does not address verifier tolerance; this submission proves the f-tolerant iff zero-cover criterion and exact K_f = ceil((v-f)/zmax). Not used as a proof dependency."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/992",
+      "relationship": "Fault-tolerant FORS verification collapse: each tolerated root mismatch deletes one tree from the forgery exponent (open, not credited at scan time). The FORS analogue of verifier tolerance; different scheme (FORS trees vs WOTS+C chains), different quantity (forgery exponent vs exact compromise number), and no zero-cover iff for a constant-sum layer."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1082",
+      "relationship": "WOTS checksum over 63 of 64 digits leaves the last digit free: 16 explicit forgeries at w=16 (open). An omission/dropped-check forgery count, not a tolerance-threshold law: it does not characterise fully f-exposing families or give an exact minimum number of signatures."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1083",
+      "relationship": "FORS verifier checking 13 of 14 trees frees the last index: 4096 forgeries, exactly 12 bits lost (open). Omission analogue in FORS; different scheme and quantity from the WOTS+C layer tolerance criterion proved here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1084",
+      "relationship": "XMSS L-tree dropping the odd 67th leaf frees the third checksum digit: 16 accepted values (open). Omission analogue in the L-tree; not a verifier-tolerance compromise number for the constant-sum layer."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/308 (nonadjacent-exposure-jump)",
+      "relationship": "Adjacent-pair exposure maximum and two-signature total-compromise threshold on constant-sum layers under an exact verifier. Pair/threshold statements at f = 0 only; no tolerance axis, no zero-cover iff, no K_f."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/325 (fixed-distance-wotsc-exposure)",
+      "relationship": "Exact distance-conditioned exposure ceilings for two reused WOTS+C signatures under an exact verifier. Conditioned pair ceilings; different quantity from the exact fault-tolerant compromise number."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1026 (leansphincs-triple-signature-max-exposure)",
+      "relationship": "Exact maximum exposure of exactly three signatures on the leanSPHINCS layer (77.6623%) under an exact verifier, with the r=4 total-compromise cliff. It fixes r and maximises exposure at f = 0; this submission fixes the tolerance f and minimises the number of signatures, giving the 4 -> 3 cliff at f = 1 for the same parameters."
+    }
+  ],
+  "research_direction": "WOTS+C verifier-tolerance: exact compromise number when the verifier tolerates f mismatched chain endpoints, via the zero-cover criterion on constant-sum layers",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Scanned the track on 2026-12-13 and rechecked immediately before submitting (latest PR #1097): searches for fault-tolerant / fault tolerant / tolerant WOTS / mismatch tolerance / compromise cliff returned only #992 (fault-tolerant FORS, open) and #1026 (exact-verifier triple exposure); zero fault-tolerant WOTS artifacts or PRs. Nearest neighbours #467, #992, #1082, #1083, #1084, #308, #325, #1026 are disclosed in prior_art and distinguished there. Proof developed independently (zero-cover iff, disjoint zero-block construction, zero-digit bound), verified locally with Lean 4.36/Mathlib, no sorry/native_decide, axioms propext/Classical.choice/Quot.sound only."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/wotsc-fault-tolerant-compromise-cliff.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/wotsc-fault-tolerant-compromise-cliff.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x835Cd5C512e473f233Df30e1dE72313f07299a6B",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Authored the Lean formalization (bad-chain/fully-f-exposes definitions, zero-cover iff criterion, lower bound, disjoint zero-block construction, pinned leanSPHINCS/C13/leanXMSS profiles) and the prior-art search, with AI agent assistance; verified locally, no sorry."
+  },
+  "limitations": "The f-tolerant verifier is a hypothetical model: no deployed WOTS+C verifier is claimed to tolerate mismatched chain endpoints, and this is not a statement about deployed behaviour. The result is exact combinatorics of the constant-sum layer in the chain-advancement model; it is not a forgery probability, signing-oracle, ROM/QROM, or EUF-CMA theorem, and says nothing about digest distribution, grinding, FORS/hypertree composition, or signature-byte/gas floors (no FORS predicate or 5-tuple applies). The capacity hypothesis T <= (v-f-1)(b-1) is essential for the lower bound and for the forward direction of the zero-cover criterion (counterexample b=2, v=10, T=9, f=1: K_1 = 9 yet one signature already fully 1-exposes); only the construction with |S| <= K_f (exists_fully_card_le in the source) is capacity-free. Bad chains are counted per target with the same tolerance f for every target; per-chain weights, adaptive tolerance, and checksum-digit-specific tolerance are outside scope. No part of #467/#992/#1082-#1084/#308/#325/#1026 is reproved or used as a dependency."
+}

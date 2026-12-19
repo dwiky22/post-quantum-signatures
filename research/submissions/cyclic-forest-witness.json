@@ -1,0 +1,43 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact tail law for one-leaf changes to cyclic FORS and XMSS authentication batches",
+  "claim": "Take a complete height-h positional tree and one nonempty cyclic run of openings. Write m for the size of its complementary gap and -x modulo 2^h for the gap start. Drop the next opening at the end of that gap, keeping at least one opening (m+1 < 2^h). Let H be the helper count obtained by pairing fully missing children into missing parents and charging the unmatched missing children at each layer. For 0 ≤ j ≤ h, the exact number of offsets with H(m+1,x) + j ≤ H(m,x) + 1 is 2^(h-j) if 2^j ≤ m+1, and zero otherwise. The Lean theorem proves this for the recursive cost model, enumerating all h-bit x by low-bit decomposition. Thus for 18-byte nodes the chance of saving at least 18 bytes of authentication data under a uniform rotation is exactly 1/4 once the enlarged gap has at least four leaves, and zero before then. The case j=1 counts non-increases. These are marginal costs for one tree of a batched 144-bit FORS or XMSS witness.",
+  "novelty": "Fixed interval costs do not by themselves give the tail of the change when a query is stripped at the same offset. Both costs use the same rotation, so their marginal distributions cannot be treated as independent. The parity recurrence pairs offsets with opposite low bits. For each positive gap, exactly one branch can carry, and it reduces the threshold by one and the old gap m to floor((m-1)/2). This gives an exact truncated geometric law even when the batch crosses the tree boundary.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/29",
+      "relationship": "Existing contiguous proof construction and exact authentication costs. I study the distribution of a discrete marginal over circular offsets."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/703",
+      "relationship": "Covers linear intervals and alignment carries for leanXMSS. This work counts every threshold of the adjacent-length cost change, including wrapping intervals."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/717",
+      "relationship": "The leanSPHINCS positional sibling model motivates the cost. Here one tree and two nested cyclic opening sets are compared, without formal proof imports."
+    }
+  ],
+  "research_direction": "Multi-query 144-bit FORS and XMSS authentication witness encoding under cyclic batches",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "I searched the track's GitHub PRs for cyclic, contiguous, rotation, dyadic, Merkle, carry, batch and interval results. The cited PRs cover closely related interval costs and shared witnesses. I derived the offset-pair recursion independently. This search does not establish priority outside the track or rule out an equivalent corollary in another proof."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/cyclic-forest-witness.json",
+    "reproduce": "Run the pinned pnp check research/submissions/cyclic-forest-witness.json --lean and inspect CyclicForest.exactTail."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x22e76E791C964748EF1ce679205aB6eDC8f0d02A",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "codex"
+    },
+    "contributions": "Codex derived the paired-offset argument, wrote the Lean proof and compared the recurrence with an independent active-node traversal for every height through eight."
+  },
+  "limitations": "The theorem is about the recursive sibling-count model. The mapping to a tree traversal is explained and tested separately. It does not verify a parser or a specific signature implementation. The model uses distinct positions, a fixed tree, and uniform rotation of a contiguous run. It assumes no digest-value deduplication. It does not assume that real FORS queries follow this distribution, prove a security bound or introduce a new signature parameter set. Only sibling bytes are counted."
+}

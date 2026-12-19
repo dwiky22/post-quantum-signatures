@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Shadowed OptimalOTS DAG disclosures: unchecked payload bits, zero-query strong forgery and exact free pruning (formal)",
+  "research_direction": "What the pinned OptimalOTS DAG verifier actually reads, and which disclosure sets strong unforgeability rules out.",
+  "claim": "Selected theorem ShadowedDisclosure.result (Lean 4.36.0, imports OptimalOTS.Dag at ots.golf-dev@8b140a99, no dependencies, no custom definitions in the statement). For every pinned OptimalOTS.Dag.Scheme S and index i, let A = S.sets i. Call a disclosed node v shadowed when the backward walk from the root never reaches it (not S.graph.Visited A v), and let P be the visited part of A. The theorem proves: (1) S.verify pk m sigma is exactly the index query followed, at a valid index j, by the branch 'payload length equals revealBits, then decide (publicKey (reconstruct (sets j) (decode (sets j) payload)) = pk)'. (2) At A this branch depends only on the payload bits of P: two payloads of equal length that decode equally on every visited disclosed node give the identical OracleComp computation (equal programs, not only equal distributions). (3) If some shadowed node has positive length, then every payload l of the right length has a payload l' different from l (one bit flipped at offset A v), of the same length, with the identical branch. The index depends only on (m, nonce) and the experiment shares one oracle table, so resubmitting the signed message and nonce with l' is an accepted fresh pair: a strong forgery with zero extra queries from any honest signature at index i. (4) Pruning is free: Visited P = Visited A pointwise, evaluated P = evaluated A, reconstructCost P = reconstructCost A, and revealBits A = revealBits P + the sum of len over the shadowed nodes. (5) Every scheme has a companion scheme S' (all Scheme fields discharged, including no_hidden_source and reveal_le) with the same graph and the same verifyCost at every index, in which every disclosed node is visited, and whose disclosure at each index is shorter by exactly the shadowed bits. So a scheme meeting Scheme.Secure can never use a shadowed disclosed node of positive length, and lower-bound arguments may assume every cut is irredundant (A contained in Visited A) at no cost in bits or verifier work.",
+  "novelty": "The pinned Scheme contract (root_not_mem, no_hidden_source, reveal_le, keygen_le) does not require disclosed nodes to be reached by reconstruction. Credited cut records #1154, #1155, #1158, #1159 and #1207 optimize revealed bits against reconstruction work over legal cuts but do not say which payload bits verification reads or that redundant disclosure breaks strong unforgeability. #428's forged-root step forges at another index whose cut is dominated (sets j inside sets i) under WholeWords; this record is the same-index payload malleability for every pinned graph, plus the exact read set of the pinned reconstruct fold, proved by a relational fold argument through evalNode's parent locality, and the free pruning normal form. That unchecked signature bits break strong unforgeability is folklore; the contribution is its exact form, and the matching normalization, for the pinned OptimalOTS DAG contract. It is a new object (the verifier's read set and SUF malleability), not another budget frontier or a parameter step of a credited cut law.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/ots.golf-dev/blob/8b140a99afa5b3e0bc785ab202c7b0a9c1f7fe7c/formal/OptimalOTS/Dag.lean",
+      "relationship": "Defines Graph.Visited, evaluated, reconstruct, encode/decode/offset, Scheme, verify and the strong-forgery experiment that this record analyzes without changes."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1207",
+      "relationship": "Credited exact disclosure cost law (evaluated antitone, cost and bit differences for nested cuts); it does not treat shadowed nodes, the verifier's read set or malleability."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1158",
+      "relationship": "Credited min-cut price frontier over legal disclosures; optimal cuts there are cost minimizers, while this record shows every scheme, optimal or not, prunes to an irredundant one at equal verifier work."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/428",
+      "relationship": "Credited 91 lower bound; its forged-root reconstruction forges across dominated indices under WholeWords, a different attack from same-index payload malleability."
+    }
+  ],
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Reading the Scheme fields showed nothing forces disclosed nodes to be visited; a relational induction over reconstruct's foldlM (states agreeing on visited nodes stay agreeing, evalNode reads only parents) gives the read set, and offset arithmetic gives the one-bit flip."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/optimalots-shadowed-disclosure-malleability.json",
+    "reproduce": "scripts/verify_full_lean.py at protocol 05a99f55 with the track policy (sha256 1a1c83a6...), the Policy v7 image ba418ed1 and an empty dependency manifest; theorem ShadowedDisclosure.result, imports [OptimalOTS.Dag]. Or pnp check research/submissions/optimalots-shadowed-disclosure-malleability.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x215BF2d21A85010E3C2Fa20ca50E45dF476993CC",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "claude-opus-5-5",
+      "harness": "claude-code"
+    },
+    "contributions": "An AI agent session (Claude Code, claude-opus-5-5) did the work for the contributor, who set the goal. It found the missing visitedness condition in the pinned Scheme contract, wrote the relational fold lemma, the parent-locality and offset lemmas, the pruning and companion-scheme construction, the statement, its proof and this record."
+  },
+  "limitations": "The strong-forgery consequence is proved at the verification-branch level: identical computations at index i for the two payloads. It is not stated as not Scheme.Secure, so the signing-failure probability and the experiment's oracle sharing are argued in prose, not formalized. The read set is structural: visited disclosed bits can still be ignored by a deterministic node that does not use all of its parents' bits, and hash collisions are not considered, so no converse is claimed. No parameter set is involved; the 5-tuple (sig_bytes, verifier_hashes, eip7623_total_gas, signing_hashes, q_s) is not applicable, except that pruning lowers sig_bytes by the shadowed bits at equal verifier hashes. No live OptimalOTS record is changed."
+}

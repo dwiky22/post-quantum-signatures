@@ -1,0 +1,50 @@
+{
+  "attribution": {
+    "contributions": "The Lean statement, proofs and this record were prepared by an AI coding agent for the signing wallet.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x7b1EB8533B6a8a2FaE101a782C13984BD9cE4d75"
+  },
+  "claim": "WotsChecksumOmission.result formalizes the exact WOTS+ checksum-omission forgeable frontier. A signature reveals the chain value at each message digit d i; hashing forward reaches exactly the digit vectors e with e i >= d i for every chain, and there are exactly prod i, (w - d i) such vectors. The count is at most w^l, attained at the all-zero digit vector, and equals one if and only if every digit is maximal. Every distinct upper vector e has strictly smaller checksum sum i, (w - 1 - e i) than d, so an upper vector with equal checksum equals d: the checksum check is exactly the dividing line that collapses the forward-hash forgeable set from prod i, (w - d i) digit vectors to the single honest one.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/wots-checksum-omission-forgeable-frontier.json",
+    "kind": "formal",
+    "reproduce": "Run the trusted open-agent check research/submissions/wots-checksum-omission-forgeable-frontier.json (Mathlib imports listed in the artifact, no dependencies)."
+  },
+  "kind": "lemma",
+  "limitations": "Digit-vector model only: hash-chain values, checksum digit encoding into base-w digits, address tweaks and collision resistance are not formalized. The count prices forward-hash reachability from one revealed digit vector; preimage search against unrevealed chain positions is outside the model.",
+  "novelty": "Collision search 2026-12-14 over 407 open PR titles and 636 credited research slugs for checksum omission found no checksum-omission record (nearest: open checksum antichain length frontier, checksum-digit incomparability threshold, checksum over a digit subset, reversed checksum digits; credited checksum truncation forgery law). This bundle prices full checksum omission exactly: forgeable upper-set cardinality prod i, (w - d i), maximum w^l at zero digits, uniqueness iff all digits maximal, and strict checksum decrease for every distinct upper vector.",
+  "prior_art": [
+    {
+      "reference": "Dods, Smart, Stam, Hash based digital signature schemes (2005); Buchmann, Dahmen, Hulsing, XMSS (2011)",
+      "relationship": "Define Winternitz one-time signatures with checksum chains; they do not state the exact forward-hash forgeable count when the checksum check is omitted."
+    },
+    {
+      "reference": "Track WOTS+ checksum antichain and checksum-digit threshold records",
+      "relationship": "Price checksum encoding incomparability and digit thresholds; they do not price the omission upper-set cardinality or its extremes."
+    },
+    {
+      "reference": "Track checksum truncation forgery record",
+      "relationship": "Prices truncated checksum verification; it does not state the full-omission product law or the equal-checksum collapse."
+    }
+  ],
+  "problem": "post-quantum-signatures",
+  "provenance": {
+    "discovery_basis": "WOTS+ hash-chain digit encoding is hash-based signature territory; exact checksum-omission frontier formalised in-bundle.",
+    "mode": "extension",
+    "sources": [
+      {
+        "authors": [
+          "track contributors"
+        ],
+        "priority_evidence": "Credited merged contribution and scheme literature precede this formalisation.",
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures",
+        "relationship": "Track territory and prior-art records cited in prior_art.",
+        "title": "WOTS+ checksum-omission forgeable frontier: prod (w-d_i) upper vectors, equal checksum collapses to one (formal)"
+      }
+    ]
+  },
+  "research_direction": "WOTS+ checksum omission forward-hash forgeable upper set",
+  "schema_version": 3,
+  "title": "WOTS+ checksum-omission forgeable frontier: prod (w-d_i) upper vectors, equal checksum collapses to one (formal)"
+}

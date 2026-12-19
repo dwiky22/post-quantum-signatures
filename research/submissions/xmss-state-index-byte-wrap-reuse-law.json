@@ -1,0 +1,42 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "XMSS h=10 signer persisting the index in one byte reuses leaf 0 at signature 256: every used leaf signs exactly 4 times, 768 leaves dead",
+  "claim": "XmssStateIndexByteWrap.result, core-only. XMSS at tree height h=10 (XMSS-SHA2_10_256, RFC 8391) has 1024 one-time leaves and needs a 10-bit persistent signing index. A signer persisting the index in a single byte signs signature t at leaf t % 256. Proved: (1) first reuse is at signature 256 (leaf 0 again), at one quarter of tree capacity, with 768 leaves never touched; (2) the first 256 signatures are pairwise distinct, so the byte width is the exact binding constraint; (3) over the first 1024 signatures each used leaf i<256 is used at exactly {i,i+256,i+512,i+768} and the four uses are attained, so every used one-time key signs exactly four messages; (4) leaves >=256 are unreachable for any signature number; (5) a full 10-bit state uses all 1024 leaves exactly once before reuse. Counts: 2^10=1024, 2^8=256, 1024=4*256.",
+  "novelty": "Credited XMSS index work proves counter reconstruction, lease fencing and storage laws, and verifier-side index truncation is treated separately; none states the signer-side persistent-state width failure at h=10: a one-byte index wrapping at signature 256 with exact fourfold reuse and 768 dead leaves. No theorem of another record is used.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1046",
+      "relationship": "Credited WOTS checksum-truncation forgery, the nearest concrete-parameter forgery precedent. This work is a different mechanism and parameter point. No theorem of #1046 is used."
+    }
+  ],
+  "research_direction": "XMSS stateful signer implementation correctness: the exact one-time-key reuse forced by persisting a 10-bit index in one byte at h=10.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1046",
+        "title": "WOTS checksum truncation forgery law",
+        "authors": [
+          "Credited contributors"
+        ],
+        "relationship": "Concrete-parameter explicit-forgery precedent; this formalization is independent.",
+        "priority_evidence": "Credited contribution precedes this formalization."
+      }
+    ],
+    "discovery_basis": "Audited credited submission slugs and open PR titles for this mechanism; nearest records do not state it. Construction parameters are standard (FIPS 205 / RFC 8391); the exact forgery formalization is this work."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/xmss-state-index-byte-wrap-reuse-law.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 (core only, no imports) and audit XmssStateIndexByteWrap.result (axioms: propext, Quot.sound)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xCD9EF000DfB722CB541477c578F1E854F1d35a4E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Muse formalized this result for halihalibt (core only, no imports); no theorem of another record is used."
+  },
+  "limitations": "The signing sequence is modeled as leaf t % 256 for signature number t; crash-recovery and state-rollback behavior beyond the persisted width are outside the theorem, which isolates what the byte width itself forces."
+}

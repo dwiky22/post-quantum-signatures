@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "WOTS+C adaptor pre-signatures: extraction vs malleability dichotomy",
+  "claim": "Encoding-layer model of a WOTS+C adaptor pre-signature: constant-sum codeword x : Fin c -> Nat, digits < b, digit sum T; a pre-signature with shift s <= x reveals chain positions x i - s i, so the codewords forgeable from the pre-signature alone are exactly {y | digits < b, digit sum T, forall i, x i - s i <= y i}. Proved: (1) an alternative forgeable codeword y != x exists iff there are distinct coordinates i != j with 1 <= s j and x i + 1 < b; (2) the shift is uniquely extractable from the revealed positions and x, with s i = x i - (x i - s i); (3) the forgeable set has at least 1 + #{(i,j) | i != j, 1 <= s j, x i + 1 < b} elements, the pair moves being pairwise distinct. So adaptor witness extraction is unique, but pre-signature malleability is unavoidable exactly when some shifted chain can fund a unit move to an unsaturated chain. Encoding layer only: no hash-function, QROM, gas, byte-floor, or parameter-set claim.",
+  "novelty": "Adaptor signatures are a two-party construction (pre-signature, witness extraction) not previously treated on this track: title search for adaptor/blind over all track PRs returns zero results. Credited neighbours study single-signer exposure of revealed chain positions and grafting forgery; they do not pose the adaptor question -- whether the shift is uniquely extractable while the pre-signature stays non-malleable -- nor give the exact iff condition for an alternative forgeable codeword or the forgeable-set cardinality lower bound. The dichotomy is the point: extraction uniqueness holds unconditionally, malleability fails exactly under the stated pair condition. Elementary counting/omega proof, Mathlib-only, self-contained definitions; stated plainly for the jury.",
+  "prior_art": [
+    {
+      "reference": "Credited exposure laws for revealed WOTS+C chain positions (track research branch)",
+      "relationship": "Single-signer exposure: what revealed positions let an observer forge. This bundle asks the two-party adaptor question (unique shift extraction vs pre-signature malleability) and gives the exact iff pair condition; no bundle dependency, definitions restated self-containedly."
+    },
+    {
+      "reference": "PR #553 grafting forgery on constant-sum encodings",
+      "relationship": "Forgery by grafting revealed material across codewords. Here the revealed positions come from one adaptor pre-signature with a shift; the result characterizes exactly when any alternative codeword is forgeable from it and lower-bounds how many."
+    },
+    {
+      "reference": "Open PR #1042 proxy signatures (uncredited)",
+      "relationship": "Concurrent two-party/delegation construction on this track; proxy delegation, not adaptor pre-signatures, witness extraction, or malleability dichotomy."
+    },
+    {
+      "reference": "Rejected PR #903 exact one-swap edge count (own prior submission, 0 points)",
+      "relationship": "Disclosed: jury found that a repackaging of the credited one-swap counting framework. This submission is a different construction and obstacle (adaptor extraction/malleability), not a graph invariant of the one-swap graph."
+    }
+  ],
+  "research_direction": "WOTS+C two-party constructions: adaptor pre-signature extraction uniqueness vs malleability at the constant-sum encoding layer.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Prior-art search 2026-12-13: gh search prs on MuncleUscles/post-quantum-signatures for 'adaptor' and 'blind' returned zero PRs; nearest neighbours exposure laws, grafting forgery #553, open proxy signatures #1042 checked. Search limits: PR titles/claim snippets, so a result buried in a differently titled bundle could be missed; the jury related_contributions check is the backstop."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/wots-c-adaptor-presignature.json",
+    "reproduce": "Run pnp format on both JSON files, then pnp check research/submissions/wots-c-adaptor-presignature.json, and hosted pnp preflight on the PR for isolated 6-checker verification. Locally: Lean 4.36.0, lake env lean on the source with the listed Mathlib imports, exit 0; axioms propext/Classical.choice/Quot.sound only."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xF816c5F2aCC056D98A056b78d45842c72dE6891e",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formulated the adaptor pre-signature encoding model and the extraction/malleability dichotomy, wrote the self-contained Mathlib-only Lean proof (pair-move construction, sum-preservation, injectivity of pair moves, cardinality lower bound), verified compile under Lean 4.36.0 with only standard axioms, and performed the duplication search in provenance. AI-assisted (Muse)."
+  },
+  "limitations": "Encoding-layer combinatorics only: hash chains are modelled as revealed positions with forward hashing abstracted away; no unforgeability reduction, QROM bound, adaptor security proof for a deployed parameter set, gas/byte floor, or 5-tuple claim. The forgeable-set bound is a lower bound (pair moves only), not an exact count. The jury should weigh it as an elementary exact dichotomy for a construction new to this track, not as a milestone or security result."
+}

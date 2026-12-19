@@ -1,0 +1,66 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Pinned leanSPHINCS signer Merkle levels: exact shape, padding, buildTree identity, verifier fold bridge (formal)",
+  "claim": "Contribution.result is stated over the pinned leanVM@b813e679 leanSPHINCS signer and verifier objects (import Statement.LeanSphincs): the signer's level-list tree builder Sphincs.KeyGenerationAndSigning.merkleLevels and levelNode, which builds every FORS tree and every hypertree layer (heights 8, 8, 10, the key-generation top tree included), the verifier's HashSig.OverPermutation.foldPath, and HashSig.OverPermutation.buildTree. Zero custom definitions in the statement. For every node hash function, every leaf list and every height it proves the exact level-list semantics in one bundle: (1) exact shape: level l has exactly leaves.length / 2^l nodes for l <= h, and there are exactly h + 1 levels; (2) exact node identity with padding law: the level-(l+1) node j is the node hash of its two level-l children when j is in range and exactly 0 out of range, and every out-of-range levelNode is 0; (3) exact buildTree identity: the level-l node j in range equals the buildTree node over the same leaves, identifying the signer's level lists with the recursive tree builder; (4) verifier fold completeness for arbitrary untrusted inputs: folding any in-range leaf with the level-list siblings reaches exactly the level-list root; (5) exact storage: a full height-h tree stores exactly 2^(h+1) - 1 nodes in total (2047 for a FORS tree and the top hypertree layer, 511 for each height-8 layer). It then instantiates the signer-to-verifier bridge at both pinned signer constructions, for every permutation function and arbitrary expanded key, index, tree and leaf: the verifier's forsTreeRecover of the signer's forsTreeOpen opening is exactly the root forsTreeOpen returns, the opening's secret is exactly the pinned forsSecret, and folding any in-range one-time public leaf with the siblings of the signer's treeLevels reaches exactly the treeLevels root, for every hypertree layer and tree. Canonical statement size 17,228 of 32,768 bytes; axioms exactly propext, Classical.choice, Quot.sound; no sorry or native_decide.",
+  "novelty": "New versus credited and open records: the correctness milestones #435 and #466 prove end-to-end that a returned signature verifies, and #837 and #500 address leanXMSS authentication-path completeness, but no record states the exact semantics of the pinned leanSPHINCS signer's level-list construction itself: the exact level lengths for arbitrary leaf lists (including non-power-of-two lists), the exact zero-padding law out of range, the identity with the recursive buildTree, the exact 2^(h+1) - 1 stored-node total, or the forsTreeOpen/forsTreeRecover and treeLevels/foldPath bridges as standalone universally quantified identities over every permutation function, key, index, tree and leaf. This is the signer-to-verifier Merkle bridge that the correctness proofs use implicitly, isolated with maximal generality (arbitrary node hash, leaf list, height and index in the generic part) so downstream work on signer storage, path extraction and tree reconstruction can cite it directly. Checked 2026-12-13 against all 959 post-quantum-signatures PR titles through #960: no title mentions merkleLevels, levelNode, treeLevels, forsTreeOpen or forsTreeRecover; the nearest are #435/#466 (end-to-end correctness), #837/#500 (leanXMSS path completeness), #944 (index-bit position binding), #831 (foldPath overshoot past the deployed heights), #716 (multiproof sibling bandwidth) and #909 (top-tree surrogate pruning), none of which states the level-list shape, padding, buildTree identity, stored-node total or the FORS/hypertree signer bridges proved here.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/435",
+      "relationship": "leanSPHINCS correctness milestone: verify(keygen sk, m, sign(sk, m)) = true for every Keccak permutation. This bundle isolates the exact signer level-list semantics and signer-to-verifier Merkle bridges that such a proof uses implicitly, for arbitrary node hashes, leaf lists, heights, keys, indices, trees and leaves; no theorem of #435 is imported or reused, so no dependency is declared."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/466",
+      "relationship": "leanSPHINCS correctness in the random-permutation game, on #435. The present identities are deterministic equalities about merkleLevels/levelNode, forsTreeOpen/forsTreeRecover and treeLevels/foldPath, not a probability statement."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/837",
+      "relationship": "Open leanXMSS Merkle authentication-path completeness with collision extraction. This is the leanSPHINCS signer's level-list construction (FORS and hypertree), with exact shape, padding, buildTree identity and stored-node total for arbitrary leaf lists, which #837 does not state."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/831",
+      "relationship": "foldPath overshoot past heights 32 and 8/8/10 hashes a zero sibling. Here the zero padding is characterized exactly at every level and index of the signer's level lists, in range and out of range, together with fold completeness at the deployed heights."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/716",
+      "relationship": "Exact sibling bandwidth and verifier work for height-32 leanXMSS multiproofs with treeFold reconstruction. This gives the exact stored-node total 2^(h+1) - 1 and sibling-fold identity for the leanSPHINCS signer's FORS and hypertree level lists, a different quantity on the signer side."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/tree/b813e6792/formal/Statement",
+      "relationship": "Pinned source of every object in the statement (LeanSphincs.lean, HashSignatures.lean); imported, not transcribed. Policy v7 pins LeanVM@b813e679 for this track."
+    }
+  ],
+  "research_direction": "Hash-based signatures: pinned leanSPHINCS signer Merkle levels exact shape, padding, buildTree and verifier fold bridge",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/tree/b813e6792/formal/Statement",
+        "title": "leanVM Statement: LeanSphincs, HashSignatures (pinned b813e679)",
+        "authors": [
+          "leanEthereum/leanVM contributors"
+        ],
+        "relationship": "Defines merkleLevels, levelNode, treeLevels, forsTreeOpen, forsTreeRecover, foldPath and buildTree that the theorem characterizes; Policy v7 pins LeanVM@b813e679 for this track.",
+        "priority_evidence": "Credited correctness milestones #435/#466 and the batch-support records #586/#600 import Statement.LeanSphincs; the signer level-list semantics between them had no standalone exact statement in the 959-title scan through #960 on 2026-12-13."
+      }
+    ],
+    "discovery_basis": "Read the points strategy and the credited neighbours: batch replay support, work spectrum, gas floor and overshoot defects are closed, and the mixed-batch union shape was merit-rejected, so a new mechanism was needed. Inspecting the pinned LeanSphincs source showed the signer's merkleLevels/levelNode level-list builder, used for every FORS tree and hypertree layer, had no exact standalone semantics in any of the 959 PR titles through #960 (no title mentions merkleLevels, levelNode, treeLevels, forsTreeOpen or forsTreeRecover). Derived the generic level-list theory for arbitrary node hash, leaf list and height (exact shape, padding law, buildTree identity, fold completeness, 2^(h+1) - 1 stored nodes), instantiated it at forsTreeOpen/forsTreeRecover and treeLevels/foldPath for every permutation function, key, index, tree and leaf, and compiled locally with Lean 4.36.0 against the pinned modules."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leansphincs-merkle-levels-exact-shape.json",
+    "reproduce": "pnp preflight on the PR (hosted 6-checker, Policy v7) before signing; locally the artifact source with import Statement.LeanSphincs compiles with Lean 4.36.0 --trust=0 -DwarningAsError=true against LeanVM@b813e679 modules, canonical statement size 17,228 of 32,768 bytes with zero custom definitions in the statement, axioms exactly propext, Classical.choice and Quot.sound, no sorry or native_decide."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x9f18ef7f6f7b7823785deAe710E4ac303e525ddb",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: credited-record and duplication checks, pinned-module inspection, and authoring of the Lean level-list semantics proof."
+  },
+  "limitations": "Scope boundary: the generic identities quantify over every node hash function, leaf list, height and index, and the pinned instantiations over every permutation function, expanded key, index, tree and leaf at the field level of the signer and verifier constructions; the bundle is the exact deterministic semantics and signer-to-verifier bridge, and the security and gas consequences are those of the correctness and cost records that cite it."
+}

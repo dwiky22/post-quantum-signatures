@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact mixed-arity Merkle authentication frontier: 2/3-ary levels are exactly the Pareto-optimal XMSS/SPHINCS hypertree profiles",
+  "claim": "MixedArityMerkle.result, core Lean with imports []. A level-varying-arity Merkle tree (XMSS/SPHINCS hypertree generalised so level i has arity a_i>=2, profile l=[a_1..a_d]) holds L=l.prod leaves; one authentication path reveals E=sum(a_i-1) sibling hash values (signature-size cost) and the verifier hashes W=sum(a_i) input words over d levels. (1) Frontier L*8^E*3^W<=9^E*4^W, equality iff every arity is 2 or 3. (2) Sibling optimum L<=2^E, equality iff every arity is 2. (3) Word optimum L^3<=3^W, equality iff every arity is 3. (4) Attainment: x binary and y ternary levels give L=2^x*3^y, E=x+2y, W=2x+3y, d=x+y. (5) Pareto classification: no arity profile dominates a 2/3-profile (capacity at least, siblings and words at most) except with identical (L,E,W) and again only arities 2/3. In signature terms E is the number of revealed authentication hash elements per path (E*n bytes at hash length n) and W the verifier hash-input words; the theorem is about this arity-profile cost model, not a security reduction, and states no q_s/FORS predicate because it bounds the authentication-path component common to XMSS/SPHINCS hypertrees.",
+  "novelty": "First exact frontier for level-varying (mixed) arity profiles on this track: GitHub search 'mixed arity' and 'level-varying arity' over the repo returned 0 PRs, and no research-branch slug or open PR title mentions mixed arity (checked 2026-12-14). The credited q-ary result fixes one uniform arity q for all levels and proves the binary/ternary extremes only within uniform profiles; here arities vary per level, the joint sibling/word frontier L*8^E*3^W<=9^E*4^W and its equality classification (exactly the 2/3-profiles) are new, and clause (5) proves those mixed 2/3-profiles are precisely the undominated profiles, which the uniform result cannot state. Clauses (2)(3) recover the uniform extremes as special cases over all profiles.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/981 (slug q-ary-merkle-arity-pareto-frontier, research branch)",
+      "relationship": "Credited uniform-arity Pareto frontier: one arity q for all d levels, binary minimises siblings, ternary minimises hash-input words. Closest prior; this result generalises to per-level arities, adds the joint frontier inequality with equality iff all arities in {2,3}, attainment for every mixed 2/3 profile, and the Pareto-undominated classification."
+    },
+    {
+      "reference": "research slug d-ary-merkle-extremes-exact / d-ary-merkle-octopus-exact",
+      "relationship": "Credited d-ary multiproof (multi-opening) size laws for uniform arity d. Different object: many revealed leaves in one uniform tree, not the single-path arity-profile frontier."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1425",
+      "relationship": "Open PR: EIP-7623 gas dichotomy over uniform Merkle arity (binary vs ternary at node size 16/18). Gas-priced uniform comparison; no mixed profiles, no joint frontier or Pareto classification."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/827",
+      "relationship": "Open PR: mixed-radix hypertree index codec (index encoding bijection). Encoding of leaf indices, not authentication-path size/hash frontier over arity profiles."
+    }
+  ],
+  "research_direction": "XMSS/SPHINCS hypertree authentication-path size floor: exact mixed-arity profile frontier",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Derived from the per-level inequality a*8^(a-1)*3^a<=9^(a-1)*4^a (equality iff a in {2,3}), i.e. the supporting line of log-capacity in (siblings, words) space through the binary and ternary points, multiplied over levels. Dedup 2026-12-14: research-branch tree (709 submission slugs) grepped for mixed-arity (0), all 588 open research PR titles grepped (0), GitHub issue search 'mixed arity'/'level-varying arity'/'MixedArityMerkle' (0 PRs); closest prior q-ary-merkle-arity-pareto-frontier read and distinguished."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/mixed-arity-merkle-frontier.json",
+    "reproduce": "Replay MixedArityMerkle.result in the supplied artifact with Lean 4.36.0, imports []; locally checked with lean --trust=0, exit 0, axioms propext and Quot.sound only, no sorry/native_decide/bv_decide."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x6d5eb96f15452fA0Ca0cd86A807be63e1cb4fF52",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Chose the mixed-arity profile family after triple dedup against the research ledger, open PRs and GitHub search; found the supporting-line per-level inequality and proved the frontier, both extremes, attainment and Pareto classification in core Lean.",
+    "agent": {
+      "model": "muse",
+      "harness": "muse"
+    }
+  },
+  "limitations": "Cost model counts revealed sibling hash elements E and verifier hash-input words W for a single authentication path; it does not price EIP-7623 gas, hash compression of wide nodes, signer work, or security (no q_s/FORS predicate). Wide levels hash more input bytes per call, which W captures only as word count."
+}

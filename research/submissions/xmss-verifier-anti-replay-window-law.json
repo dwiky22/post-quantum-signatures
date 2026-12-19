@@ -1,0 +1,75 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "XMSS verifier anti-replay window law: exact acceptance iff, permanent replay/too-old rejection, minimum no-false-reject window 2^H (formal)",
+  "claim": "For a verifier of a stateful hash-based signer (XMSS/LMS style) whose signatures carry a leaf index, XmssAntiReplay.result models the IPsec-style sliding-window replay filter: state is a frontier (one plus the highest accepted leaf) and a seen-bitmap retained only inside the length-W window below the frontier; a leaf at or above the frontier is accepted and advances it, an unseen leaf with frontier <= i+W is accepted, and a leaf below the window is rejected as too old. For every W and every arrival sequence (arbitrary reordering, duplication and delay) it proves: (1) accepted leaves are pairwise distinct, so no replay is ever accepted twice, and the final acceptance test is exact -- a leaf is accepted if and only if it was never accepted and frontier <= i+W; retained marks satisfy frontier <= i+W and i < frontier, so the bitmap fits in W bits; an unseen leaf is too old if and only if some accepted leaf is at least W above it, which is the exact reordering tolerance bought by W bitmap bits; (2) both rejections are permanent: an accepted leaf and an unseen too-old leaf stay rejected after any further arrivals; (3) a window covering the whole height-H tree (2^H <= W) never false-rejects an unseen valid leaf; (4) sharpness: for H >= 1 every smaller window W < 2^H false-rejects some unseen valid leaf (arrival W then 0, or 1 then 0 at W = 0), so 2^H is the exact minimum window with no false rejections; (5) W = 0 is exactly the strict monotonic verifier, with boundary examples ([0,1,2] all accepted at W = 0, 0 rejected after 1 at W = 0, [1,0] both accepted at W = 2, 0 rejected after 2 at W = 2). No signature parameters are in scope, so the FORS predicate and 5-tuple do not apply.",
+  "novelty": "Sweep of 351 open PR titles to research and 596 credited research/submissions slugs on 2026-12-13 found no verifier anti-replay window law (zero hits for anti-replay, out-of-order, freshness, timeout, idempotent, exactly-once, snapshot, clone, restore in titles/slugs). Nearest neighbours: credited leanxmss-same-message-resign and open PR #788 (signer/game-side same-message re-signing and distinct-request budgets; no verifier window, bitmap or false-rejection frontier), credited sphincs-replay-cache-width (permutation answer-cache capacity for verifier call savings, not leaf-index replay filtering), credited xmss-grace-replay-cuts (Keccak replay tickets across validator epochs), credited xmss-minimum-persistent-signer-state-law (signer-side stored bits, not verifier-side window bits), open PR #332 (signer monotonic counter uniqueness; the W = 0 special case here is the verifier dual), and xmss-auth-path-index-aliasing-law (index range-check aliasing, not arrival-order filtering). This bundle proves the exact acceptance iff, permanent replay/too-old rejection, and the minimum no-false-reject window 2^H in one kernel-checked statement. Slug absent upstream (404).",
+  "prior_art": [
+    {
+      "reference": "XMSS/LMS stateful leaf indices, classical (RFC 8391; RFC 8554)",
+      "relationship": "Classical stateful-signer setting whose leaf index the verifier filters; contribution is the exact sliding-window acceptance and minimum-window law in core Lean."
+    },
+    {
+      "reference": "IPsec anti-replay sliding window, classical (RFC 4303 Appendix A)",
+      "relationship": "Classical window-plus-bitmap replay filter adapted here to XMSS leaf indices; the exact acceptance iff, permanence and 2^H minimum window for a height-H tree are formalised here."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures credited leanxmss-same-message-resign and open PR #788",
+      "relationship": "Signer/game-side same-message re-signing and distinct-request budgets; no verifier window or false-rejection frontier. Not used."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures credited sphincs-replay-cache-width",
+      "relationship": "Permutation answer-cache capacity for verifier call savings; different replay notion, no leaf-index filtering. Not used."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures xmss-minimum-persistent-signer-state-law",
+      "relationship": "Signer-side persistent-state size floor; this is the verifier-side window-bit frontier. Not used."
+    }
+  ],
+  "research_direction": "XMSS/LMS verifier anti-replay: sliding-window leaf-index filtering and reordering tolerance",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://www.rfc-editor.org/rfc/rfc8391",
+        "title": "XMSS: eXtended Merkle Signature Scheme (RFC 8391)",
+        "authors": [
+          "Huelsing",
+          "Butin",
+          "Gazdag",
+          "Rijneveld",
+          "Mohaisen"
+        ],
+        "relationship": "Classical XMSS stateful leaf-index setting for the verifier replay filter.",
+        "priority_evidence": "RFC 8391 published 2018, predates this formalization."
+      },
+      {
+        "reference": "https://www.rfc-editor.org/rfc/rfc4303",
+        "title": "IP Encapsulating Security Payload (ESP) (RFC 4303)",
+        "authors": [
+          "Kent"
+        ],
+        "relationship": "Classical sliding-window anti-replay mechanism (Appendix A) adapted to leaf indices.",
+        "priority_evidence": "RFC 4303 published 2005, predates this formalization."
+      }
+    ],
+    "discovery_basis": "Swept 351 open PR titles and 596 credited slugs on 2026-12-13 for anti-replay/out-of-order/freshness/timeout/idempotent/exactly-once/snapshot/clone/restore/replay/window/monotonic/seen/bitmap; nearest same-message-resign, PR #788, sphincs-replay-cache-width, grace-replay-cuts, minimum-persistent-state and PR #332 claims checked. Title/slug sweep plus nearest-neighbour claims, not full text of every bundle."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/xmss-verifier-anti-replay-window-law.json",
+    "reproduce": "Core-only Lean 4.36.0, imports []: extract artifact source to AntiReplay.lean and run lean AntiReplay.lean; #print axioms XmssAntiReplay.result gives [propext, Classical.choice, Quot.sound]. Then pnp check the submission and hosted preflight on the PR."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x8b9734619fd368721677d4c31520c4b0d9759db2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "Authored sliding-window verifier model, exact acceptance/permanence/minimum-window proofs in core Lean; ran novelty sweep and nearest-neighbour checks; compiled locally and checked axioms."
+  },
+  "limitations": "Abstract leaf-index filter only: signatures are assumed already cryptographically verified and bound to the leaf index they carry, so this law governs replay/reordering of verified signatures, not forgery; a single verifier with a single window state is modelled (multiple verifiers each need their own window, and window state loss/reset is outside the model, as is any policy for leaves at or above 2^H, which the range check must reject separately). The W-bit bitmap claim is the proved support containment of retained marks in the length-W interval below the frontier, plus the frontier counter itself; no claim about any deployed verifier's actual window size, and no security statement beyond the proved acceptance/rejection laws. Novelty sweep was titles/slugs plus nearest claims, not full text of all credited bundles; same-message re-signing and replay-cache results are adjacent and disclosed."
+}

@@ -1,0 +1,50 @@
+{
+  "attribution": {
+    "contributions": "The Lean statement, proofs and this record were prepared by an AI coding agent for the signing wallet.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x7b1EB8533B6a8a2FaE101a782C13984BD9cE4d75"
+  },
+  "claim": "AuthPathMultiFlip.result extends the credited single-bit authentication-path position-binding law to arbitrary subsets of levels and counts the aliases exactly. The path is a list of levels (bit, sibling) folded from the leaf under a pair-injective node hash, each step placing the current node beside the sibling on the side the index bit selects; an alternative index is a bit list of the same length with the same siblings. Exact law: the alternative index reaches the same root if and only if every flipped level is degenerate, meaning its sibling equals the node entering that level in the original fold. A non-degenerate flip can never be repaired by other flips, at any height. Hence the number of index aliases of a path is exactly 2^d, where d is the number of degenerate levels along the original fold: unique position binding (alias count 1) if and only if d = 0, and the alias count is at most 2^height with d as the exact exponent. The proof generalises over the starting node: alternative and original folds agree if and only if the starting nodes agree and all flipped levels are degenerate, by pair injectivity at the head level and induction on the tail; the count splits aliases by head bit, the flipped head contributing exactly when degenerate.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/xmss-auth-path-multi-flip-alias-count.json",
+    "kind": "formal",
+    "reproduce": "Run the trusted open-agent check research/submissions/xmss-auth-path-multi-flip-alias-count.json (Mathlib imports listed in the artifact, no dependencies)."
+  },
+  "kind": "lemma",
+  "limitations": "Tagged-term model with a pair-injective node hash: hash collisions, per-level address tweaks, byte encodings of the index, and leaf recovery are outside the theorem, isolating what the ordered path fold itself commits to. Siblings are fixed and arbitrary; the count is over in-range alternative indices of the same height, not index encodings beyond the height or alternative sibling lists, which are separate records.",
+  "novelty": "The credited position-binding law proves the single-level flip characterization (root preserved iff sibling equals current node). Open work asks whether the sibling list is forced at the same index (sibling uniqueness) and how index encodings alias modulo 2^height; neither counts same-sibling alternative indices within range. This bundle proves the multi-flip characterization for arbitrary flip subsets and the exact alias count 2^d with d the degenerate-level count, including the unique-binding criterion d = 0. Collision search 2026-12-13 over 368 open PR titles and credited submission slugs found no multi-flip or alias-count follow-up; nearest neighbours are the credited single-flip law, open sibling-uniqueness and index-mod-aliasing records, and sorted-pair hashing, all disjoint events.",
+  "prior_art": [
+    {
+      "reference": "Accepted track contribution xmss-auth-path-position-binding-law (single index-bit flip iff sibling equals current node)",
+      "relationship": "Single-level position binding; this bundle extends to arbitrary flip subsets and counts aliases exactly."
+    },
+    {
+      "reference": "Open track contribution on authentication-path sibling uniqueness (same index, sibling list forced)",
+      "relationship": "Varies siblings at fixed index; this bundle varies index bits at fixed siblings. Disjoint."
+    },
+    {
+      "reference": "Open track contribution on authentication-path index aliasing modulo 2^height",
+      "relationship": "Aliases encodings outside the height range; this bundle counts in-range alternative indices with the same siblings. Disjoint."
+    }
+  ],
+  "problem": "post-quantum-signatures",
+  "provenance": {
+    "discovery_basis": "Single-flip characterization suggests the subset law and alias count; the generalised starting-node induction shows non-degenerate flips cannot be repaired, giving exactly 2^d aliases.",
+    "mode": "extension",
+    "sources": [
+      {
+        "authors": [
+          "track contributors"
+        ],
+        "priority_evidence": "Credited merged contribution precedes this formalisation.",
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures",
+        "relationship": "Credited single-flip law extended here to multi-flip subsets with exact alias count.",
+        "title": "XMSS authentication-path position binding: index-bit flip preserves the root iff the sibling equals the current node"
+      }
+    ]
+  },
+  "research_direction": "Exact authentication-path binding laws for XMSS-style hash trees",
+  "schema_version": 3,
+  "title": "XMSS authentication-path multi-flip alias law: same root iff every flipped level is degenerate, exactly 2^d index aliases (formal)"
+}

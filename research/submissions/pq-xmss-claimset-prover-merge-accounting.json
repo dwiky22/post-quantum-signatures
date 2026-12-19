@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "leanXMSS claim-set prover and merge have exact 1620-byte accounting: zip-min truncation, per-occurrence cost, no merge deduplication",
+  "claim": "Proves xmss_claimset_prover_merge_exact_accounting over EthLib@7e6e4b91: (1) the claims of statements number exactly the sum of their pubkey counts; (2) claimSetEntries has exactly the sum over zipped statement/signature pairs of min(pubkeys, signatures) entries, so unpaired statements and surplus keys or signatures are truncated at exactly that count; (3) every claim-set proveAggregates output is exactly 1620 bytes per entry, for every signer; (4) under length-matched inputs the entry count equals the claim count, the proof is exactly 1620 bytes per claim occurrence, it fits in 1048576 bytes iff there are at most 647 claims, it costs at least 1620 bytes per distinct claim, and it meets that distinct-claim floor iff the claims are duplicate-free; (5) mergeProofs output size is exactly the sum of the part sizes, merging m copies of one proof costs exactly m times its size with no deduplication, and merging proveAggregates outputs costs exactly 1620 bytes per total entry, fitting in 1048576 bytes iff the total entry count is at most 647; (6) 1620*647 = 1048140 and 1620*648 = 1049760.",
+  "novelty": "EthLib's ClaimSet module proves merge soundness and prove completeness for the claim-set model and remarks in prose that each entry takes 1620 bytes, but it states no size law for the prover or the merge, no truncation count for mismatched statement/signature arrays, and no duplicate-occurrence versus distinct-claim cost comparison. The closest credited exact law on the pinned EthLib XMSS system is the leaf-counter census #1297 (900 pts: exact counter law, signer capacity, not proof bytes); verifier permutation spectra #692 concern verification cost. In-flight accepted-proof size work (#1454, #1448) bounds proofs the checks accept per distinct claim; it does not account for what the honest prover emits, how it truncates mismatched inputs, or how merging duplicates bytes. Screened 2026-12-14: PR searches for mergeProofs, claimSetEntries, proveAggregates and XMSSProver returned 0 hits, and no claim-set record is merged on the research branch (1321 paths). The new step is the exact prover/merge accounting: zip-min truncation count, 1620 bytes per claim occurrence with equality to the distinct-claim floor iff duplicate-free, exact merge size sum, and m-fold duplication cost with the sharp 647-entry 1 MiB capacity.",
+  "prior_art": [
+    {
+      "reference": "EthLib.Cryptography.Proofs.Xmss.ClaimSet (EthLib@7e6e4b91)",
+      "relationship": "Library defines claimSetEntries and the claim-set prover, proves merge soundness and prove completeness, and remarks each entry is 1620 bytes; it does not count entries under mismatched inputs, size proveAggregates or mergeProofs outputs, or compare per-occurrence with per-distinct-claim cost."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures PR #1297 (xmss-leaf-counter-exact, merged 2026-12-14)",
+      "relationship": "Closest credited exact law on the pinned EthLib XMSS system: leaf counter draw succeeds iff below the top leaf, k draws iff start+k < 2^64. It concerns signer leaf capacity, not aggregate proof production or merging; this result is the analogous exact accounting for the claim-set prover and merge."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures PR #692 (hashsig-verify-work-spectrum, merged 2026-12-12)",
+      "relationship": "Exact Keccak-f work spectra {1,100} and {271,352,433,515} for leanXMSS/leanSPHINCS verifiers; verification cost, not prover output size, truncation, or merge duplication."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures PRs #1454 and #1448 (open 2026-12-14)",
+      "relationship": "In-flight accepted-proof size laws: accepted claim-set proofs cost 1620 bytes per entry and at least that per distinct claim. Distinct from this result, which accounts for the honest prover's emitted bytes under arbitrary (including mismatched) inputs and for merge duplication, neither of which an accepted-proof floor determines."
+    }
+  ],
+  "research_direction": "leanXMSS aggregate proof production accounting: exact prover truncation, per-occurrence byte cost, and merge duplication laws.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib",
+        "title": "EthLib formal Ethereum library",
+        "authors": [
+          "ethereum"
+        ],
+        "relationship": "Proof developed against pinned EthLib XMSS claim-set prover and merge definitions.",
+        "priority_evidence": "Pinned at EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c per Policy v7."
+      },
+      {
+        "reference": "https://eips.ethereum.org/EIPS/eip-8530",
+        "title": "EIP-8530 leanXMSS keys and signatures",
+        "authors": [
+          "Ethereum EIP editors"
+        ],
+        "relationship": "Application context: leanXMSS signature size 1556 bytes fixes the 1620-byte claim entry (32-byte key + 32-byte message + signature).",
+        "priority_evidence": "Referenced from EthLib Xmss.Types module documentation."
+      }
+    ],
+    "discovery_basis": "Screened post-quantum-signatures PRs for mergeProofs/claimSetEntries/proveAggregates/XMSSProver (0 hits, 2026-12-14), the research-branch tree for claim-set records (none merged), and read credited exact-law PRs #1297 and #692 plus in-flight accepted-size PRs #1454/#1448 titles to confirm prover/merge accounting is a distinct gap; EthLib ClaimSet prose states the 1620-byte entry without a prover size theorem. Proof written independently against the pinned EthLib checkout."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/pq-xmss-claimset-prover-merge-accounting.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/pq-xmss-claimset-prover-merge-accounting.json"
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x6510d6C38bD9eA919dd72152bE19FbEBa756A958",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Wrote the complete Lean proof: exact claim and zip-min entry counts, 1620-byte entry length and flatMap accounting, matched-input per-occurrence cost with duplicate-free equality characterization, exact merge size sum, m-fold duplication cost, merged-prover capacity, and the 647-entry arithmetic."
+  },
+  "limitations": "Byte accounting for EthLib's abstract claim-set prover model only: the 1048576-byte budget is the 1 MiB figure behind the library's 647-signature remark, not a consensus limit proved here; truncation counts describe the model's zip pairing, not a deployed aggregator's input validation; nothing is claimed about the real leanVM STARK proof size or about deduplication a different merge implementation might perform."
+}

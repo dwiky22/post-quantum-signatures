@@ -1,0 +1,80 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact optimal Rice encoding of the 144-bit WOTS+C grinding counter, with entropy floor",
+  "claim": "For a geometric signer-retry counter with success probability p in (1/70, 1/69] -- the interval containing the 144-bit leanSPHINCS WOTS+C leaf acceptance rate (layer count nu with 69*nu <= 2^144 < 70*nu, so p = nu/2^144) -- Contribution.result proves four exact statements about the Rice code with parameter m, whose codeword for counter value k has length m+1+k/2^m bits: (1) the exact expected length E(m) = m+1+q^(2^m)/(1-q^(2^m)) for every m, where q=1-p; (2) m=6 is the unique optimum over the whole p-interval, strictly beating every other parameter; (3) 7.64 < E(6) < 7.67 bits, versus the fixed 4-byte counter field in the current byte model; (4) an entropy floor: every Kraft-admissible length function l (summable Kraft sum at most 1, finite expected length) has expected length at least -log2(p) - (q/p)*log2(q), the Shannon entropy of the counter distribution, so Rice-6 is certified within about 0.11 bits of any prefix code for this counter.",
+  "novelty": "Golomb/Rice coding and the Shannon entropy floor are classical; the advance is the exact, machine-checked optimum and near-optimality certificate for this named signer-retry distribution. Credited neighbours establish the counter law itself (PR #498: geometric counter, uniform codeword), finite-counter aliasing (#883) and counter widths/trial caps (#352), but none encodes the counter or bounds its expected code length; the optimal-encoding precedent on this track is #938 (PORS revealed-index sets, a different distribution), and open #961 treats uniform signature indices, not the geometric retry counter. No credited or open result states the Rice expected-length formula, the m=6 optimum, or the entropy floor for this distribution.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/post-quantum-signatures PR #498 (credited): WOTS+C counter grinding, geometric counter and uniform signed codeword",
+      "relationship": "Establishes the geometric counter distribution whose encoding is optimized here; contains no code-length result."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures PR #883 (credited): exact finite-counter alias law and signer-exhaustion tradeoff",
+      "relationship": "Finite counter width effects; does not treat variable-length encoding or expected length."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures PR #352 (credited): least WOTS+C trial caps and counter widths, sharp 32-bit bounds",
+      "relationship": "Fixed-width counter sizing that this variable-length encoding improves on in expectation."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures PR #938 (credited): exact optimal encoding of PORS/HORST revealed-index sets",
+      "relationship": "Optimal-encoding precedent on this track for a different (subset) distribution."
+    },
+    {
+      "reference": "S. W. Golomb, Run-length encodings, IEEE Trans. Inf. Theory 12(3), 1966; C. E. Shannon, A mathematical theory of communication, 1948",
+      "relationship": "Classical source of Rice/Golomb codes and the entropy floor; the contribution is the exact certified instantiation, not new coding theory."
+    }
+  ],
+  "research_direction": "Signer retry laws and encodings for 144-bit WOTS+C/FORS+C: exact expected-cost laws for the grinding counter that leanSPHINCS signers transmit.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.1109/TIT.1966.1053907",
+        "title": "Run-length encodings",
+        "authors": [
+          "S. W. Golomb"
+        ],
+        "relationship": "Classical Rice/Golomb code family whose expected length is computed exactly here.",
+        "priority_evidence": "IEEE Transactions on Information Theory 12(3), 1966."
+      },
+      {
+        "reference": "https://doi.org/10.1002/j.1538-7305.1948.tb01338.x",
+        "title": "A mathematical theory of communication",
+        "authors": [
+          "C. E. Shannon"
+        ],
+        "relationship": "Classical entropy floor for prefix codes, instantiated for the geometric retry counter.",
+        "priority_evidence": "Bell System Technical Journal 27, 1948."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/498",
+        "title": "WOTS+C counter grinding over a random oracle: the signed codeword is exactly uniform on the layer",
+        "authors": [
+          "track contributor"
+        ],
+        "relationship": "Credited geometric counter law that this encoding result extends.",
+        "priority_evidence": "Merged 2026-12-10 on the research branch."
+      }
+    ],
+    "discovery_basis": "Searched the credited ledger (all pnp list pages, 587 records) and GitHub PR titles/bodies on the research branch for golomb, rice code, entropy, prefix code, variable-length, varint, expected length, Huffman, Kraft and counter encoding on 2026-12-13. Golomb/Rice/prefix-free/varint/Shannon: zero hits. Entropy hits are word-count bounds only. Kraft hits are #825 (Merkle leaf depths) and open #961 (uniform signature indices). The geometric counter law (#498), aliasing (#883) and widths (#352) are credited but contain no encoding-length result. Search is keyword-bounded and does not rule out differently-worded overlap."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/wotsc-counter-rice144.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/wotsc-counter-rice144.json --lean, or the hosted Open-Mathematics-Check preflight on the PR. Locally verified with Lean 4.36.0 and Mathlib fc4f59e: the bundle source compiles with no warnings and #print axioms Contribution.result gives exactly propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x0b523e5fBc8583857Fe406e49aAFFFd0ffd40DB0",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Independent contribution with an AI coding agent (Muse) for the Ethereum post-quantum initiative (ethpq.org): candidate selection and duplicate search, the Lean proof (shift-identity expected-length formula, finite optimum check over the p-interval, Gibbs entropy floor), and local verification against the pinned Lean/Mathlib environment.",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    }
+  },
+  "limitations": "The theorem is conditional on p lying in (1/70, 1/69]; it does not re-derive the 144-bit layer count nu or the acceptance probability from EthLib definitions, relying on the credited count for that instantiation. The expected saving assumes a format change to bit-packed variable-length counters and is about 3 bytes per layer in expectation, so this is an encoding/retry law, not a byte or gas floor claim. Kraft admissibility is taken as a hypothesis (summable Kraft sum at most 1) rather than derived from prefix-freeness. Golomb/Rice coding and the Shannon floor are classical results; no new coding theory is claimed."
+}

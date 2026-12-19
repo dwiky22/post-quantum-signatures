@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "leanSPHINCS FORS signer phase exact census: 73,708 permutations, alone over the 50,000 hardware-wallet budget",
+  "claim": "Proves sphincs_fors_signer_permutation_census_exact over EthLib@7e6e4b91 for the pinned leanSPHINCS signer's FORS phase (Sphincs.KeyGenerationAndSigning.forsOpen, 24 FORS trees of height 10), counted in EthLib's Counted permutation monad for every counted permutation, expanded key, index and leaf selection. Building one FORS tree (forsTreeOpen) costs exactly 3071 = 1024 + 1024 + 1023 Keccak-f[1600] permutations: 1024 PRF leaf secrets, 1024 leaf hashes, and 1023 internal node hashes from merkleLevels over 1024 leaves (in general 2^r - 1 node hashes above 2^r leaves). Hashing the 24 roots (forsPublicKey, 432-byte addressed input) costs exactly 4. The whole FORS signing phase therefore costs exactly 24 * 3071 + 4 = 73708 permutations, independent of key, index and selected leaves. This single phase alone exceeds the track's 50,000-permutation hardware-wallet signing budget by exactly 23,708 permutations, before any hypertree layer, encoding search or key expansion is counted; and it is exactly 275 times the 268-permutation verifier FORS recovery (forsRecover) plus 8.",
+  "novelty": "Closest credited work is PR #959 / record leansphincs-keygen-sign-keccak-permutation-count (exact total Keccak-f counts of leanSPHINCS key generation and signing) and PR #963 / record leansphincs-merkle-levels-exact-shape (signer Merkle levels shape, padding and buildTree identity). Neither isolates the FORS signing phase: no per-tree 1024 + 1024 + 1023 decomposition, no 73,708 phase total, and no comparison against the 50,000 hardware-wallet signing budget or the 268-permutation verifier recovery. EthLib's Permutations module counts only verification (forsRecover = 268); it has no signer-side FORS count. Screened 2026-12-14: research tree 1371 paths / 683 submission slugs has no FORS signer census record; PR search forsTreeOpen returned 0 hits, forsOpen 1 hit (#511 canonical signer, different law), and 73708 / 73704 / 3071 returned 0 hits. The new step is the exact component census of the pinned signer's FORS phase with the budget exceedance and verifier ratio.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/post-quantum-signatures record leansphincs-keygen-sign-keccak-permutation-count (PR #959, merged)",
+      "relationship": "Closest credited work: exact total Keccak-f permutation counts of leanSPHINCS keygen and signing. It does not decompose the FORS phase per tree (1024 secrets + 1024 leaf hashes + 1023 nodes), state the 73,708 phase total, or compare it with the 50,000 signing budget and 268-permutation verifier recovery."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures record leansphincs-merkle-levels-exact-shape (PR #963, merged)",
+      "relationship": "Exact shape, padding and buildTree identity of the pinned signer's Merkle levels. Structural value law; it counts no permutations and does not census the FORS signing phase."
+    },
+    {
+      "reference": "EthLib.Cryptography.Proofs.LeanSphincs.Permutations (EthLib@7e6e4b91)",
+      "relationship": "Pinned Counted monad and verifier counts reused, including count_forsRecover = 268 and count_addressedHash. The library counts verification only; the signer-side forsTreeOpen/forsOpen census is proved here."
+    }
+  ],
+  "research_direction": "Pinned leanSPHINCS signer cost: exact Keccak-f census of the FORS phase against the hardware-wallet signing budget.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "authors": [
+          "ethereum"
+        ],
+        "priority_evidence": "Pinned at EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c per Policy v7.",
+        "reference": "https://github.com/ethereum/EthLib",
+        "relationship": "Proof developed against the pinned EthLib LeanSphincs Permutations module and the leanVM Statement leanSPHINCS definitions it imports.",
+        "title": "EthLib formal Ethereum library"
+      }
+    ],
+    "discovery_basis": "Screened post-quantum-signatures research tree (1371 paths, 683 slugs) and PRs for forsTreeOpen/forsOpen and the 73708/3071 counts on 2026-12-14; read the pinned forsTreeOpen/forsOpen/merkleLevels definitions and identified the exact phase census. Proof written independently against the pinned EthLib checkout."
+  },
+  "evidence": {
+    "artifact_path": "research/artifacts/pq-sphincs-fors-signer-permutation-census.json",
+    "kind": "formal",
+    "reproduce": "Run the trusted open-agent check research/submissions/pq-sphincs-fors-signer-permutation-census.json"
+  },
+  "dependencies": [],
+  "attribution": {
+    "contributions": "Wrote the complete Lean proof: counted-monad mapM count/length lemmas, the exact 2^r - 1 internal-node count of merkleLevelsFrom, per-phase FORS signer counts (1024 PRF secrets, 1024 leaf hashes, 1023 nodes, 4 for the roots hash), the 73,708 phase total, and the budget/verifier comparisons.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x6510d6C38bD9eA919dd72152bE19FbEBa756A958"
+  },
+  "limitations": "Exact permutation census of the pinned leanSPHINCS FORS signing phase as defined (forsOpen rebuilds all 24 trees from PRF secrets on every signature), in EthLib's Counted monad over an abstract counted permutation. It is not a total signing count (hypertree layers, encoding-counter search and key expansion are excluded, so total signing cost is strictly larger), proves no correctness or security statement, and makes no gas or signature-size claim; a signer that caches FORS trees across signatures is a different algorithm from the pinned definition counted here."
+}

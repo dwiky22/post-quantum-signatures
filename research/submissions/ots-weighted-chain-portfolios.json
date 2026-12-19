@@ -1,0 +1,36 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "OptimalOTS chain portfolios: weighted strong Sperner capacity under a verification cap and a total chain budget",
+  "claim": "For v chains, total length budget T and residual work cap D, M incomparable words exist iff some width profile of sum S <= T has at least M words at rank min(D,floor(S/2)). More generally fix a profile and L <= H <= D with L+H <= S and either D=H or S <= L+H+1. Among distinct words of rank <= D partitioned into H-L+1 antichains, the entire band [L,H] tagged by rank minus L attains maximum cardinality. Every smaller size is feasible. For pinned DAG cuts with reconstruction cost base plus rank, the band maximizes every summed natural reward on index plus reconstruction cost that favors all inside ranks over all outside ranks. This includes a feasibility test for numCuts.",
+  "novelty": "The multi-tag result optimizes distinct positions across classes, not the sum of independent single-class widths. A recursive symmetric chain partition forces every fiber with an eligible outside word to contain the full band. Exchange then handles arbitrary within-band reward variation.",
+  "prior_art": [
+    {
+      "reference": "wots-mixed-radix-sperner-budget",
+      "relationship": "Single-antichain capacity is background. The main extension treats a disjoint portfolio with a common cap and work rewards."
+    },
+    {
+      "reference": "Classical symmetric chain decomposition of products of chains; strong Sperner theorem",
+      "relationship": "The proof formalizes the rectangle partition and treats truncation and weighted comparison directly."
+    }
+  ],
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ots-weighted-chain-portfolios.json",
+    "reproduce": "Replay ChainPortfolio.optimal with the pinned Lean 4.36 full Lean verifier."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xFb5f4cbA651E91BA0C856a12E2692fb1BD290Fa2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "AI-assisted statement design, Lean proofs and verification."
+  },
+  "limitations": "Cost realization is assumed. Tags separate classes combinatorially only. No DAG construction, security reduction or unrestricted average-cost claim.",
+  "research_direction": "III-E: weighted OptimalOTS chain-cut capacity",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Derived the capped portfolio bound from the rank interval of each recursively labeled chain."
+  }
+}

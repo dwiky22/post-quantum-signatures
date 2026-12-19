@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "WOTS+C alternating-sum fiber law: exact factorization, support, symmetries, deployed ranges",
+  "claim": "For a constant-sum WOTS+C layer of v digits in [0,c] with digit sum S, let M v c S be the layer count and A v c S E the number of layer words whose even-position digits (positions 0,2,4,...) sum to E, so the odd-position sum is S-E and the alternating sum is 2E-S. The artifact proves in core Lean 4.36.0 (imports [], dependencies []): (1) exact fiber factorization A v c S E = M ((v+1)/2) c E * M (v/2) c (S-E) for E <= S; (2) support iff 0 < A v c S E iff E <= ((v+1)/2)*c and S-E <= (v/2)*c; (3) total sum over E=0..S of A v c S E equals M v c S; (4) complement symmetry A v c S E = A v c (v*c-S) (((v+1)/2)*c-E) on the support; (5) even-length symmetry A (2k) c S E = A (2k) c S (S-E); (6) alternating-zero fiber A v c (2E) E = M ((v+1)/2) c E * M (v/2) c E; (7) pigeonhole bound: some E <= S has M v c S <= (S+1) * A v c S E; (8) deployed ranges: leanXMSS (v,c,S)=(58,3,106) has support exactly 19 <= E <= 87 (alternating sums are the even values from -68 to 68) with center fiber A 58 3 106 53 = M ((58+1)/2) 3 53 * M (58/2) 3 (106-53), i.e. M 29 3 53 squared; leanSPHINCS (64,3,128) has support exactly 32 <= E <= 96 with center fiber A 64 3 128 64 = M ((64+1)/2) 3 64 * M (64/2) 3 (128-64), i.e. M 32 3 64 squared. Security reading: the alternating checksum of a layer word is determined by its even sublayer sum, and grinding a uniform layer word to also hit a prescribed alternating-sum target multiplies expected trials by the exact count ratio M v c S / A v c S E, with the pigeonhole bound capping the best target's advantage at a factor S+1.",
+  "novelty": "The alternating sum is a signed interleaving statistic: it depends on digit positions mod 2, not on the digit multiset, a contiguous prefix, or a residue class. Its fiber factorizes exactly as a product of two half-layer counts, which is a different structural law from every credited WOTS+C statistic on this track: the digit-profile/permutation-orbit law (#872) is position-blind and cannot see parity of position; the prefix-completion/coordinate-marginal law (#926) splits the word contiguously, not by interleaving; residue-class and weighted-residue laws (#940, open #1269) count fibers modulo a modulus, not the exact signed sum; two-checksum affine/shift classes (#1103/#1092, rejected) classify checksum pairs, not this fiber; palindromic (#1100) and arithmetic-progression (#1252) censuses count structured words, not a statistic's full fiber law. No prior card gives the support interval, complement and even-length symmetries, alternating-zero fiber, pigeonhole grinding bound, or the deployed leanXMSS/leanSPHINCS alternating-sum ranges proved here.",
+  "prior_art": [
+    {
+      "reference": "post-quantum-signatures credited WOTS+C digit-profile orbit law (PR #872)",
+      "relationship": "Counts digit multisets/profiles and permutation orbits of the constant-sum layer. Profiles are position-blind: two words with the same profile can have different alternating sums, so the orbit law does not determine the alternating-sum fibers proved here."
+    },
+    {
+      "reference": "post-quantum-signatures credited prefix-completion / coordinate-marginal law (PR #926)",
+      "relationship": "Marginal law for a contiguous block of coordinates. The alternating sum interleaves even and odd positions across the whole word; its exact factorization into two half-layer counts is not a contiguous-prefix marginal."
+    },
+    {
+      "reference": "post-quantum-signatures credited residue-class law (PR #940) and open weighted-residue PR #1269",
+      "relationship": "Fibers of digit sums modulo a modulus (weighted in #1269). This submission counts the exact signed alternating sum 2E-S with its support interval and symmetries, not a modulo class."
+    },
+    {
+      "reference": "post-quantum-signatures two-checksum affine/shift class PRs #1103 and #1092 (rejected)",
+      "relationship": "Classified pairs of checksums up to affine/shift equivalence. The present result is a single-statistic exact fiber law with support, total, complement/even symmetry, alt-zero fiber and pigeonhole bound; no equivalence-class classification is claimed."
+    },
+    {
+      "reference": "post-quantum-signatures credited palindromic census (PR #1100) and arithmetic-progression census (PR #1252, pending)",
+      "relationship": "Exact counts of structured (reversal-fixed / arithmetic-progression) codewords in constant-sum layers. This submission counts fibers of the alternating-sum statistic over all layer words, a different family with a factorization law rather than a structured-word census."
+    },
+    {
+      "reference": "post-quantum-signatures credited exact support-size distribution (PR #862)",
+      "relationship": "Distribution of the number of nonzero chains. Support size does not determine even-position sums or alternating-sum fibers."
+    }
+  ],
+  "research_direction": "Exact fiber laws for position-sensitive statistics of constant-sum WOTS+C layers and their grinding cost.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Prior-art search 2026-12-14: read track objective in .open-math/open-policy.json; scanned recent ledger records via pnp list and bricks queries (alternating: 0 matches; interleaved: 1 unrelated subset-cover record); GitHub API search over open+closed PRs for alternating checksum (1 unrelated), even positions (2 unrelated), odd positions (1 unrelated), deinterleave (0). Closest records read and distinguished: profile-orbit #872, prefix-marginal #926, residue-class #940, weighted-residue open #1269, two-checksum #1103/#1092, palindromic #1100, AP census #1252, support-size #862. Occupied families avoided: reachability/forgeable up-sets, one-swap graph invariants, structured-word censuses. The factorization is elementary once the even/odd sublayer split is chosen; the contribution is the complete exact fiber package (support iff, total, complement and even-length symmetry, alt-zero fiber, pigeonhole grinding bound, deployed ranges) formalized in core Lean with imports []."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/wotsc-alternating-sum-fiber-law.json",
+    "reproduce": "Extract artifact source to proof.lean and run Lean 4.36.0: lean --trust=0 -j1 -M 3072 proof.lean (exit 0, ~3s); #print axioms WotsCAltSum.result gives [propext, Classical.choice, Quot.sound]. Or run the trusted open-agent check on this submission with --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xe0c9fE1885867762E2B6DEdba9Da634B27e45F8c",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Chose the alternating-sum fiber family after dedup against ledger, bricks and GitHub PRs; defined M and A recursively in core Lean; proved factorization, support, total, symmetries, alt-zero fiber, pigeonhole bound and deployed ranges; verified locally with lean --trust=0 and axiom print. AI-assisted (Muse) under the contributor's direction."
+  },
+  "limitations": "Counts are recursive definitions M and A in core Lean, not quotient types or EthLib definitions; the link to deployed WOTS+C encodings is via the (v,c,S) parameters only. Only the alternating-sum fiber law is proved: no moments, log-concavity, or joint law with other statistics. Deployed center fibers are stated as products of half-layer counts (unreduced (58+1)/2 etc. in the formal statement), not evaluated integers. The grinding ratio reading assumes uniform layer words."
+}

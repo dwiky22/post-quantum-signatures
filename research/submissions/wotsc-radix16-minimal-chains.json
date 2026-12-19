@@ -1,0 +1,68 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact minimal radix-16 WOTS+C chain counts 34/50/66 at 128/192/256 bits vs SLH-DSA 35/51/67",
+  "claim": "M v T is the number of radix-16 constant-sum WOTS+C words on v chains with digit sum T. Kernel-checked: 2^129<M 34 255<2^130, 2^193<M 50 375<2^194, 2^257<M 66 495<2^258 (exact counts verified by DP convolution bridged to the layer cardinality); every v<=33 layer has <2^128 words, v<=49 <2^192, v<=65 <2^256 (via credited pr-214 ceiling plus append-zero monotonicity, also proved). Hence exact minimality: some layer reaches 2^128 iff v>=34, 2^192 iff v>=50, 2^256 iff v>=66. At the central sums signer steps equal verifier steps (255/375/495), expected grinding 16^v/M lies in (64,128) at all three levels (cross-multiplied), and each level uses one fewer chain than SLH-DSA WOTS+ len 35/51/67, saving 16/24/32 signature bytes per WOTS instance for under 128 expected grinding trials.",
+  "novelty": "Credited pr-214 proves the universal layer ceiling and the 112-bit 29-chain impossibility; it does not prove attainability or exact minimal chain counts at 128/192/256 bits. Open #186/#359 are uncredited 112-bit versions. Credited pr-7 gives a 66-chain 256-bit encoding but not minimality at any level or the 34/50 counts. Open #1041 is the WOTS+ len1/len2 digit-length frontier at fixed scheme constraints, not constant-sum layer capacity. New here: exact three-level minimality (witness bounds + universal impossibility), monotonicity, grinding interval (64,128), and the one-fewer-chain SLH-DSA byte tradeoff at all three FIPS 205 security levels in one kernel-checked statement. Deduped 2026-12-13 against 418 credited bricks and 356 open research PR titles; no exact 34/50/66 minimal-count claim found.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/214",
+      "relationship": "Credited universal constant-sum layer ceiling (v+1 chains < w^v) and 112-bit 29-chain impossibility. Declared dependency; supplies impossibility half. No attainability/minimal counts at 128/192/256."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/186",
+      "relationship": "Open uncredited radix-16 exactly-30-chains for 112-bit capacity. Lower security level, not credited; this result is 128/192/256 exact minimality."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/359",
+      "relationship": "Open uncredited WOTS+C layer pigeonhole and 112-bit capacity ceiling. Same 112-bit regime as pr-214, below the levels proved here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/7",
+      "relationship": "Credited incomparable encoding of 2^256 digests into 66 chains/16 positions with verification budget. Attainability at 256 only; no minimality, no 34/50 levels, no grinding interval."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1041",
+      "relationship": "Open WOTS+ digit-length (len1/len2) frontier for SLH-DSA radix choice. Scheme digit constraints, not constant-sum WOTS+C layer capacity or minimal chain counts."
+    },
+    {
+      "reference": "https://doi.org/10.6028/NIST.FIPS.205",
+      "relationship": "FIPS 205 SLH-DSA WOTS+ radix-16 lengths len=35/51/67 at 128/192/256-bit levels, the comparison baseline."
+    }
+  ],
+  "research_direction": "WOTS+C constant-sum encoding capacity: exact minimal chain counts and grinding/byte tradeoffs at SLH-DSA security levels.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.205",
+        "title": "Stateless Hash-Based Digital Signature Standard (FIPS 205)",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "SLH-DSA WOTS+ structure and radix-16 chain lengths 35/51/67 used as comparison baseline.",
+        "priority_evidence": "FIPS 205 published SLH-DSA WOTS+ radix-16 lengths 35/51/67 before this submission; used only as comparison baseline."
+      }
+    ],
+    "discovery_basis": "Searched credited bricks (418 in track) and 356 open research PR titles on 2026-12-13 for radix-16/WOTS+C chain counts, capacity, 112/128/192/256 and SLH-DSA comparisons; nearest neighbours pr-214 (credited), #186/#359 (open 112-bit), pr-7 (credited 66-chain encoding), #1041 (open digit-length frontier) disclosed. Counts independently recomputed by exact DP in Python before formalization."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/wotsc-radix16-minimal-chains.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/wotsc-radix16-minimal-chains.json --lean."
+  },
+  "dependencies": [
+    {
+      "id": "pr-214-20e608527418-6b22dce147c2",
+      "use": "Universal constant-sum layer ceiling: a v-chain radix-16 layer has fewer than 16^(v-1) words, giving impossibility below 34/50/66 chains at 128/192/256-bit capacity.",
+      "importance": "Supplies the universal impossibility half of exact minimality; the new work proves attainability at 34/50/66 and the SLH-DSA tradeoff."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xb8942Cf07e39e24279C1ff800CF0cA8B09C7D44A",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Agent formalized the layer-count DP bridge, monotonicity, exact minimality and tradeoff corollaries in Lean 4.36, building on credited pr-214 for the universal ceiling; counts independently verified by exact integer DP."
+  },
+  "limitations": "Combinatorial capacity of the constant-sum layer only: no hash-function, QROM, hypertree, or full SLH-DSA signature-size claim. Grinding interval is the uniform-digit expected-trials ratio 16^v/M, cross-multiplied in Nat. Byte savings are per WOTS instance at hash lengths 16/24/32 bytes. Impossibility half builds on credited pr-214, declared as the single dependency and used in the proof body."
+}

@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Threshold aggregation soundness is exactly distinct-signer counting: entry counting collapses t-of-n to 1-of-n, even past n",
+  "claim": "ThresholdCount.result machine-checks the exact counting frontier for t-of-n threshold aggregation over a committee Fin n, where each list entry is a signer index whose individual (hash-based) signature has already verified. Five verifier counting rules are compared: entry counting (list length at least t), nondecreasing index list, distinct counting (support size at least t), strictly increasing (pairwise ordered, duplicate-free) index list, and signer-bitfield popcount. The theorem proves: (i) entry counting collapses completely - one signer repeated t times meets every threshold t, including t > n, and the same repeated list is nondecreasing, so a sortedness check that allows equal neighbours does not repair it; (ii) distinct counting is sound - acceptance forces at least t distinct signers and t <= n, and a single distinct signer passes only when t <= 1; (iii) strictly increasing lists are sound for distinct counting, and conversely every distinct-accepting list has a strictly increasing accepting list with exactly the same signer support, so the strict rule loses no honest quorum; (iv) bitfield popcount is exactly a distinct count (every list support is a popcount and bitfield acceptance forces t <= n); (v) duplication invariance dichotomy - inserting a duplicate or appending the list to itself leaves the distinct count unchanged while the entry count grows by one, respectively doubles; (vi) exact minima - entry counting needs exactly 1 distinct signer for every t >= 1, distinct counting needs exactly t, attainable iff t <= n and unsatisfiable for t > n, as is bitfield counting; (vii) committee instance n = 512: one repeated signer meets the two-thirds threshold t = 342 and even t = 513 under entry counting, while distinct counting rejects t = 513 outright; the signer bitfield is 64 bytes against 684 bytes for a uint16 index list of 342 signers, with exact crossover 512 < 16t iff t > 32. Repair cost is zero hashes and zero extra signature bytes: deduplicate, require strict increase, or count bitfield popcount. 5-tuple framing: this is a verifier counting-rule dichotomy for the aggregation layer, not a parameter set; sig_bytes, verifier_hashes, EIP-7623 gas, signing_hashes and q_s of the underlying signatures are unchanged by the counting rule, and neither FORS predicate (plain k-tree vs compressed (k-1)-tree) applies to this layer.",
+  "novelty": "Credited committee work optimises the witness for an already-counted quorum: Merkle-forest sibling deduplication for k-of-n subsets, minimum-witness selection for an eligible threshold committee, and quorum helper response thresholds all take the signer set and its size as given. None asks which verifier counting rule makes 't-of-n' mean t distinct signers, or prices the failure of the naive rule. This bundle settles that layer exactly: entry counting and nondecreasing-list counting collapse every threshold, even t > n, to a single repeated signer, while distinct counting, strictly increasing lists and bitfield popcount are provably equivalent in power, with exact minima 1 versus t and an exact byte crossover for the bitfield repair. It is the soundness dichotomy underneath the credited quorum-witness optimisations, not a restatement of any of them.",
+  "prior_art": [
+    {
+      "reference": "Accepted track contribution k-of-n-merkle-committee-dedup",
+      "relationship": "Exact deduplicated Merkle-forest sibling counts for a k-subset of an n-committee. It assumes the subset has k distinct signers; this bundle proves which counting rules actually enforce that distinctness and what breaks without it. No theorem of it is used."
+    },
+    {
+      "reference": "Accepted track contribution threshold-committee-merkle-witness-minimum",
+      "relationship": "Minimum-witness selection of exactly k distinct eligible leaves. Distinctness is built into its selection model; the verifier-side counting-rule frontier here is outside its statement."
+    },
+    {
+      "reference": "Accepted track contribution robust-quorum-helpers",
+      "relationship": "Sharp helper response thresholds for 32-of-96 quorum proofs, taking the quorum size as given. It does not compare entry, distinct, strict-list and bitfield counting rules."
+    }
+  ],
+  "research_direction": "Exact distinct-signer counting frontier for threshold signature aggregation",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/submissions/k-of-n-merkle-committee-dedup.json",
+        "title": "Exact Merkle-forest sibling deduplication bounds and EIP-8288 batch crossover for k-of-n post-quantum threshold signatures",
+        "authors": [
+          "track contributors"
+        ],
+        "relationship": "Credited k-of-n committee result whose distinct-subset assumption this bundle proves must be enforced by the verifier counting rule, with the exact collapse when it is not. Model restated self-containedly; no code or bundle dependency.",
+        "priority_evidence": "Credited merged contribution precedes this formalization and states the threshold subset model in its claim."
+      }
+    ],
+    "discovery_basis": "Collision search on 2026-12-13 over open/closed/merged PRs (duplicate signer threshold, distinct signer count, signer set encoding bitfield, aggregate duplicate, threshold multiplicity, bitfield popcount quorum) returned no counting-rule dichotomy; the 448 credited submissions on research contain no entry-versus-distinct counting result, and near neighbours k-of-n-merkle-committee-dedup, threshold-committee-merkle-witness-minimum and robust-quorum-helpers assume the distinct quorum. Topic chosen as an exact soundness frontier for the aggregation layer rather than another witness-size optimisation."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/threshold-aggregation-distinct-signer-counting-dichotomy.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/threshold-aggregation-distinct-signer-counting-dichotomy.json --lean (no dependencies)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2Bfd15650682e957701CdC2F6a5D55CBe6F5c686",
+    "contributions": "The Lean statement, proofs and this record were prepared by an AI coding agent for the signing wallet. The committee threshold model follows the credited line cited in prior_art; the counting-rule dichotomy, exact minima, duplication invariance and byte crossover are new here. No third-party code was copied.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Counting-rule model only: each list entry is assumed to carry an individually verified signature from that committee member, so this does not prove signature unforgeability, Merkle membership of the committee root, or a full threshold SUF-CMA reduction; it isolates exactly what the counting rule adds on top of per-signature verification. The committee is a fixed Fin n with no rotation, weighting, or stake amounts, and byte figures assume uint16 signer indices and an uncompressed bitfield. No new parameter set is proposed; byte, gas and hash figures of the underlying scheme are unchanged by the repair."
+}

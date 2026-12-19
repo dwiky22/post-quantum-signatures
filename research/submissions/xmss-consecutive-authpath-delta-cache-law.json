@@ -1,0 +1,77 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "XMSS consecutive-leaf auth-path delta cache law: changed heights exactly at/below the carry, exact lifetime transmission 2^(H+1)-2 nodes (formal)",
+  "claim": "For a stateful hash-based signer (XMSS/LMS style) of height H signing leaves in increasing order, XmssAuthDelta.result models a verifier that caches the previous authentication path and receives only a delta. The auth node at height k for leaf j is the sibling block flip(j / 2^k), and trailingOnes i is the carry height of the increment i -> i+1. It proves: (1) for i+1 < 2^H the auth node at height k changes between leaf i and leaf i+1 if and only if k <= trailingOnes i, so the delta has exactly trailingOnes i + 1 nodes; (2) merging the transmitted delta nodes (heights at or below the carry) into the cached path reconstructs the exact auth path of leaf i+1 at every height, for every node-value assignment val k b, so delta transmission is correctness-preserving, not just a count; (3) summed over all 2^H - 1 consecutive transitions the deltas total exactly 2^(H+1) - H - 2 nodes, so including the first full path the signer transmits exactly 2^(H+1) - 2 auth nodes over the whole sequential lifetime instead of the naive H * 2^H; (4) the worst-case delta is the full H nodes, attained at the midpoint transition i = 2^(H-1) - 1, and the best case is 1 node, attained at leaf 0; (5) the lifetime delta total is strictly below the naive H * 2^H for H >= 2 and below two nodes per transition on average. No signature parameters are in scope, so the FORS predicate and 5-tuple do not apply.",
+  "novelty": "Sweep of 353 open PR titles to research and 606 credited research/submissions slugs on 2026-12-13 found no consecutive-leaf auth-path delta/cache transmission law (zero hits for delta or consecutive-auth in titles/slugs; cache hits are signer-side). Nearest neighbours: credited leanxmss-optimal-static-signer-cache (signer-side cache placement minimising subtree-reconstruction work for a request batch; no verifier delta, reconstruction merge or lifetime transmission count), credited leanxmss-signer-cache-exact-rebuilds (eight-entry signer cache hit/rebuild counts), credited leanxmss-dynamic-traversal-deadline-frontier (per-epoch hash budgets for signer traversal precomputation), credited xmss-auth-sibling-block-involution-law (sibling pairing structure at a fixed height; no consecutive-leaf change set), and open PR #976 xmss-two-leaf-shared-authpath-law (shared sibling count for an arbitrary leaf pair, rejected on review for not establishing its claimed multiproof size; this bundle instead proves the reconstruction merge and the exact transmitted-node total directly). Slug absent upstream. This bundle proves the exact changed-height set, merge reconstruction and lifetime transmission total in one kernel-checked statement.",
+  "prior_art": [
+    {
+      "reference": "XMSS/LMS stateful leaf indices and authentication paths, classical (RFC 8391; RFC 8554)",
+      "relationship": "Classical stateful-signer setting with sequential leaf indices and per-leaf auth paths; contribution is the exact delta-cache change set, reconstruction and lifetime transmission law in core Lean."
+    },
+    {
+      "reference": "Merkle tree traversal / auth-path update, classical (e.g. BDS traversal, Buchmann-Dahmen-Schneider 2008)",
+      "relationship": "Classical signer-side traversal precomputation; this is the verifier-side delta transmission dual with exact changed heights and lifetime node count. Not used."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures credited leanxmss-optimal-static-signer-cache and leanxmss-signer-cache-exact-rebuilds",
+      "relationship": "Signer-side cache placement and rebuild counts; no verifier delta reconstruction or transmitted-node total. Not used."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures credited leanxmss-dynamic-traversal-deadline-frontier",
+      "relationship": "Signer hash-budget scheduling for traversal; different resource (hashes, not transmitted nodes) and side. Not used."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures open PR #976 xmss-two-leaf-shared-authpath-law",
+      "relationship": "Arbitrary-pair shared sibling identity; rejected for not establishing claimed multiproof size. This statement directly proves reconstruction and the exact transmission total for consecutive leaves. Not used."
+    }
+  ],
+  "research_direction": "XMSS/LMS verifier auth-path caching: consecutive-leaf delta transmission and lifetime bandwidth",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://www.rfc-editor.org/rfc/rfc8391",
+        "title": "XMSS: eXtended Merkle Signature Scheme (RFC 8391)",
+        "authors": [
+          "Huelsing",
+          "Butin",
+          "Gazdag",
+          "Rijneveld",
+          "Mohaisen"
+        ],
+        "relationship": "Classical XMSS sequential leaf-index and authentication-path setting for the delta cache.",
+        "priority_evidence": "RFC 8391 published 2018, predates this formalization."
+      },
+      {
+        "reference": "https://www.rfc-editor.org/rfc/rfc8554",
+        "title": "Leighton-Micali Hash-Based Signatures (RFC 8554)",
+        "authors": [
+          "McGrew",
+          "Curcio",
+          "Fluhrer"
+        ],
+        "relationship": "Classical LMS/HSS sequential leaf-index setting, same delta law.",
+        "priority_evidence": "RFC 8554 published 2019, predates this formalization."
+      }
+    ],
+    "discovery_basis": "Swept 353 open PR titles to research and 606 credited slugs on 2026-12-13 for delta/consecutive/cache/bandwidth/transmit/traversal/auth-path; nearest optimal-static-signer-cache, signer-cache-exact-rebuilds, dynamic-traversal-deadline-frontier, auth-sibling-block-involution and PR #976 two-leaf claims checked. Title/slug sweep plus nearest-neighbour claims, not full text of every bundle."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/xmss-consecutive-authpath-delta-cache-law.json",
+    "reproduce": "Core-only Lean 4.36.0, imports []: extract artifact source to AuthDelta.lean and run lean AuthDelta.lean; #print axioms XmssAuthDelta.result gives [propext, Quot.sound]. Then pnp check the submission and hosted preflight on the PR."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x8b9734619fd368721677d4c31520c4b0d9759db2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "Authored consecutive-leaf delta-cache model, exact changed-height/reconstruction/lifetime-total proofs in core Lean; ran novelty sweep and nearest-neighbour checks; compiled locally and checked axioms."
+  },
+  "limitations": "Abstract node-identity model only: node values are an arbitrary assignment val k b, so the merge law proves the reconstructed path carries exactly the correct node at every height, but hash collision resistance, WOTS/LMS one-time-signature verification and the index range check are outside the model. Leaves must be signed and verified in consecutive increasing order with the verifier retaining the previous auth path; skipped leaves, reordering, multiple verifiers with independent caches and cache loss (which forces a full-path resend) are outside the model, as is any encoding/framing overhead for signalling which heights the delta carries (the changed-height set is determined by the leaf index itself, which the signature already carries). No claim about any deployed verifier's actual caching policy. Novelty sweep was titles/slugs plus nearest claims, not full text of all credited bundles; signer-side cache/traversal results and the rejected two-leaf identity are adjacent and disclosed."
+}

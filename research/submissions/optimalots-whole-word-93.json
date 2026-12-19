@@ -1,0 +1,62 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "OptimalOTS whole-word DAG signatures require at least 93 worst-case verification compressions",
+  "claim": "Lean theorem lower_generality_1_93 proves OptimalOTS.LowerBoundGenerality1 93. Every scheme satisfying the pinned WholeWords and Secure predicates has a signature index with verification cost at least 93 compressions, including the index query.",
+  "novelty": "The proof bounds three truncated dominance sums simultaneously in an indexed family. Splitting at the largest difference preserves a smaller witness in the omitting branch, while the containing branch can acquire empty residuals. Exact accounting for repeated empty rows yields the four-level bound needed at a cost cap of 92. The integrated proof establishes 93 in the pinned model.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/428",
+      "relationship": "The credited 91 bound supplies the ordered witness structure and supporting model lemmas. The adapted source preserves its attribution and license."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/ots.golf-submissions/pull/73",
+      "relationship": "The open upstream proof of 92 uses antichain width and comparable-pair averaging. Its discussion identifies 93 as a further target."
+    },
+    {
+      "reference": "https://arxiv.org/abs/2307.14704",
+      "relationship": "Bollobás set-pair inequalities provide background for the ordered witness constraints. The new indexed bound controls truncated counts with repetitions."
+    }
+  ],
+  "research_direction": "Worst-case verification cost of OptimalOTS whole-word DAG signatures",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/428",
+        "title": "OptimalOTS generality-1 whole-word DAG lower bound of 91",
+        "authors": [
+          "playfaculty"
+        ],
+        "relationship": "The bundle adapts the licensed supporting proof source and rechecks it locally. The new recursive counting lemmas replace the antichain counting argument.",
+        "priority_evidence": "Credited PR #428, source head b3036bcef0688d796829e8454ce7810209ccf42b."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/ots.golf-submissions/pull/73",
+        "title": "Whole-word DAG lower bound of 92",
+        "authors": [
+          "regitxx"
+        ],
+        "relationship": "Independent competing lower bound and a prior statement of the next target. The current bundle uses a different counting argument.",
+        "priority_evidence": "Public upstream PR #73 and its accompanying discussion of the 93 target."
+      }
+    ],
+    "discovery_basis": "The indexed partition proof tracks thresholds two, three, and four and retains the contribution of identical rows. The resulting bound is applied to the original pinned OptimalOTS model."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/optimalots-whole-word-93.json",
+    "reproduce": "Use the track-pinned Policy v7 verifier with Lean 4.36.0 and OptimalOTS.WholeWords. Check L93.deficit93 for the indexed inequality, L93.sum93 for its finite-sum consequence, and lower_generality_1_93 for the exported theorem. The artifact contains the full source and declares no external proof bundle."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xAbfc1b8Bd5dd1a9C3383cf60c9388f35558B9BAD",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "Codex"
+    },
+    "contributions": "alaminvyn with Codex assistance. The bundle retains attribution to playfaculty for adapted proof source from PR #428 and preserves its SPDX notice."
+  },
+  "limitations": "This is a worst-case lower bound inside the pinned whole-word DAG and classical random-oracle definitions. The statement is scoped to that mathematical model."
+}

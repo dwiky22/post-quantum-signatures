@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "leanSPHINCS H_msg inputs exact: 84-byte R||PK.seed||PK.root||M||BE32(i) jointly injective, sharp addressed overlap (formal)",
+  "claim": "Selected theorem LeanSphincsHmsgInputExact.leansphincs_hmsg_input_exact, over the pinned leanSPHINCS definitions (leanEthereum/leanVM@b813e679, formal/Statement/LeanSphincs.lean: Verification.messageDigestCall, Verification.messageDigest, addressedHashInput, framedMessage, KeyGenerationAndSigning.keyDerivationInput; formal/Statement/HashSignatures.lean: littleEndianBytes, Message). H_msg is the scheme's one unaddressed hash, so its framing itself must bind every component. It proves in one conjunction: (1) the call input LE_16(R) || LE_16(PK.seed) || LE_16(PK.root) || M || BE_32(i) is 84 bytes with exact slices (counter word [0,0,0,i]) and is jointly injective in (R, PK.seed, PK.root, M, i), so the two calls never hash the same input and no component transplants across keys, messages or randomizers; (2) sharp addressed overlap: addressedHashInput P' a payload equals an H_msg input iff P' = R, a.toBytes = LE_16(PK.seed) || LE_16(PK.root) and payload = M || BE_32(i) (36 bytes), so no addressed call with a payload of any other length -- every payload the scheme addresses is 16, 20, 32, 384 or 1024 bytes -- collides with H_msg; (3) it never equals a 44-byte key-derivation input, a 45-byte framed message or a 93-byte PRF_msg input; (4) messageDigestCall is keccakHash of exactly this input in any monad, and messageDigest in Id is truncateMessageDigest of the two calls, whose inputs differ. Kernel-checked; axioms {propext, Classical.choice, Quot.sound}.",
+  "novelty": "Keyword search 2026-12-14 over all 639 merged post-quantum-signatures records (title+claim) and all 578 open PR titles: messageDigestCall 0 merged titles / 2 merged claims (named as a definition in key-binding and quantum-nonce records) / 0 open PRs; 'message digest input' 0/0/0; digestCall 0/2/0; H_msg 3 titles / 9 claims / 2 open PRs (#1518, #1044), all digest parsing or exposure, none the input framing. Existing records cover ADRS injectivity and 9-domain separation, H_msg digest parsing, and key-expansion/PRF_msg framing (ours), but none characterizes the H_msg input layout, its joint injectivity, or its exact overlap with addressed inputs.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanSphincs.lean",
+      "relationship": "Pinned Verification.messageDigestCall/messageDigest, addressedHashInput, framedMessage and keyDerivationInput characterized here; the source states no layout, injectivity or separation law for the H_msg input."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/HashSignatures.lean",
+      "relationship": "Pinned littleEndianBytes and Message; little-endian injectivity is proved here as a supporting lemma."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/submissions/sphincs-hmsg-digest-parsing.json",
+      "relationship": "Merged record: parses the 34-byte truncated H_msg output (bytes, bits, index, FORS leaves). It does not characterize the 84-byte input framing, joint injectivity or addressed-input overlap; complementary, no overlap in stated laws."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/submissions/leansphincs-adrs-domain-hypertree-spec.json",
+      "relationship": "Merged record: ADRS/addressedHashInput injectivity and 9-domain separation among addressed calls. H_msg is unaddressed and outside its scope; the sharp overlap clause here is the boundary between the two."
+    }
+  ],
+  "research_direction": "Exactness of the unaddressed leanSPHINCS H_msg hash input: framing binds randomizer, key, message and call index, separated from addressed calls.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanSphincs.lean",
+        "title": "leanSPHINCS scheme: Verification.messageDigestCall, messageDigest, addressedHashInput",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The H_msg input framing characterized, imported from the track's Policy v7 image.",
+        "priority_evidence": "Pinned commit b813e6792f81be77b6b6bef8baae539a0426fe48 predates this submission."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/HashSignatures.lean",
+        "title": "Hash-based signatures shared layer: littleEndianBytes, Message",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The little-endian byte encoding whose injectivity is proved as a supporting lemma.",
+        "priority_evidence": "Pinned commit b813e6792f81be77b6b6bef8baae539a0426fe48 predates this submission."
+      }
+    ],
+    "discovery_basis": "Keyword search 2026-12-14 over all 639 merged post-quantum-signatures records (title+claim) and 578 open PR titles: messageDigestCall 0 titles/2 claims/0 open, 'message digest input' 0/0/0, digestCall 0/2/0."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leansphincs-hmsg-input-exact.json",
+    "reproduce": "Use the track-pinned tools: pnp check research/submissions/leansphincs-hmsg-input-exact.json --lean (Policy v7 image, LeanVM@b813e679, Lean 4.36.0). Locally verified with the same pinned modules: lean exit 0, #print axioms = propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xA7C8C87ce00157B89F81A7F1a40aa44023991d89",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "williamscarried0-netizen, with Muse Spark. The pinned definitions are leanEthereum's; the statement and proof are original to this bundle."
+  },
+  "limitations": "(1) Input-framing law only: distinct inputs give distinct digests only under Keccak-256 collision resistance, and the 34-byte truncation/parsing of the two outputs is separate. (2) The addressed-overlap clause is sharp at the byte level: an addressed call with a 36-byte payload and address bytes LE_16(PK.seed) || LE_16(PK.root) does coincide, which is exactly the boundary stated. (3) It characterizes the Lean model at b813e679, not the Rust signer's H_msg construction."
+}

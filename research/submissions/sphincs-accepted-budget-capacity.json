@@ -1,0 +1,36 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Accepted leanSPHINCS verification: 489 tweakable hashes and a sharp 7740-byte field capacity",
+  "claim": "Every successful verifyWithKeccak admits a linked trace from the recovered FORS key through all three one-time leaves and tree folds to the public root. Its actual encodings each require 64 chain steps. Counting FORS, tails, leaf compression and paths gives 486 calls, or 489 including the three encoding hashes. SignatureFields has 483 digest slots including R and three counters, cardinality 256^7740. A lossless fixed-width encoding of all fields in b bytes exists iff b >= 7740.",
+  "novelty": "Derives the codeword condition from verifier acceptance rather than assuming valid words. Couples the heterogeneous 8/8/10 path budget to a sharp encoding threshold from the dependent field types, not just a serializer length.",
+  "prior_art": [
+    {
+      "reference": "Statement.LeanSphincs and Statement.HashSignatures",
+      "relationship": "Supply the verifier, target-sum filter, field types and stated byte size. The proof extracts accepted traces and counts the field space."
+    },
+    {
+      "reference": "post-quantum-signatures PR #765",
+      "relationship": "Studies cross-batch tail caching rather than the uncached accepted verifier and field capacity."
+    }
+  ],
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/sphincs-accepted-budget-capacity.json",
+    "reproduce": "Replay Main.budget with the pinned Lean 4.36 formal verifier and semantic audit."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xFb5f4cbA651E91BA0C856a12E2692fb1BD290Fa2",
+    "contributions": "AI-assisted theorem design, Lean proof and verification.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Structural call count, not an instrumented execution or wall-clock timing guarantee. Excludes two message hashes and does not count Keccak permutations. The byte floor concerns all field records, not only accepting signatures or a particular codec.",
+  "research_direction": "Exact leanSPHINCS verifier budgets and field capacity",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Direct analysis of the pinned verifier recursion and finite dependent products."
+  }
+}

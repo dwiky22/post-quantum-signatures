@@ -1,0 +1,36 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Sharp compressed database support threshold for new OptimalOTS cut hashes",
+  "claim": "For two OptimalOTS DAG cuts, map the hash nodes newly evaluated by the second reconstruction to addresses R. Positive cost is equivalent to noncontainment; distinct equal-weight hash profiles require half their symmetric difference in new nodes before address deduplication. For every adaptive q-query compressed runtime leaf, a nonzero database diagonal recording all prescribed answers on R implies q >= |R|. A sweep of the phase oracle in any duplicate-free order attains nonzero support at equality with exact squared amplitude |Y|^(-|R|).",
+  "novelty": "Combines a cut-dependent support obstruction with a matching matrix-level construction. The amplitude induction excludes interference by proving every contributing predecessor has the queried fresh cell empty. Address aliases are charged only once.",
+  "prior_art": [
+    {
+      "reference": "VCVio.Quantum.Oracle.Compressed.Size and Phase; OptimalOTS.Dag",
+      "relationship": "Uses the adaptive size invariant, phase entries and DAG reconstruction semantics. The multi-address attainment proof and cut comparison are additional."
+    },
+    {
+      "reference": "wots-constant-sum-qrom-binding",
+      "relationship": "Fixed-word chain binding differs from exact nonzero support for prescribed new hash records on arbitrary DAG cuts."
+    }
+  ],
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ots-cut-phase-support.json",
+    "reproduce": "Replay Main.recording with the pinned Lean 4.36 full Lean verifier and semantic audit."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xFb5f4cbA651E91BA0C856a12E2692fb1BD290Fa2",
+    "contributions": "AI-assisted formulation and Lean proof of the support threshold and phase sweep.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Empty initial compressed database; cuts and address and answer maps are parameters. This is a recording threshold, not an optimal success probability, a simulation of signing, or a reduction from verification to chain inversion.",
+  "research_direction": "Compressed oracle support for incomparable OTS hash cuts",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Compare evaluated hash sets and factor a fresh-address phase sweep through the unique compatible predecessor."
+  }
+}

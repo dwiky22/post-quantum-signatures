@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact storage/update frontier for append-only dyadic PQ epoch-root accumulators: popcount root floor, feasible interval [pc n, n], exact batch merge count",
+  "claim": "Contribution.result proves, in core Lean 4.36.0 with imports [], the exact storage/update frontier of an append-only dyadic (Merkle mountain range) accumulator committing to a growing roster of n post-quantum signature epoch roots (leanXMSS/leanSPHINCS epoch or committee roots appended over time). A stored root set is a list of dyadic block heights h whose leaf counts 2^h sum to n; pc n is the popcount (number of 1 bits) of n. The theorem states, for every n: (1) every stored root set has at least pc n roots, with equality iff all heights are distinct, i.e. exactly the binary-peak set; (2) every root count R with pc n <= R <= n is attainable by splitting blocks and no count outside that interval is, so the feasible storage interval is exactly [pc n, n]; (3) appending a batch of B new epoch roots to the minimum-root accumulator costs exactly merges n B = B + pc n - pc (n + B) merge hashes (each append adds one root, each merge hash removes one, so the count is forced by the initial/final root counts), at least B - pc B, with equality when n = 2^k and B < 2^k, and building from empty costs exactly n - pc n merges; (4) instance: n = 100000 epoch roots need exactly 6 stored roots at minimum and appending B = 1000 more costs exactly 1000 merge hashes. This prices the on-chain/state storage floor and the exact update-hash budget for epoch-root accumulation next to the track's signature baselines (e.g. SPHINCS- C7 5-tuple: sig_bytes 3704, verifier_hashes 450, EIP-7623 gas 182773, signing_hashes 3940352 in the track model, q_s = 2^16 and 2^20); it claims no new signature parameters and no security reduction.",
+  "novelty": "Checked 2026-12-13 against all 433 merged and 351 open PR titles to research on post-quantum-signatures (and the other five ethpq tracks): zero hits for mountain range, append-only accumulator, peaks, or batch merge count. The nearest work is open PR #950 (forward-secure signer state: dyadic future cover of remaining key material, popcount(2^H - t) node seeds) which prices future signing keys, not an append-only history accumulator, and credited Merkle multiproof/deduplication results which price sibling sets for a fixed tree, not stored-root feasibility or update merges as the roster grows. Dyadic accumulators themselves are classical (Merkle mountain ranges, disclosed in provenance); the contribution is the exact two-sided frontier in the track's hash-based setting: the popcount storage floor with an iff equality characterization, the full feasible interval [pc n, n] (not just the minimum), and the exact batch-append merge count with its B - pc B lower bound and power-of-two equality case, formalized in core Lean with no dependencies. It is distinct from the author's invalid-claim stripping result (PR #943): different object (stored roots/update hashes vs aggregate tests), different proof (popcount subadditivity and block splitting vs strategy trees).",
+  "prior_art": [
+    {
+      "reference": "post-quantum-signatures open PR #950: Exact forward-secure hash-based signer state law: dyadic future cover has popcount(2^H-t) node seeds, optimal, update expansions total 2^H-1",
+      "relationship": "Prices stored seeds for future signing under key evolution (remaining capacity 2^H - t). This record prices the dual append-only history accumulator: stored roots for n past epoch roots, the full feasible root-count interval, and exact batch-append merge hashes, none of which #950 states."
+    },
+    {
+      "reference": "post-quantum-signatures credited: Exact Merkle-forest sibling deduplication bounds and EIP-8288 batch crossover for k-of-n post-quantum threshold signatures",
+      "relationship": "Prices deduplicated sibling sets when verifying a fixed committee batch. It does not bound how many roots an append-only accumulator must store as the roster grows or how many merge hashes a batch append costs."
+    },
+    {
+      "reference": "Merkle mountain ranges (Peter Todd, 2012) and classical binary-counter amortized analysis",
+      "relationship": "The dyadic peak representation and the n - popcount(n) total merge count are classical. This record formalizes them with the iff equality case, the exact feasible storage interval [pc n, n] via block splitting, and the exact batch merge formula with lower bound and equality case, in the track's epoch-root accumulator setting."
+    }
+  ],
+  "research_direction": "Exact storage and update-hash frontier for append-only dyadic accumulators over PQ signature epoch roots",
+  "provenance": {
+    "mode": "extension",
+    "discovery_basis": "Dyadic/Merkle-mountain-range accumulators and binary counters are classical (Todd 2012). The extension is the exact frontier package for PQ epoch-root accumulation: popcount subadditivity pc(a+b) <= pc a + pc b gives the storage floor for any dyadic root set, merging two equal-height blocks gives the iff equality case (distinct heights), splitting a block attains every root count in [pc n, n], and root-count bookkeeping forces the exact batch merge count B + pc n - pc (n + B) with lower bound B - pc B attained at power-of-two sizes. Prior-art search 2026-12-13: all merged/open PR titles on all six ethpq tracks fetched via gh; keyword searches for mountain, append-only, accumulator, peaks, dyadic, popcount, carry law returned only open PR #950 (forward-secure future cover) and unrelated hits.",
+    "sources": []
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/exact-dyadic-accumulator-frontier.json",
+    "reproduce": "pnp check research/submissions/exact-dyadic-accumulator-frontier.json under Policy v7, then hosted preflight; locally the artifact source compiles with Lean 4.36.0 (core only, imports []) via lean --trust=0 -DwarningAsError=true with zero sorry/admit/native_decide and #print axioms Contribution.result gives exactly propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x507Cb71FC9f2a5f2452FA34461587B8EAE10A408",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: dyadic accumulator frontier model for PQ epoch roots, popcount subadditivity and block merge/split arguments, exact batch merge bookkeeping, core-Lean formalization, and duplicate check against all merged and open track PR titles."
+  },
+  "limitations": "The model counts stored dyadic roots and merge hashes only: it does not price inclusion-proof size for a single epoch root (peak height plus peak-bagging), calldata/gas for posting roots, or hash-function security; no unforgeability or QROM claim is made and no signature parameters or 5-tuple are proposed (the C7 tuple is the track baseline for scale). Root sets are modelled as dyadic block heights summing to n, which assumes blocks are aligned dyadic subtrees as in a Merkle mountain range; non-dyadic accumulator designs (e.g. RSA/vector accumulators) are outside the model. The merge count assumes the accumulator returns to the minimum-root (binary-peak) set after each batch; lazier merge policies store more roots (inside the feasible interval) and merge later, which the interval result bounds but does not schedule."
+}

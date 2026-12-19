@@ -1,0 +1,44 @@
+{
+  "attribution": {
+    "contributions": "I chose the statement after a live gap-check of bricks.json and open PRs on the track; wrote the full Lean proof from scratch (dominance characterization of maximum-attaining coordinates, coordinate-symmetry reduction, and the first-coordinate fiber bijection to truncated-radix layers); verified the identity numerically for all small (w, k, T); ran pnp format/check.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x4bbB4F919628E295355980970a4447D7Ad870821"
+  },
+  "claim": "MaxMultiplicityTotal.total_maxMultiplicity proves, in Lean 4.36.0 with Mathlib, the exact total number of chains attaining the maximum digit, summed over every constant-sum WOTS+C layer codeword: for all radices w, chain counts k and digit sums T, the sum over layer codewords a of #{i : a_i = max_j a_j} equals k times the sum over v < w with v <= T of the size of the constant-sum layer of radix v+1 on k-1 chains with digit sum T-v. The multiplicity of the maximum digit counts how many hash chains a signature drives to its deepest position, so this is the exact aggregate count of deepest chains over the layer. The proof double-counts dominant coordinates, uses coordinate symmetry to reduce to the first chain, and identifies each fiber (first digit v, all digits at most v) with the truncated-radix layer by deleting the first coordinate. No restriction on (w, k, T) is needed. Self-contained: Mathlib only, no dependencies.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/max-multiplicity-total.json",
+    "kind": "formal",
+    "reproduce": "Run pnp check research/submissions/max-multiplicity-total.json --lean for isolated Lean 4.36.0 verification, or pnp preflight PR_NUMBER --wait on the opened PR."
+  },
+  "kind": "lemma",
+  "limitations": "Proves the exact total (hence mean) of the maximum-digit multiplicity, not its distribution: the count of codewords whose maximum is attained exactly r times for each r is not computed. The identity expresses the total through truncated-radix layer sizes on k-1 chains; it gives no closed form for those layer sizes. It is a single-codeword extremal statistic, disjoint from pair statistics (credited pr-463/pr-582 shared-positive moments) and from the total maximum digit itself. No restriction on (w, k, T) is needed.",
+  "novelty": "No exact aggregate of the maximum-digit multiplicity over a constant-sum layer existed: gap-check 2026-12-13 of bricks.json and open PRs on this track found no multiplicity-of-maximum result; neighbouring credited work covers the total maximum digit (tail sum over thresholds) and pair shared-positive moments, neither of which counts how many chains attain the maximum.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/463",
+      "relationship": "Credited first moment (150 pts): exact total of the shared-positive-digit count over all codeword pairs. This lemma is a single-codeword extremal statistic (maximum digit) proved by tail sum and radix truncation; no pair count appears and neither result determines the other."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/582",
+      "relationship": "Credited second moment of the shared-positive-digit count over codeword pairs. Disjoint statistic and disjoint proof technique from this maximum-digit total; the pair moments do not determine the extremal total."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/244",
+      "relationship": "Credited shared-vector leak definition via the coordinatewise maximum of two constant-sum encodings. That is a pair construction characterising a leak set; this lemma totals the maximum digit of single codewords over the layer, a different quantity."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/693",
+      "relationship": "Merged reflection-symmetry law for constant-sum WOTS+C layers. Reflection relates maximum digits at digit sum T to minimum digits at the reflected sum but computes no extremal total; this lemma gives the exact total for every (w, k, T) directly."
+    }
+  ],
+  "problem": "post-quantum-signatures",
+  "provenance": {
+    "discovery_basis": "Live gap-check on 2026-12-13: bricks.json keyword search and gh PR search for 'multiplicity maximum digit' / 'max multiplicity' returned no matching brick or PR; identity verified numerically by full enumeration for w<6, k<6, T<14 (504 checks, 0 failures) before formalizing.",
+    "mode": "discovery",
+    "sources": []
+  },
+  "research_direction": "Exact aggregate statistics of WOTS+C leak, exposure and chain-depth quantities over constant-sum layers.",
+  "schema_version": 3,
+  "title": "Exact total maximum-digit multiplicity over every constant-sum WOTS+C layer"
+}

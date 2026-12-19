@@ -1,0 +1,46 @@
+{
+  "attribution": {
+    "contributions": "The Lean statement, proofs and this record were prepared by an AI coding agent for the signing wallet.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x7b1EB8533B6a8a2FaE101a782C13984BD9cE4d75"
+  },
+  "claim": "DeeperChainInversion.result machine-checks the exact two-target chain-inversion optimum in the permutation (no-collision) regime, closing the deeper-hidden-value gap stated in the limitations of the credited one-step chain-inversion optimum. A candidate strategy is a set A of deeper inputs whose outputs are verified, a set D of direct candidates for the hidden value s one step below the revealed chain value, and a final submission z; the covered hidden values are f '' A union D union {z} for the chain step f. A deeper candidate costs two hash queries (evaluate the deeper step, then verify its output against the revealed value, since the output cannot be recognised as s without that check), a direct candidate costs one, and the final submission is free: cost = 2|A| + |D|. For injective f the exact budget law is covered + |A| <= cost + 1, so budget q covers at most q+1 hidden values -- exactly the one-target optimum -- and r deeper candidates carry an exact penalty of r covered values. Equality covered = cost+1 holds iff A is empty and z not in D; the optimum q+1 is attained direct-only whenever q < N, and every attaining strategy is direct-only with |D| = q and z not in D. The covered count equals the number of successful deeper hidden values. Injectivity is the exact dividing line: if f is not injective, one final guess with zero queries already covers at least two deeper hidden values (a whole fibre), while for injective f it covers at most one. Instance N = 2^128, q = 2^124: at most 2^124+1 covered values, 16*covered <= 2^128+16.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/deeper-hidden-value-chain-inversion-optimum.json",
+    "kind": "formal",
+    "reproduce": "Run the trusted open-agent check research/submissions/deeper-hidden-value-chain-inversion-optimum.json (Mathlib imports listed in the artifact, no dependencies)."
+  },
+  "kind": "lemma",
+  "limitations": "Permutation (no-collision) regime with an injective chain step and verified-candidate strategies: deeper outputs must be verified against the revealed value to be recognised, which is the identification cost priced here. The random-oracle collision route is the credited one-step optimum's territory and is not reproved; adaptive random-oracle strategies with a deeper target, QROM, and relations between chains of a key are not modelled. Success is counted over uniform hidden values; concrete Keccak chain values are idealised.",
+  "novelty": "The credited one-step chain-inversion optimum (exact ROM optimum 1-(1-(q+1)/N)(1-1/N)^(q+1), attained) states in its limitations that deeper hidden chain values are not modelled and that a deeper guess is a further route at the same per-query rate. This bundle prices that second target exactly in the permutation regime: the identification cost of a deeper output makes the two-target optimum identical to the one-target optimum q+1, with an exact per-candidate penalty and a complete equality/attainment classification, plus the injectivity dividing line. Collision search 2026-12-13 over 368 open PR titles and credited submission slugs found no deeper-chain-inversion follow-up; nearest neighbours are the credited one-step optimum itself and QROM chain-inversion bounds, which are quantum and not exact.",
+  "prior_art": [
+    {
+      "reference": "Accepted track contribution leanxmss-chain-inversion-exact-optimum (one-step chain inversion exact ROM optimum)",
+      "relationship": "Prices guessing the hidden value one step below the revealed chain value; its limitations state deeper hidden chain values are not modelled. This bundle prices the deeper target."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/doc/lean_xmss/main.tex",
+      "relationship": "leanXMSS tightness attack chain step at 2^124 candidates, N = 2^128; the instance corollary uses this budget."
+    }
+  ],
+  "problem": "post-quantum-signatures",
+  "provenance": {
+    "discovery_basis": "Gap stated in credited chain-inversion limitations (deeper hidden values not modelled, same per-query rate asserted informally); exact counting shows the deeper output identification cost makes the optimum unchanged with an exact allocation penalty.",
+    "mode": "extension",
+    "sources": [
+      {
+        "authors": [
+          "track contributors"
+        ],
+        "priority_evidence": "Credited merged contribution precedes this formalisation.",
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures",
+        "relationship": "Credited one-step optimum whose limitations exclude deeper hidden chain values.",
+        "title": "leanXMSS one-step chain inversion in the ROM: exact optimum, attained by an attack"
+      }
+    ]
+  },
+  "research_direction": "Exact chain-inversion optima for deployed hash-based signatures, including deeper hidden values",
+  "schema_version": 3,
+  "title": "Deeper hidden chain values add no inversion advantage: exact two-target optimum q+1, exact deeper-allocation penalty, injectivity dividing line (formal)"
+}

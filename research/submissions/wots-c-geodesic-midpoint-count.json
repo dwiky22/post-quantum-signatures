@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact midpoint count of constant-sum WOTS+C layer geodesics: parity obstruction and surplus/deficit half-swap census product",
+  "claim": "WotsMidpointCount.midpoint_census_bundle machine-checks the exact midpoint census of the constant-sum WOTS+C one-swap layer. For codewords x,y : Fin k -> Nat with equal total sum T, coordinates bounded by b, surplus p_i = x_i - y_i, deficit q_i = y_i - x_i and one-swap distance D = sum p_i = sum q_i: (a) Parity obstruction: a midpoint (same sum, coordinatewise between x and y, exactly half the distance from x) exists if and only if D is even; for odd D the midpoint count is exactly 0. (b) Exact census: for D = 2s the number of midpoints is exactly A(p,s) * A(q,s), where A(p,s) counts bounded compositions a_i <= p_i with sum a_i = s (the surplus half-swaps) and A(q,s) counts deficit half-swaps; a midpoint is exactly an independent choice of one surplus half-swap and one deficit half-swap of equal size s. (c) The half-swap census is symmetric A(p,s) = A(p,D-s), never empty for 0 <= s <= D, and unique at the extremes s = 0 and s = D, so the midpoint count at D = 0 is exactly 1. This prices the exact forgery-surface size at half distance between two constant-sum codewords: the exposure of intermediates on shortest one-swap routes is the product of the two half-swap censuses, not merely bounded by the geodesic route count. Repair cost is zero hashes and zero signature bytes; this is an exact structural census of the encoding layer.",
+  "novelty": "The credited geodesic-structure work on this track characterises betweenness and midpoint halving and states in its limitations that it is not a count of geodesics or midpoints. The open geodesic-count contribution counts shortest routes ((D!)^2/(prod p_i! prod q_j!)), not midpoints. Collision search on 2026-12-13 over open PR titles found only that route count for geodesic/midpoint keywords, and credited work contains no midpoint census. This bundle closes the stated gap with the exact midpoint count: parity dichotomy plus the product formula A(p,D/2)*A(q,D/2) over bounded half-swap compositions, with census symmetry and extreme uniqueness.",
+  "prior_art": [
+    {
+      "reference": "Accepted track contribution on exact geodesic structure of the constant-sum WOTS+C layer (betweenness, midpoint halving, exposure of intermediates)",
+      "relationship": "Characterises betweenness/midpoint halving; its limitations state it does not count geodesics or midpoints. This formalisation supplies the exact midpoint count. Model restated self-containedly; no bundle reused."
+    },
+    {
+      "reference": "Open track contribution: exact geodesic count of the constant-sum WOTS+C one-swap graph, (D!)^2/(prod p_i! prod q_j!) shortest routes",
+      "relationship": "Counts shortest routes between codewords, a different quantity from the midpoint census proved here; the two counts together complete the geodesic structure picture."
+    },
+    {
+      "reference": "WOTS+C constant-sum encoding as used in leanXMSS/leanSPHINCS-style hash-based signatures",
+      "relationship": "The constant-sum layer whose one-swap geodesic midpoints are counted exactly here. No code or text reused."
+    }
+  ],
+  "research_direction": "Exact midpoint census and parity obstruction for constant-sum WOTS+C layer geodesics",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures",
+        "title": "Exact geodesic structure of the constant-sum WOTS+C layer",
+        "authors": [
+          "track contributors"
+        ],
+        "relationship": "Credited betweenness/midpoint-halving characterisation whose stated limitation (no midpoint count) this formalisation closes.",
+        "priority_evidence": "Credited merged contribution precedes this formalisation."
+      }
+    ],
+    "discovery_basis": "Gap stated in credited geodesic-structure limitations (not a count of midpoints); open route-count contribution counts geodesics, not midpoints. Collision search 2026-12-13 over open PR titles for midpoint/geodesic/median returned only the route count."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/wots-c-geodesic-midpoint-count.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/wots-c-geodesic-midpoint-count.json (Mathlib imports listed in the artifact, no dependencies)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7b1EB8533B6a8a2FaE101a782C13984BD9cE4d75",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "The Lean statement, proofs and this record were prepared by an AI coding agent for the signing wallet. The midpoint census model, parity dichotomy, surplus/deficit half-swap product formula, census symmetry and extreme uniqueness and their proofs are the contribution here."
+  },
+  "limitations": "Encoding-layer census only: midpoints are counted in the abstract constant-sum layer with coordinate bound b; no hash-function, grinding-cost, byte/gas, or SUF-CMA claim is made, and the bounded-composition census A(p,s) is left as an exact finite count (coefficient of prod (1+z+...+z^p_i)) rather than a closed form in factorials, which does not exist for arbitrary surplus profiles. Extremal midpoint counts over all pairs at fixed distance for specific leanXMSS/leanSPHINCS shapes are not computed."
+}

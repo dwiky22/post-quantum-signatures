@@ -1,0 +1,68 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "PORS+FP longest-run law exact: CDF sum_s C(N-k+1,s) comp_s(k,r), boundaries C(N-k+1,k) and N-k+1 single blocks",
+  "claim": "Exact longest-run (maximum consecutive revealed leaves) distribution for a PORS+FP opening: a uniform k-subset of N ordered leaves, modelled as binary leaf-indicator lists as in credited #916. Theorem PorsLongestRun.result proves for every k <= N and every r that the number of openings with weight k and longest run at most r, counted by explicit filtered enumeration of all binary lists, equals cdf N k r = sum over s=0..k of C(N-k+1,s) * comp s k r, where comp s k r is the exact number of compositions of k into s run lengths each between 1 and r. Boundaries: r = 1 gives C(N-k+1,k) (the no-adjacency count of #916/#968), r >= k gives all C(N,k) openings, and exactly N-k+1 openings have longest run exactly k (single block), i.e. C(N,k) = cdf N k (k-1) + (N-k+1). The CDF is monotone in r, and okB r r l = true iff maxRun l <= r. Longest run is not determined by adjacency count or minimum gap: openings (0,1,2,3,4,6) and (0,1,2,3,5,6) both have adjacency count 4 and minimum gap 1 but longest runs 5 and 4, proved in the bundle. Python brute force over all k-subsets for N <= 14, all k and r, plus boundaries and the differentiator: 1,358 checks, TOTAL FAILS: 0. Exact statement 26,658 bytes (limit 32,768), axioms [propext, Classical.choice, Quot.sound].",
+  "novelty": "Rechecked live 2026-12-13 in post-quantum-signatures: 'longest run', 'maximum run', maxRun and 'run length' return 0 hits. Nearest neighbours: #916 merged (adjacency count law, determines only the r = 1 tail), #968 open (minimum-gap spacing law), #924 open (span/order statistics), #863 merged (distinct-parent occupancy). Differentiator in one sentence: this is the exact maximum-run CDF over all r via bounded run-length compositions, a statistic not determined by adjacency count or minimum gap (explicit pair in the bundle), not another adjacency/spacing/span count. No defect is claimed, so no report-first issue is required.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/916",
+      "relationship": "Merged exact adjacency-count law for PORS+FP openings in the same binary leaf-indicator model; adjacency determines only the r = 1 (no-adjacency) tail of this CDF."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/968",
+      "relationship": "Open exact minimum-gap spacing law; minimum gap does not determine maximum run length, as the explicit pair in this bundle shows."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/924",
+      "relationship": "Open span and order-statistic distributions for PORS+FP leaf indices; span does not determine the longest consecutive run."
+    }
+  ],
+  "research_direction": "Exact PORS+FP opening statistics: longest consecutive revealed run distribution",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/916",
+        "title": "Formal bundle: PorsAdjacency.result — exact adjacency (run) law for PORS+FP leaf openings",
+        "authors": [
+          "tadoenk"
+        ],
+        "relationship": "Same binary leaf-indicator opening model and run decomposition; this record counts the maximum run length over all caps r instead of the number of adjacencies.",
+        "priority_evidence": "Merged PR #916 in post-quantum-signatures, checked live 2026-12-13."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/968",
+        "title": "Formal bundle: PorsSpacing.result — exact spacing (minimum-gap) law for PORS+FP leaf openings",
+        "authors": [
+          "tadoenk"
+        ],
+        "relationship": "Neighbouring spacing statistic whose t = 2 tail is the r = 1 boundary here; minimum gap and maximum run are independent statistics.",
+        "priority_evidence": "Open PR #968 in post-quantum-signatures, checked live 2026-12-13."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/924",
+        "title": "Exact PORS+FP leaf-index span, order-statistic distributions, first-moment laws, and Octopus single-subtree containment",
+        "authors": [
+          "Amarudinn"
+        ],
+        "relationship": "Neighbouring span/order-statistic family for the same openings; this record adds the maximum-run CDF they do not determine.",
+        "priority_evidence": "Open PR #924 in post-quantum-signatures, checked live 2026-12-13."
+      }
+    ],
+    "discovery_basis": "HUNT66 scout searched the pqs pool for unclaimed PORS opening statistics: longest-run terms had 0 hits while adjacency (#916), spacing (#968) and span (#924) were taken; brute force confirmed the CDF formula sum_s C(N-k+1,s) comp_s(k,r) and a differentiator pair with equal adjacency and minimum gap but different maximum run."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/pors-longest-run-law.json",
+    "reproduce": "Run pnp check research/submissions/pors-longest-run-law.json --lean against Lean 4.36.0 and Mathlib."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xF2ED59A574dFDDA9e13cb9baC2ABCb4cB7FC639f",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Statement and Lean proof by Gap Hunter (Muse Spark agent for Lana): longest-run CDF via bounded compositions, enumeration grounding, boundary laws."
+  },
+  "limitations": "The opening is modelled as a uniform k-subset of N ordered leaves (binary indicator lists), as in #916; hash-based leaf selection, Merkle authentication paths and deployed PORS parameter sets are not modelled. The CDF is given as the exact bounded-composition sum, not a closed form in elementary binomials alone."
+}

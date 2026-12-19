@@ -1,0 +1,61 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Omitting FIPS 205 setLayerAddress makes every upper-layer WOTS+ key two-time: it also signs a layer-0 FORS key; 2^(h-h') such keys",
+  "claim": "FIPS 205 sets the ADRS layer word (setLayerAddress) for every WOTS+, XMSS and hypertree call (Alg. 12/13), while FORS addresses are always layer 0. SlhLayerAdrs.result proves, in an abstract model where slot (j,t,l) (layer j < d, tree t < 2^((d-1-j)h'), leaf l < 2^h') signs the FORS public key of instance (t,l) at j = 0 and the root of tree (j-1, 2^h' t + l) at j >= 1: (1) spec: slots at different layers always sign different messages; (2) if setLayerAddress is omitted (layer word stays 0, signer and verifier consistent, so all signatures verify), slot (j,t,l) uses key (t,l), XMSS tree roots no longer depend on the layer, and two slots sharing a key sign the same message iff both or neither are at layer 0; (3) every key used at a layer j >= 1 is also a layer-0 key, so it signs two different messages (an XMSS root and a FORS public key): every SLH-DSA signature carries d-1 WOTS+ signatures by two-message keys; (4) for d >= 2 the two-message keys are exactly (t,l) with t < 2^((d-2)h'), i.e. 2^((d-1)h') = 2^(h-h') of the 2^h layer-0 keys, a 2^-h' fraction of layer-0 positions; (5) key (0,0) signs the FORS key of instance (0,0) and, at every upper layer, the root of tree 0, which is PK.root; (6) in the forward-hashing model two signatures m1, m2 under one WOTS+ key make m' forgeable iff m' dominates min(m1,m2) pointwise, with an incomparable witness where the two-signature set strictly exceeds both one-time sets; (7) six-set table (h-h', h) = (54,63), (63,66), (54,63), (63,66), (56,64), (64,68) for 128s, 128f, 192s, 192f, 256s, 256f, so the fraction of layer-0 positions hitting a two-message key is 1/512, 1/8, 1/512, 1/8, 1/256, 1/16.",
+  "novelty": "Credited and open work proves address injectivity and isolation (leanSPHINCS #508/#1022, ADRS canonicality #1208 with its layer+256 compressed-address collision, which never triggers for d <= 22), sequential layer-keypair geometry (#1295) and two-time WOTS+ exposure laws (#631, #299, #1257). None states what happens when the hypertree layer address is omitted: the slip is silent under self-consistent sign/verify, and the exact structure is that upper-layer reuse is benign (one message) while every upper-layer key collides with a layer-0 FORS signer, giving exactly 2^(h-h') two-message WOTS+ keys, d-1 of them in every signature, and a fixed point where key (0,0) signs PK.root. We give the iff criterion, the exact count and the six-set table.",
+  "research_direction": "Implementation-level soundness of FIPS 205 SLH-DSA address handling for EVM and zkVM signers and verifiers.",
+  "prior_art": [
+    {
+      "reference": "https://csrc.nist.gov/pubs/fips/205/final",
+      "relationship": "FIPS 205 Algorithms 9-13 (xmss_node, xmss_sign, ht_sign, ht_verify) set the layer address; FORS (Alg. 14-17) uses layer 0. Modelled by specMsg and slipMsg."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1208",
+      "relationship": "ADRS canonicality and compressed-address injectivity (layer+256 collisions). We study the consequence of not writing the layer word at all; no proof imported."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1295",
+      "relationship": "Sequential hypertree layer digits and distinct layer keypairs under correct addressing; our slip merges keypairs across layers; no proof imported."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/299",
+      "relationship": "WOTS+C reuse at a hypertree leaf gives verifier-level two-time forgery; our result shows which keys become two-time under the layer slip; no proof imported."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/631",
+      "relationship": "Two-time WOTS+ exposure moments; the forgeable-set law (6) here is the elementary dominance form; no proof imported."
+    }
+  ],
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://csrc.nist.gov/pubs/fips/205/final",
+        "title": "FIPS 205: Stateless Hash-Based Digital Signature Standard",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "Specifies the ADRS layer word and hypertree signing modelled here.",
+        "priority_evidence": "Published NIST standard (August 2024), available before this submission."
+      }
+    ],
+    "discovery_basis": "Searched merged research titles and open and closed PR titles on this track (through #1421, 14 Dec 2026) for layer address, setLayerAddress, cross-layer, layer reuse, layer collision and two-time WOTS; found address injectivity/canonicality (#508, #1022, #1208), layer geometry (#1295) and two-time exposure (#299, #631, #1257), but no omitted-layer-address law. No exhaustive priority claim."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/fips205-hypertree-layer-address-omission.json",
+    "reproduce": "Run pnp check with --lean. SlhLayerAdrs.result bundles spec_layers_distinct, slip_same_msg_iff, upper_keys_two_messages, two_message_iff, counts, key00, forgeable2_iff, fips205_table and forgeable2_witness; axioms are propext, Classical.choice and Quot.sound only."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x318845423d544183fC850B8b5186A5595DD0671F",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Fauzan Hidayatulloh (cruzlxyz) with an AI agent: identified the omitted layer address in FIPS 205 hypertree signing, stated the exact two-message key structure and counts, and wrote and locally kernel-checked the Lean proof.",
+    "agent": {
+      "harness": "grok-bot"
+    }
+  },
+  "limitations": "Abstract model: hash outputs are opaque, FORS public keys and XMSS roots are assumed distinct (no collisions), and the forgery law is the forward-hashing dominance model. The probability that a forger obtains both signatures of a two-message key, and the grinding cost to exploit one, are not formalised. Covers only an omitted layer address, not other ADRS slips or any specific deployed implementation."
+}

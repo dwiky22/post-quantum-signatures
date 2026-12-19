@@ -1,0 +1,77 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "XMSS hot-standby failover lag frontier: zero reuse iff resume offset at least the sync lag, worst reuse plus worst waste exactly the lag bound (formal)",
+  "claim": "For a stateful hash-based signer (XMSS/LMS style) with a hot standby whose synced leaf counter s lags the primary's true next-leaf counter a by at most L (s <= a <= s+L), XmssStandbyFailover.result proves the exact failover frontier for a standby that must commit to a resume offset d (resume at s+d) without learning a. It proves: (1) exact accounting: reuseCount a r = a-r and wasteCount a r = r-a, reuse is zero iff a <= r, waste is zero iff r <= a, at most one of reuse/waste is nonzero, and r+reuse = a+waste = max a r; (2) a zero-reuse guarantee over every a in [s, s+L] holds iff d >= L; worst-case reuse is exactly L-d and worst-case waste is exactly d, both attained (at a = s+L and a = s respectively), so worstReuse + worstWaste >= L always with equality iff d <= L, and d = L is the unique offset that both guarantees zero reuse and keeps worst-case waste at most L, with worst-case waste exactly L; (3) a standby synced every S >= 1 signatures holds syncedCounter S a = S*(a/S), its lag is exactly a % S <= S-1 with S-1 attained, resuming at syncedCounter S a + (S-1) never reuses a leaf and wastes at most S-1 leaves with both waste extremes 0 and S-1 attained, while resuming at the synced counter itself reuses exactly a % S leaves; (4) in a height-H tree with the safe resume point s+L inside the tree, released + wasted + remaining leaves partition the 2^H leaf space exactly, a leaf remains iff s+L < 2^H, and at least R signatures remain after failover iff s+L+R <= 2^H; (5) sharpness at S=8: synced counter 16 at a=23, resuming at 16 reuses exactly 7 leaves, resuming at 23 reuses 0 and wastes 7 at a=16 and 0 at a=23. No signature parameters are in scope, so the FORS predicate and 5-tuple do not apply.",
+  "novelty": "Sweep of 354 open PR titles to research and 609 credited research/submissions slugs on 2026-12-13 found no hot-standby/failover sync-lag frontier (zero hits for standby, failover, lag, takeover or handover in titles/slugs). Nearest neighbours: credited xmss-watermark-rollback-recovery (arbitrary stale-record rollback guarded by a slot-clock watermark and rate cap; no bounded-lag uncertainty set, resume-offset frontier or sync-period waste bound), credited xmss-parallel-lease-watermark-rollback (parallel leases), open PR #1290 xmss-persist-before-release-crash-frontier (single signer's persist/release ordering under crashes; no standby, sync lag or resume offset), open PR #1304 cloned-signer desync frontier (two live clones signing concurrently; here the primary is gone and the standby resumes once), open PR #887 signer-lease fencing (stale holder exclusion, not reuse/waste accounting), and open PR #879 hypertree crash recovery (layer-counter reconstruction from a global index). Slug absent upstream (404 for both submission and artifact paths). This bundle proves the exact reuse/waste frontier, the unique optimal safe resume offset, the sync-period lag bound and the lifetime leaf partition in one kernel-checked statement.",
+  "prior_art": [
+    {
+      "reference": "XMSS/LMS stateful leaf indices, classical (RFC 8391; RFC 8554)",
+      "relationship": "Classical stateful-signer setting where leaf reuse is catastrophic and the counter is the critical state; contribution is the exact bounded-lag standby failover frontier in core Lean."
+    },
+    {
+      "reference": "Hot-standby / primary-backup replication with periodic state sync, classical distributed-systems practice",
+      "relationship": "Classical primary/standby setting with a lagging replica counter; the exact reuse/waste tradeoff for a stateful one-time-leaf signer is formalized here. Not used."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures credited xmss-watermark-rollback-recovery",
+      "relationship": "Arbitrary rollback guarded by watermark/rate cap; no bounded-lag resume-offset frontier or sync-period waste bound. Not used."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures open PR #1290 xmss-persist-before-release-crash-frontier",
+      "relationship": "Single-signer crash ordering and block reservation; no standby sync lag. Not used."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures open PR #1304 cloned XMSS signer desync frontier and PR #887 signer-lease fencing",
+      "relationship": "Concurrent clones / stale lease holders; here the primary has failed and the standby resumes once from a lagging counter. Not used."
+    }
+  ],
+  "research_direction": "XMSS/LMS hot-standby failover: bounded sync lag, exact leaf reuse/waste frontier and remaining lifetime",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://www.rfc-editor.org/rfc/rfc8391",
+        "title": "XMSS: eXtended Merkle Signature Scheme (RFC 8391)",
+        "authors": [
+          "Huelsing",
+          "Butin",
+          "Gazdag",
+          "Rijneveld",
+          "Mohaisen"
+        ],
+        "relationship": "Classical XMSS sequential leaf-index setting; counter state must never roll back.",
+        "priority_evidence": "RFC 8391 published 2018, predates this formalization."
+      },
+      {
+        "reference": "https://www.rfc-editor.org/rfc/rfc8554",
+        "title": "Leighton-Micali Hash-Based Signatures (RFC 8554)",
+        "authors": [
+          "McGrew",
+          "Curcio",
+          "Fluhrer"
+        ],
+        "relationship": "Classical LMS/HSS sequential leaf-index setting, same failover frontier.",
+        "priority_evidence": "RFC 8554 published 2019, predates this formalization."
+      }
+    ],
+    "discovery_basis": "Swept 354 open PR titles to research and 609 credited slugs on 2026-12-13 for standby/failover/lag/takeover/handover/replica/watermark/rollback/crash/fencing/lease/clone/desync; nearest watermark-rollback, persist-before-release, clone-desync, lease-fencing and hypertree-crash-recovery claims checked. Title/slug sweep plus nearest-neighbour claims, not full text of every bundle."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/xmss-hot-standby-failover-lag-frontier.json",
+    "reproduce": "Core-only Lean 4.36.0, imports []: extract artifact source to StandbyFailover.lean and run lean StandbyFailover.lean; #print axioms XmssStandbyFailover.result gives [propext, Classical.choice, Quot.sound]. Then pnp check the submission and hosted preflight on the PR."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x8b9734619fd368721677d4c31520c4b0d9759db2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "Authored bounded-lag hot-standby failover model, exact reuse/waste frontier, sync-period lag and lifetime partition proofs in core Lean; ran novelty sweep and nearest-neighbour checks; compiled locally and checked axioms."
+  },
+  "limitations": "Abstract counter model only: leaves [0, a) are exactly the released set, the primary is assumed permanently gone at failover (a reviving primary or concurrent signing by both parties is the clone/lease problem, outside this model), and the lag bound L must actually hold at failover time, which depends on the sync mechanism delivering every S-th counter value and on the primary not signing past the next sync point before failing. Hash/WOTS/LMS verification, authentication paths and the index range check are outside the model; waste leaves are skipped forever, and repeated failovers each incur their own waste, which this bundle bounds per failover but does not sum over a failover sequence. No claim about any deployed signer's actual standby policy. Novelty sweep was titles/slugs plus nearest claims, not full text of all credited bundles; watermark-rollback, crash-ordering, clone-desync and lease-fencing results are adjacent and disclosed."
+}

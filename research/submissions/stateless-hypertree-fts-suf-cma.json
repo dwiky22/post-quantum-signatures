@@ -1,0 +1,70 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Arbitrary-depth stateless hypertree + few-time signature SUF-CMA composition with exact binomial leaf-load weights (formal)",
+  "claim": "result (Lean 4.36.0, Policy v7, imports Statement.SufCma of leanVM@b813e679, no dependencies) proves an adaptive arbitrary-depth SUF-CMA composition bound for stateless multi-layer certified hypertrees instantiated with a few-time signature scheme at the leaves over the pinned random-permutation SUF-CMA game. For any depth d >= 0, any branching factor b >= 1 ([NeZero b], total leaves M = b^d), any internal layer signature scheme T : Sch SeedT Pk SkT (Fin b × Pk) SigT (with child-index binding baked into T's request type Fin b × Pk) satisfying Win T, Costs T kgT signT, and StronglyUnforgeable T b slackT bitsT, and any bottom few-time signature scheme F : Sch SeedF Pk SkF Msg SigF satisfying Win F, Costs F kgF signF, and StronglyUnforgeable F k (slackF k) (bitsF k) for every per-leaf signing load k, define ht b T F d by d-fold recursion of the single-layer certified tree step (step b T, which generates one T keypair, b independent child subtrees, certifies each child root with T.sign on (c, childPk), signs messages by sampling c uniformly from Fin b and signing with child c, and verifies both the layer certificate and child signature under the fresh winning condition). Then for every adaptive (q, Q)-query adversary A against ht b T F d, Pr[runWithRandomPermutation (forgeryGame (ht b T F d) A) = true] <= bnd d b kgT signT slackT bitsT kgF signF slackF bitsF q Q = (sum_{l < d} b^l) * ((q + Q * signF + (kg - (kgT + b * signT)) + slackT) * 2^(-bitsT)) + sum_{k=0}^Q M * C(Q, k) * M^(-k) * (1 - M^(-1))^(Q - k) * ((q + (Q - k) * signF + (kg - kgF) + slackF k) * 2^(-bitsF k)), where kg = (sum_{l < d} b^l) * (kgT + b * signT) + M * kgF is the full-tree key-generation permutation cost. The reduction incurs one internal security term per internal node (sum_{l < d} b^l), without an additional exponential-in-depth reduction factor, with each T instance queried only b times independent of Q. Its leaf contribution uses exact binomial schedule weights and load-dependent security budgets across k = 0, ..., Q, avoiding a separate birthday-event truncation; whether the resulting bound remains useful beyond the birthday regime depends on the supplied few-time security profile. The proof proceeds by induction on d via a single-layer certified tree reduction (certTreeStep_sufCma, coupling online signing with a pre-sampled dual-log schedule over Fin b) and exact ENNReal Binomial-of-Binomial marginalization (Binomial(Binomial(Q, 1/b), 1/b^d) = Binomial(Q, 1/b^(d+1))).",
+  "novelty": "Checked 2026-12-13 against all post-quantum-signatures PRs (#1 through #1126, open, merged, and closed). Existing credited reductions in Statement.SufCma include independent multi-key security (#532), certificate-chain reductions and their iterability (#578, #678, with #678 establishing cached certification, fixed top signing budget, and iterability; #816 certificate-request injectivity; open #838 cached hybrid-top), single-layer stateful Merkle signatures from one-time keys (#1030), and r = 1 random-index stateless signing with a birthday loss term (#984). Separately, #418 proves a generic binomial hypertree occupancy mixture (and #904/#1117 study load maxima and moments), while open hypertree PRs (#332, #748, #827, #879, #1060, #1066, #1104) study deterministic codecs, size/memory geometry, or concrete leanSPHINCS/WOTS+C/FORS parameters. What is new here is combining these inside the pinned adaptive Statement.SufCma game into an arbitrary-depth, schedule-conditioned recursive security reduction with load-sensitive per-leaf budgets (slackF k, bitsF k) and exact ENNReal Binomial-of-Binomial marginalization, avoiding both per-level coarse bit-loss repackaging and birthday-event truncation.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/SufCma.lean",
+      "relationship": "Defines the pinned random-permutation SUF-CMA game (Scheme, forgeryGame, StronglyUnforgeable, QueryCostAtMost, runWithRandomPermutation) used unchanged in theorem result."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/578",
+      "relationship": "Credited certificate-chain SUF-CMA reduction with explicit iterability. Distinct from our stateless uniform-path scheduling and load-sensitive binomial FTS marginalization."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/678",
+      "relationship": "Credited cached certificate-chain SUF-CMA reduction establishing fixed top signing budget and iterability. Extended here with stateless uniform leaf selection across M = b^d leaves, schedule-conditioned recursive load tracking, and exact binomial-weighted per-load FTS security."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/418",
+      "relationship": "Credited generic binomial hypertree occupancy mixture theorem (alongside load-distribution results #904 and #1117). Here exact Binomial-of-Binomial marginalization is coupled directly to adaptive Statement.SufCma game-hopping reductions."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/984",
+      "relationship": "Credited random-index stateless signing SUF-CMA reduction at r = 1 with birthday loss Q(Q-1)/(2M). Here birthday-event truncation is replaced by exact binomial schedule weights over per-load budgets (slackF k, bitsF k) across arbitrary depth d >= 0."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1030",
+      "relationship": "Credited single-layer stateful Merkle signature SUF-CMA reduction using Keccak authentication paths from one-time keys. Orthogonal to our abstract stateless certified hypertree + FTS reduction."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/532",
+      "relationship": "Credited independent multi-key SUF-CMA reduction (see also #816 and open #838 for certificate-chain infrastructure). Here internal layers are coupled by certificate chains and leaves share a stateless random-index schedule."
+    },
+    {
+      "reference": "D. J. Bernstein et al., The SPHINCS+ Signature Framework (CCS 2019 / FIPS 205) and A. Hulsing et al., Optimal Parameters for XMSS^MT (ARES 2013)",
+      "relationship": "Architectural inspiration for multi-tree hypertree certification and binomial per-leaf load analysis, abstracted here as a generic composition bound in Statement.SufCma."
+    }
+  ],
+  "research_direction": "Arbitrary-depth generic adaptive SUF-CMA composition with schedule-conditioned load budgets and exact binomial marginalization for stateless hypertrees.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/SufCma.lean",
+        "title": "leanVM SUF-CMA game in the random-permutation model (leanVM b813e679)",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Pinned formal security game over which theorem result is stated and proved.",
+        "priority_evidence": "Pinned upstream commit b813e6792f81be77b6b6bef8baae539a0426fe48 (Policy v7 LeanVM library)."
+      }
+    ],
+    "discovery_basis": "Checked all post-quantum-signatures PRs through #1126; combines an inductive schedule-conditioned certified-tree SUF-CMA reduction with exact ENNReal Binomial-of-Binomial marginalization, connecting certificate-chain reductions (#578, #678), random-index signing (#984), and binomial hypertree occupancy mixtures (#418) inside Statement.SufCma."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/stateless-hypertree-fts-suf-cma.json",
+    "reproduce": "pnp check research/submissions/stateless-hypertree-fts-suf-cma.json and Policy v7 isolated Lean verification against leanVM@b813e679 (imports Statement.SufCma, theorem result; axioms restricted to propext, Classical.choice, Quot.sound)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formalized theorem statement, proof architecture, and Lean 4 bundle with AI assistance."
+  },
+  "limitations": "Classical random-permutation model (Statement.SufCma) only. This is an abstract composition theorem, not an instantiation or security proof of SPHINCS+, FIPS 205, leanSPHINCS, or leanXMSS. Component correctness and signing success are not assumed or proved. Win requires freshness to suffice on every transcript (excluding stateful indexed winning predicates such as pinned leanXMSS's no-index-reuse condition directly). The leaf security profile (slackF k, bitsF k) is assumed for all loads k; the resulting bound need not be tight or nontrivial for every parameter choice, and for an adversary making fewer than Q requests the binomial weights describe the padded pre-sampled schedule. Verification checks certificates root-to-leaf rather than Merkle root reconstruction; ht uses uniform branching b >= 1 and one internal scheme T across all d layers, key generation precomputes all certificates and leaf keys, and signing draws uniform game coins rather than PRF/FORS message-derived indices. Concrete signature benchmark tuple fields (signature size, verification/signing/keygen concrete costs, FORS parameters) are not applicable to this abstract reduction, and the signing-query budget q_s = Q is arbitrary."
+}

@@ -1,0 +1,50 @@
+{
+  "attribution": {
+    "contributions": "Wrote the Lean formalization of the exact first/second moments and variance numerator for the number of distinct leaves used by q stateless hash-based signatures over M leaves, by hit-indicator double counting.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x33455e66A9072A680c89c99fd6B466dCA124120e"
+  },
+  "claim": "StatelessLeafReuse.distinct_leaf_moments. Let M>=2 be the number of leaves (M=2^h for a height-h XMSS/SPHINCS tree) and q the number of stateless signatures, with leaf-index tuple x : Fin q -> Fin M ranging over all M^q tuples (uniform independent indices), and D x = number of distinct leaves used. Then exactly: sum_x D x = M*(M^q-(M-1)^q); sum_x (D x)^2 = M*(M^q-(M-1)^q) + M*(M-1)*(M^q-2*(M-1)^q+(M-2)^q); and the exact variance numerator M^q * sum_x (D x)^2 - (sum_x D x)^2 = M*(M^q*(M-1)^q + M^q*(M-2)^q*(M-1) - M*((M-1)^q)^2), so Var(D) is that quantity divided by M^(2q). Leaf reuse is the event D x < q; these identities give its exact mean/variance control for every M and q with no asymptotics.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/stateless-leaf-reuse-moments.json",
+    "kind": "formal",
+    "reproduce": "Run pnp check research/submissions/stateless-leaf-reuse-moments.json --lean under Policy v7. Select StatelessLeafReuse.distinct_leaf_moments; its conjuncts are the exact first moment, second moment, and variance numerator summed over all index tuples."
+  },
+  "kind": "lemma",
+  "limitations": "Uniform independent leaf indices over M>=2 leaves; the identities are exact integer sums over all M^q index tuples, with Var(D) obtained by dividing the stated numerator by M^(2q). Correlated or grinding-biased index selection is not modelled.",
+  "novelty": "Credited/open neighbours treat PORS+FP distinct ancestors of k distinct revealed leaves inside one tree, FORS occupancy/exposure, and WOTS digit moments. None gives the exact first and second moments plus variance numerator of the distinct-leaf count D over q stateless signatures sampled with replacement from M leaves, for all M>=2 and q, in division-free integer form. The proof is hit-indicator double counting with the exact avoidance count (M-s)^q for s forbidden leaves.",
+  "prior_art": [
+    {
+      "reference": "PORS+FP distinct ancestors at every level: exact mean, second factorial moment, and support (this track, PR 993)",
+      "relationship": "Counts distinct ancestors of distinct revealed leaves within one PORS tree; the present result counts distinct leaf indices themselves over q stateless signatures with replacement, including reuse collisions."
+    },
+    {
+      "reference": "leansphincs-disjoint-fors-occupancy / pors-ancestor-occupancy-moments (credited on this track)",
+      "relationship": "Occupancy moments for FORS/PORS ancestor sets; not the distinct-leaf-index moments over repeated stateless signing."
+    },
+    {
+      "reference": "wotsc-digit-sum-moment-law / wotsc-higher-moment-law (credited on this track)",
+      "relationship": "Moments of WOTS+C digit sums on constant-sum layers; unrelated random variable."
+    }
+  ],
+  "problem": "post-quantum-signatures",
+  "provenance": {
+    "discovery_basis": "Searched credited submission names and open PR titles on post-quantum-signatures plus GitHub issue search for distinct leaf moments and leaf reuse variance. Nearest neighbours: PORS distinct ancestors PR 993, credited FORS/PORS occupancy moments, WOTS+C digit moments. No exact distinct-leaf-index moment/variance law over q stateless signatures was found. Search is not exhaustive.",
+    "mode": "integration",
+    "sources": [
+      {
+        "authors": [
+          "Wikipedia contributors"
+        ],
+        "priority_evidence": "Classical background; no priority claimed for hash-based signatures.",
+        "reference": "https://en.wikipedia.org/wiki/SPHINCS",
+        "relationship": "Background on stateless hash-based signatures; the moment identities are proved here from first principles by indicator double counting.",
+        "title": "SPHINCS"
+      }
+    ]
+  },
+  "research_direction": "Stateless hash-based signing: exact leaf-reuse (distinct-leaf) moment law",
+  "schema_version": 3,
+  "title": "Exact distinct-leaf moments and variance numerator for q stateless hash-based signatures over M leaves (formal)"
+}

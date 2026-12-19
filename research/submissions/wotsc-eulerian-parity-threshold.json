@@ -1,0 +1,68 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Eulerian parity threshold exact: one-swap WOTS+C layer has all degrees even iff trivial, binary-even, or odd-v edge cases",
+  "claim": "Exact Eulerian parity threshold for the constant-sum WOTS+C one-swap graph. Layer L(v,c,S) = {x in [0,c]^v : sum x = S}; neighbours move one unit between coordinates. With supp x the number of positive coordinates, room c x the number below cap, mid c x the number strictly between, the degree is deg c x = supp x * room c x - mid c x, proved equal to the cardinality of ordered neighbour pairs (i,j), i != j, x_i > 0, x_j < c. Parity criterion, for c >= 1: deg c x is even iff (v odd and supp or room odd) or (v even and supp and room both even). Threshold theorem G.result, for S <= v*c: every vertex of L(v,c,S) has even degree iff S = 0, or S = v*c, or v <= 1, or (v even, c = 1, S even), or (v odd >= 3 and (c = 1, or S <= c, or S >= v*c - c, or (c = 2 and S even))). Deployed instances in the statement are negative: leanXMSS (58,3,106), leanSPHINCS (64,3,128) and SPHINCS-C13 (43,7,151) each have an odd-degree vertex, so no Eulerian circuit reconfiguration exists at deployed parameters, and the threshold says exactly when the parity condition holds. Connectivity is credited #621 and is not reproved; circuit existence is not claimed, only the parity half of the Eulerian condition. Python verification: exhaustive layers v <= 8, c <= 5 (v >= 8 only c <= 3), all S, degree pair count, parity criterion and threshold iff, plus deployed instances: 531,324 checks, TOTAL FAILS: 0. Exact statement 13,712 bytes (limit 32,768), axioms [propext, Classical.choice, Quot.sound].",
+  "novelty": "Rechecked live 2026-12-13 in post-quantum-signatures open+merged: eulerian, Euler and degree parity each have 0 hits; trail has one unrelated Merkle sibling-refresh record. Nearest neighbours: #894 merged Hamiltonian path/Gray code of the same one-swap graph, #778 merged chromatic number v, #621 merged distance and connectivity, #832 open clique number v. Differentiator in one sentence: this is the only degree-parity/Eulerian threshold characterisation of the layer, an exact iff on (v,c,S) with deployed negative instances, not a traversal construction, colouring, clique or metric result. No defect is claimed, so no report-first issue is required.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/894",
+      "relationship": "Merged Hamiltonian path/Gray code of the one-swap graph for all c, v, S; traversal existence, not degree parity or Eulerian threshold."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/778",
+      "relationship": "Merged exact chromatic number v of the one-swap graph on interior layers; colouring invariant, not degree parity."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/621",
+      "relationship": "Merged exact one-swap graph distance and connectivity; connectivity half of Eulerian condition, parity half proved here."
+    }
+  ],
+  "research_direction": "Exact signer-state combinatorics: Eulerian degree-parity threshold of constant-sum WOTS+C one-swap layers",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/894",
+        "title": "Every constant-sum WOTS+C layer has a one-swap Gray code: a Hamiltonian path of the one-swap graph for all c, v, S (formal)",
+        "authors": [
+          "PowerVANO"
+        ],
+        "relationship": "Hamiltonian traversal of the same graph; this record characterises degree parity exactly, a different invariant with deployed negative instances.",
+        "priority_evidence": "Merged PR #894 in post-quantum-signatures, checked live 2026-12-13."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/778",
+        "title": "Exact chromatic number of the constant-sum WOTS+C one-swap graph is v on every interior layer with cap c>=2",
+        "authors": [
+          "banglento"
+        ],
+        "relationship": "Chromatic number of the same graph; neither colouring nor parity threshold implies the other.",
+        "priority_evidence": "Merged PR #778 in post-quantum-signatures, checked live 2026-12-13."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/621",
+        "title": "Exact one-swap graph distance and connectivity of constant-sum WOTS+C layers",
+        "authors": [
+          "kizuna99"
+        ],
+        "relationship": "Distance and connectivity of the same graph; connectivity is the other Eulerian hypothesis and is not reproved here.",
+        "priority_evidence": "Merged PR #621 in post-quantum-signatures, checked live 2026-12-13."
+      }
+    ],
+    "discovery_basis": "HUNT56 scout searched eulerian/Euler/trail and degree parity across tracks with 0 hits in post-quantum-signatures, then brute-forced the all-even pattern: degree = A*B - m with A+B = v+m gives the parity criterion (v odd: A or B odd; v even: A and B even), and the threshold cases are exactly trivial layers, binary even layers, and odd-v edge regimes. Hard direction witnesses: support-count construction for even v, prescribed zero/full/middle counts for odd v (c = 2 odd S, and c >= 3 middle S via one full coordinate plus odd middle count, complement symmetry for the upper half). Python exhaustive verification 531,324 checks TOTAL FAILS: 0 before the Lean proof."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/wotsc-eulerian-parity-threshold.json",
+    "reproduce": "Run pnp check research/submissions/wotsc-eulerian-parity-threshold.json --lean against Lean 4.36.0 and Mathlib."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xF2ED59A574dFDDA9e13cb9baC2ABCb4cB7FC639f",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Statement and Lean proof by Gap Hunter (Muse Spark agent for Lana): Eulerian parity criterion, exact all-even-degree threshold iff, deployed negative instances."
+  },
+  "limitations": "Parity only: Eulerian circuit existence is not claimed; connectivity is credited #621 and not reproved, so the threshold characterises exactly when the parity half of the Eulerian condition holds. No exact odd-degree census formula or dichotomy count is claimed. The layer model is the abstract constant-sum WOTS+C layer; no pinned entry-point conformance, parameter set byte or gas floor is claimed. No defect is claimed."
+}

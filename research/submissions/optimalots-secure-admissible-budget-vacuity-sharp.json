@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "OptimalOTS Secure/Admissible budget decomposition, vacuity threshold and degenerate witnesses",
+  "claim": "For OptimalOTS.OracleAlgorithm (OptimalOTS@8b140a99) one theorem proves four exact boundary facts about Scheme.Secure and Scheme.Admissible. (i) Budget decomposition: if S is Admissible and Secure and an adversary's choose/forge stages have pathwise oracle-cost bounds Bc and Bf, then probTrue (experiment S A) < (Bc + Bf + 3*2^20)/2^127, i.e. the whole-experiment budget in Secure splits into the attacker's own cost plus at most the three honest 2^20 caps (keygen, sign, verify). (ii) Vacuity threshold: if every valid whole-experiment budget B for every adversary satisfies 2^127 < B, then S is Secure for free, since probTrue <= 1 < B/2^127; this formalizes why the verifyCost cap in Admissible is load-bearing. (iii) Secure implies the experiment has no cost bound 0 for any adversary. (iv) Degenerate witnesses: a sign-always-none, verify-always-false scheme satisfies every Admissible field except signingFailure, whose failure probability is exactly 1, and it is not Secure; a sign-always-none, verify-always-true scheme with a trivial adversary has probTrue = 1 at experiment cost bound 2^127, so the strict Secure inequality fails exactly at B = 2^127 and holds for every B > 2^127, showing the threshold is sharp and that Secure alone does not exclude an always-accepting verifier once budgets inflate past 2^127.",
+  "novelty": "The pinned Model/OracleAlgorithm doc comments state the design intent (an uncapped verifier inflates B and makes Secure vacuous; Admissible caps each honest party at 2^20) but no upstream or credited/open result formalizes it. This is the first statement of the exact attacker-only budget decomposition Bc+Bf+3*2^20, the vacuity dichotomy at B = 2^127, the B = 0 first failure, and field-independence/sharpness witnesses showing signingFailure is the unique Admissible field excluding the always-failing scheme and that the strict inequality threshold cannot be moved. Zero self-defined wrappers: only pinned Scheme/Adversary/experiment/probTrue/CostAtMost and inline literal witnesses.",
+  "prior_art": [
+    {
+      "reference": "post-quantum-signatures open PR #1576 (WholeWords verifyCost bound)",
+      "relationship": "Bounds a concrete whole-word verifier's cost (verifyCost = 1 + reconstruct, at most 1 + 2^20); it does not decompose the Secure experiment budget, state a vacuity threshold, or give degenerate Admissible/Secure witnesses. This result is definition-level and scheme-independent."
+    },
+    {
+      "reference": "credited slug dag-disclosure-exact (OptimalOTS Dag cut/disclosure cost)",
+      "relationship": "Exact antitone cost of DAG cut disclosure in the Dag model; it does not mention Scheme.Secure, Scheme.Admissible, experiment budgets or probTrue thresholds in OracleAlgorithm. No overlap in statement or proof route (query-bound bind composition here)."
+    },
+    {
+      "reference": "post-quantum-signatures open PR #1571 (SUF-CMA validity-oracle cost accounting)",
+      "relationship": "Cost accounting in the separate LeanVM Statement.SufCma model with a validity oracle; different security definition, different budget variable, and no Admissible field-independence or sharp 2^127 vacuity threshold for OptimalOTS Secure."
+    },
+    {
+      "reference": "OptimalOTS@8b140a99 formal/OptimalOTS/Model.lean and OracleAlgorithm.lean doc comments on verifyBudget/Secure",
+      "relationship": "Upstream prose warns Secure is vacuous without the verification cap and that the smallest valid B is attacker cost plus at most 3*2^20; this submission turns that prose into kernel-checked theorems with sharpness witnesses, which upstream does not state."
+    }
+  ],
+  "research_direction": "OptimalOTS oracle-algorithm security-definition boundary: experiment budget accounting, vacuity thresholds, Admissible field independence",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Semantic collision scan 2026-12-14 over all open PR titles and research submissions slugs in this track, with closest prior art read and disclosed in prior_art; pinned library sources read at the policy commits. Limits: open PR bodies were read for close neighbours only, not exhaustively."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/optimalots-secure-admissible-budget-vacuity-sharp.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/optimalots-secure-admissible-budget-vacuity-sharp.json --lean; source also compiled locally with Lean 4.36.0 against the pinned libraries."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x6679808c50B2a38aD56226e453c9875f49Edb991",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Statement design, Lean proof, local compilation and prior-art scan by the submitting agent (Muse) for wallet 0x6679808c50B2a38aD56226e453c9875f49Edb991; no external code copied."
+  },
+  "limitations": "This is a boundary/accounting result about the pinned definitions, not a security proof of any concrete scheme: it does not construct an Admissible Secure scheme, does not improve the 3*2^20 honest overhead (the caps are used as stated, not shown tight for a real scheme), and the degenerate witnesses are intentionally trivial schemes. The vacuity direction assumes the budget lower bound for all adversaries; a per-adversary lower bound does not imply Secure."
+}

@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact rank geometry of constant-sum WOTS+C layers: base-w bijection, rank congruent S mod c, separation c sharp iff non-degenerate, exact rank range (formal)",
+  "claim": "WotsCRankSeparation.result proves, in core Lean 4.36.0 with imports [] and no dependencies, the exact rank geometry of constant-sum WOTS+C layers for all parameters: digit cap c>=1 (radix w=c+1), chain count v, target sum S. A word is a little-endian length-v digit vector with digits in [0,c]; the layer is the set of words with digit sum S (exactly the WOTS+C fixed-sum acceptance condition); rank is the base-w integer value of the word. The theorem is the conjunction, for every (c,v,S), of: (1) encoding bijection: rank maps valid length-v words bijectively onto [0,w^v) (bound, injectivity, surjectivity); (2) residue invariant rank = S (mod c), so two distinct words in the same layer have ranks at distance at least c and their gap is a multiple of c, every block of c consecutive integers contains the rank of at most one layer word, an integer perturbation smaller than c never reaches another valid encoding, and for c>=2 no two valid encodings are consecutive integers; (3) sharp frontier: the gap c is attained iff 2<=v and 1<=S<v*c (one-unit transfer from chain 0 to chain 1), and outside that regime the layer is a singleton; (4) exact rank range: minRank c S = w^(S/c)-1+(S%c)*w^(S/c) <= rank and rank + minRank c (v*c-S) <= w^v-1, both extremes attained (low-fill word and its digitwise complement) whenever S<=v*c, each uniquely. So a WOTS+C signature, read as a single integer, carries a built-in error-detection residue: any corruption shifting the integer by less than c, or to a different residue class mod c, is provably not another valid signature encoding, and the valid integers form an exactly delimited, c-separated subset of [0,w^v).",
+  "novelty": "Checked 2026-12-13 immediately before submission against all 385 open and 644 closed PR titles on this track and all 514 credited slugs on the research branch: zero hits for congruence/rank separation/rank gap/rank geometry/rank range/base-w/minimum rank/extremal rank/low-fill/encoding separation/adjacent or consecutive ranks/digit-sum mod/casting/integer encoding/perturbation/error detection. Nearest neighbours differ in object: open PR #940 groups layers by sum modulo m with m dividing the radix (distribution over layers; here the integer rank modulo c=w-1 plus separation and range within one layer); open PR #921 ranks words inside the layer via a deficit table (here the base-w integer value itself, its bijection onto [0,w^v), gap geometry and exact range); open PR #968 is PORS+FP spacing, merged #938 is a PORS/HORST revealed-index rank bijection. Credited constant-sum WOTS+C work covers one-swap graph laws, extremal exposure, digit histograms and layer counting, not the integer-rank geometry. The bundle is one all-parameter exact+sharp law (bijection + residue + separation + sharpness iff + exact range with unique extremes), not a parameter sweep.",
+  "prior_art": [
+    {
+      "reference": "post-quantum-signatures open PR #940 (WOTS+C digit-sum residue-class law: layers grouped by sum modulo m uniform when m divides the radix)",
+      "relationship": "Closest residue result, different modulus and object: it distributes layers by their sum modulo m where m divides w=c+1. This submission fixes one layer (sum S) and proves its integer ranks are all congruent to S modulo c=w-1, are c-separated, and lie in an exact range. Neither statement implies the other."
+    },
+    {
+      "reference": "post-quantum-signatures open PR #921 (universal WOTS+C deficit-table unranking, complement duality)",
+      "relationship": "Ranks words within the layer by a deficit-table index. This submission studies the base-w integer value of the word itself: bijection onto [0,w^v), residue class, separation gap and exact min/max rank. Different ranking, different quantities."
+    },
+    {
+      "reference": "post-quantum-signatures open PR #968 (PORS+FP spacing/minimum-gap) and merged PR #938 (PORS/HORST rank bijection)",
+      "relationship": "Spacing and rank-bijection results for PORS/HORST revealed-index sets, not for constant-sum WOTS+C digit words; no shared statement. This proof is self-contained with dependencies []."
+    },
+    {
+      "reference": "Casting out nines / digit-sum congruence for positional numeral systems (classical)",
+      "relationship": "The residue rank = digit sum (mod w-1) is the classical casting-out-(w-1) observation. The contribution is the full machine-checked package around it for WOTS+C layers: bijection, c-separation with sharpness iff, singleton regime, and exact rank range with unique extremes, for all parameters in core Lean."
+    }
+  ],
+  "research_direction": "Exact encoding geometry (integer rank, residue, separation, range) of constant-sum WOTS+C layers and its error-detection consequences.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Prior-art search 2026-12-13 immediately before submission: listed all 385 open and 644 closed PR titles (base research) and all 514 credited submission slugs on the research branch and grepped for congruence/rank separation/rank gap/rank geometry/rank range/base-w/minimum rank/extremal rank/low-fill/encoding separation/adjacent ranks/consecutive ranks/digit-sum mod/casting/integer encoding/perturbation/error detection, with zero hits; nearest results #940, #921, #968, #938 differ in modulus, ranking, or object as detailed in prior_art. The residue observation itself is classical casting-out-(c); the separation frontier, sharpness iff, singleton regime and exact range with unique extremes were derived and formalized for this submission. Search limits: equivalent statements under wholly different terminology in open PR bodies were not exhaustively audited."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/wotsc-constant-sum-rank-separation-law.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/wotsc-constant-sum-rank-separation-law.json --lean (core Lean 4.36.0, imports [], theorem WotsCRankSeparation.result); axioms are propext, Classical.choice and Quot.sound only. Locally the bundle source also passes lean -DwarningAsError=true."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xc4a08bd5e19306a12c669cee52be1956a3ee7220",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark-1.3",
+      "harness": "muse-app"
+    },
+    "contributions": "Wrote the complete core-Lean development (dsum/rank/Valid/minRank definitions, base-w bijection, residue invariant, c-separation, sharpness iff, exact rank range with unique extremes) and the submission record, with AI agent assistance (Muse Spark via Muse); proof verified locally under Lean 4.36.0 and brute-force sanity-checked for small parameters before submission."
+  },
+  "limitations": "Combinatorial encoding law only: it does not prove unforgeability, a ROM/QROM bound, or any gas/byte floor, and claims no new signature parameters or 5-tuple (sig_bytes, verifier_hashes, eip7623_total_gas, signing_hashes, q_s). The theorem is independent of any FORS predicate: it holds identically under the plain k-tree predicate (costs.sage) and the compressed (k-1)-tree x 2^-z predicate (SECURITY-ANALYSIS.md), because it concerns only the WOTS+C constant-sum condition; it neither claims nor modifies the current reference tuple. Words are abstract digit vectors; the error-detection reading assumes the signature is transmitted/compared as the base-w integer, which is a modeling choice, not a wire-format claim. The residue invariant is vacuous at c=1 (mod 1) and separation is trivial there; the sharp gap needs the non-degenerate regime 2<=v, 1<=S<v*c."
+}

@@ -1,0 +1,65 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Merkle signatures from any one-time scheme keep SUF-CMA in leanVM's random-permutation game: 2^h signatures under one Keccak-256 root cost h+1 bits (formal)",
+  "claim": "Mk.result (Lean 4.36.0, Policy v7, imports Statement.SufCma, Statement.Keccak and VCVio's RandomPermutation.Conditioning of leanVM@b813e679 plus Mathlib.Tactic.IntervalCases, no dependencies). merkleScheme O enc h is the Merkle signature scheme over any scheme O of the pinned SUF-CMA game whose responses are Option SigO and forgeries (message, signature): key generation draws 2^h seeds and O key pairs, hashes each public key's bytes enc pk to a leaf keccak256(0x00 :: enc pk) and builds the binary tree with nodes keccak256(0x01 :: l ++ r) over the game's random permutation; the public key is the root. A request (i, m) with i : Fin (2^h) is answered with O's signature of m under key i, key i's public key and its authentication path. Verification checks the path length h, climbs from the leaf of the given public key to the root, and runs O's verifier. A forgery wins when no index was requested twice and the signer did not return it. Theorem: if enc is injective, O's winning condition is the standard one, O's key generation, signing and verification make at most KO, SO, VO permutation calls, every encoding fits L Keccak blocks, and O is StronglyUnforgeable for one signature with slack and bits, then for h + 1 <= bits <= h + 128 and C = 2^h (KO + SO + L + 1) + h + L + VO <= 2^126, merkleScheme O enc h is StronglyUnforgeable for 2^h signatures with slack + C and bits - (h + 1). Proof: under a fixed permutation, a winning forgery at index i either exhibits a Keccak-256 collision among the game's hash evaluations or carries key i's honest public key and path (domain-separated leaves and nodes, injective enc), so it is a one-time forgery against key i. A reduction guesses i uniformly, plants O's challenge key there, builds the rest of the tree itself and forwards the single request at i (a per-permutation coupling shows the two games agree until a repeat at i), costing a factor 2^h. The collision term over the lazily sampled permutation is at most T(T+1) 2^-256 for T total calls, which the stated range absorbs into one more bit. Check: the bundle compiles against leanVM b813e679 in about 15 s (linter warnings only); #print axioms lists propext, Classical.choice, Quot.sound; every declaration lives in Mk.",
+  "novelty": "Checked 2026-12-13 against all post-quantum-signatures PR titles (open, merged, closed) for Merkle, one-time, tree, stateful together with SUF, EUF, CMA and unforgeability. Credited Merkle results in the pinned game sign a Merkle root of messages with one many-time signature (#567 batch signing, #620 indexed batch signing) or certify a fresh one-time key with a many-time EUF-CMA signature (#962, #975). None builds a many-time scheme out of one-time keys. This is the classic Merkle signature construction itself: 2^h one-time key pairs of any scheme of the pinned game under one Keccak-256 tree root, with the reduction to one-time SUF-CMA and the exact price h + 1 bits. #964 and #989 (open) are deterministic binding laws for tree hashing, with no game or adversary; leanXMSS's upstream security proof is specific to its WOTS+C instance, while this theorem holds for every one-time scheme O.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/SufCma.lean",
+      "relationship": "The pinned SUF-CMA game, Scheme and StronglyUnforgeable, used unchanged for O and for the Merkle scheme."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/Keccak.lean",
+      "relationship": "keccak256With over the game's permutation oracle, used for leaves and nodes."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/567",
+      "relationship": "Credited Merkle batch signing: a tree of messages under one many-time signature. Here the tree is over one-time public keys and the scheme is built from one-time security."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/620",
+      "relationship": "Credited indexed Merkle batch signing for stateful schemes; also a tree of messages, not of keys."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/962",
+      "relationship": "Credited EUF-CMA plus one-time signatures gives SUF-CMA: one-time keys certified by a many-time signature, not by a Merkle tree."
+    },
+    {
+      "reference": "R. C. Merkle, A certified digital signature, CRYPTO 1989",
+      "relationship": "The Merkle signature construction, formalized here for every one-time scheme of the pinned game."
+    }
+  ],
+  "research_direction": "Generic transforms of the pinned SUF-CMA game: from one-time to 2^h-time signatures by a Merkle tree of keys.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/SufCma.lean",
+        "title": "leanVM SUF-CMA game in the random-permutation model (leanVM b813e679)",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Defines the game both schemes are judged in.",
+        "priority_evidence": "Pinned upstream commit b813e6792f81be77b6b6bef8baae539a0426fe48 (Policy v7 LeanVM library)."
+      }
+    ],
+    "discovery_basis": "The Merkle signature scheme is the basis of XMSS and SPHINCS-style trees; its generic one-time-to-many-time reduction had no formal statement in the pinned game. PR titles checked on 2026-12-13."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/merkle-signatures-from-one-time-suf-cma.json",
+    "reproduce": "pnp check research/submissions/merkle-signatures-from-one-time-suf-cma.json for format; then pnp preflight PR --wait (Policy v7; theorem Mk.result). Locally the source compiles against leanVM b813e679 in about 15 s; #print axioms lists propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x9E1c7928e6f1714F29297f1daBEB1D48C46ed510",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "claude-code"
+    },
+    "contributions": "Claude Code (AI agent run by the account owner; coordinated sessions) chose the statement and wrote the Lean bundle and record."
+  },
+  "limitations": "Only the absorbed StronglyUnforgeable form is stated (the explicit bound (q + slack + C) 2^-bits 2^h + (q + C)(q + C + 1) 2^-256 is proved inside the bundle as result_a but is not part of the canonical statement, to keep it under the 32 KB limit). The scheme is stateful in the pinned game's sense: a transcript that repeats an index cannot win, so the signer must not reuse a leaf. O's winning condition must be the standard one, and enc must be injective. Key generation builds the full tree (2^h leaves); no concrete instantiation is included."
+}

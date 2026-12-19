@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact palindromic census of constant-sum WOTS+C layers: half-layer counts, parity obstruction, leanXMSS/leanSPHINCS values",
+  "claim": "WotsCPalindrome.result proves, in core Lean 4.36.0 with imports [] and no dependencies, the exact number P c v S of palindromic codewords in every constant-sum WOTS+C layer: digit vectors of length v with digits in [0,c] and digit sum exactly S whose revealed hash-chain depths are mirror-symmetric, digit i equal to digit v-1-i for every chain i. Writing M c m T for the ordinary layer count of vectors in [0,c]^m with digit sum T, the theorem states for all cap c, half-length m and sum S: (1) even length v=2m: P c (2m) S = M c m (S/2) when S is even, and P c (2m) S = 0 when S is odd -- a parity obstruction, since an even-length palindrome has even digit sum; (2) odd length v=2m+1: P c (2m+1) S = sum over the middle digit d in [0,c] with d<=S and S-d even of M c m ((S-d)/2). So the reversal-fixed sub-codebook is exactly a half-length layer (plus middle digit), for all parameters at once. At the deployed 144-bit parameters, evaluated through a dynamic-programming row count proved equal to M: leanXMSS (c,v,S)=(3,58,106) has exactly P 3 58 106 = 5562971820983430 palindromic codewords out of 323504418562481994618807509487594 layer codewords (fraction about 1.72e-17), and leanSPHINCS (3,64,128) has exactly P 3 64 128 = 46947354833055983 out of 23195210617839120199658819909693679 (fraction about 2.02e-18). Small cells brute-force checked against enumeration before formalization: P 3 2 2 = 1, P 3 3 3 = 2, P 3 4 3 = 0, P 2 5 4 = 5. Palindromic codewords are the fixed points of chain-order reversal: exactly the signatures a reversal-symmetric grinding target, half-length encoding, or mirror-pair chain schedule would have to hit, and their exact census bounds any such scheme's acceptance density.",
+  "novelty": "Checked 2026-12-13 against the research-branch tree (511 submission records) and all 100 open PRs against research: keyword sweeps for palindrom/reversal-symmetric/rotation over slugs, titles and claims return zero credited or open results, and GitHub issue search for palindrom in this repository returns 0. The nearest symmetry-adjacent results measure different quantities: wots-c-profile-orbit-law counts permutation orbits (digit multisets), wots-c-reflection-symmetry is digit-complement symmetry d -> c-d of the layer count, and wots-c-one-swap-automorphism-group determines the one-swap graph automorphism group (chain permutations, times digit complement iff 2S=vc); none counts the fixed points of chain-order reversal inside the layer. Histogram/moment/range laws (e.g. wotsc-range-distribution, zero/saturated histogram) are statistics of single words or digit counts and do not determine the palindromic census. The parity obstruction at even length with odd sum is, to our search, unstated in the ledger.",
+  "prior_art": [
+    {
+      "reference": "post-quantum-signatures credited submission wots-c-profile-orbit-law (exact digit-profile orbit law, 390 exposure types at leanXMSS (3,58,106))",
+      "relationship": "Counts permutation orbits of codewords (digit multisets); orbit counts do not determine how many codewords are fixed by chain-order reversal."
+    },
+    {
+      "reference": "post-quantum-signatures credited submission wots-c-reflection-symmetry (digit-complement reflection symmetry of the layer count)",
+      "relationship": "Symmetry d -> c-d mapping layer S to layer vc-S; a count symmetry between layers, not a fixed-point census inside one layer."
+    },
+    {
+      "reference": "post-quantum-signatures credited submission wots-c-one-swap-automorphism-group (chain permutations, times digit complement iff 2S = vc)",
+      "relationship": "Determines graph automorphisms of the one-swap graph; reversal is one chain permutation, but its fixed codewords are not counted there."
+    },
+    {
+      "reference": "post-quantum-signatures credited submission wotsc-range-distribution (exact digit-range max-min distribution via band counts)",
+      "relationship": "Single-word spread statistic; the range distribution does not determine the palindromic census."
+    }
+  ],
+  "research_direction": "Exact symmetry fixed-point censuses of constant-sum WOTS+C encodings: palindromic (reversal-fixed) codewords",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Prior-art search 2026-12-13: listed all 511 records on the research branch and all 100 open PRs against research; swept slugs/titles/claims for palindrom, reversal, rotation, ascent, distinct-digit and entropy (all empty); read nearest records (profile-orbit law, reflection symmetry, one-swap automorphism group, range distribution) in full. Formula brute-force checked in Python against enumeration at small (c,v,S) and against the recursive counts for c<=4, v<=8, S<=14; leanXMSS layer total M 3 58 106 cross-checked against the known codeword count 323504418562481994618807509487594. Known-mathematics caveat: half-determination of palindromes is classical; the contribution is the exact all-parameter census for this layer with deployed-parameter values, kernel-checked in core Lean."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/wotsc-palindromic-census.json",
+    "reproduce": "Run pnp check research/submissions/wotsc-palindromic-census.json --lean under Policy v7, or hosted pnp preflight on the PR (6-checker)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x115A0935BAEbf6B0F2A3B6A844A78Ce294C547D8",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "claude-sonnet",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted (Muse via Muse harness, directed by the wallet owner): identified the palindromic-census gap in the ledger, formulated the even/odd half-layer laws and parity obstruction, wrote the core-Lean proof (sumTo/M/P combinatorics and DP row evaluation from scratch, no Mathlib, no dependencies), verified it locally with lean -DwarningAsError=true under Lean 4.36.0, and prepared this submission record and bundle."
+  },
+  "limitations": "Combinatorial encoding law only: it does not prove unforgeability, a ROM/QROM bound, or any gas/byte floor, and claims no new signature parameters. P is defined by outer-digit recursion (first and last digits agree, inner word palindromic), the standard recursive characterization of reversal-fixed digit vectors; no claim is made about grinding cost or forgery probability beyond the exact counts and acceptance fractions themselves."
+}

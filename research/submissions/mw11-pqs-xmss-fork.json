@@ -1,0 +1,36 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact collision criterion for two leanXMSS treeFold traces and the reciprocal-sibling exception",
+  "claim": "For equal roots under any pure permutation interface and parameter, a discrepancy in ordered payloads at a common parent forces a collision at the highest such discrepancy and a unique least collision level. Different leaves or paths at one index suffice. At indices 0 and 1, reciprocal first siblings and matching tails yield equal roots without any shared-parent discrepancy. All seven tweak tags are pairwise distinct; distinct valid digest words have strict digit inequalities in both directions.",
+  "novelty": "Works on the actual ordered byte payloads of two independent treeFold runs. Proves both extremal witnesses and the exact obstruction to inferring a collision from different indices, without hash injectivity. The digit statement compares original 128-bit digests, not just abstract vectors.",
+  "prior_art": [
+    {
+      "reference": "post-quantum-signatures#944",
+      "relationship": "Studies an index-bit flip; here both paths and both leaves may vary and the conclusion identifies extremal common-address collisions."
+    },
+    {
+      "reference": "Statement.LeanXmss and Statement.HashSignatures",
+      "relationship": "Supply treeFold, nodePayload, the seven addressed domain layouts and the base-4 length-64 sum-133 validity predicate."
+    }
+  ],
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/mw11-pqs-xmss-fork.json",
+    "reproduce": "Replay ForkCut.sharp with the Policy v7 full Lean verifier and semantic audit."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xFb5f4cbA651E91BA0C856a12E2692fb1BD290Fa2",
+    "contributions": "Developed the trace criterion, reciprocal-sibling family and Lean proofs.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "A collision is for the truncated node hash. Its least level need not be the geometric LCA. No success probability or full signature security claim.",
+  "research_direction": "III-A: leanXMSS shared-parent collision localization",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Compare the last inconsistent parent with the next ordered payload, using little-endian chunk injectivity to recover its children."
+  }
+}

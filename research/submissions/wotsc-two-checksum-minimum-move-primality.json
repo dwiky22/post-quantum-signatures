@@ -1,0 +1,67 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Minimum move in a two-checksum WOTS+C fiber is decided by primality of the chain count: two transfers at composite 58/64, three at prime 43",
+  "claim": "Theorem TwoChecksumMove.result. Words are digit vectors on chains 0..v-1 with digits in [0,c] and digit sum S; W1(x)=sum i*x_i and W2(x)=sum i^2*x_i in ZMod v, the two-checksum fiber model of pr-869/pr-936. A k-transfer move moves one unit on k chains up and k (disjoint) chains down. Proved: (1) no one-transfer move ever stays in a fiber; (2) at odd prime chain count p no two-transfer move stays in any fiber, because the forced pair congruences a+b=c+d and a^2+b^2=c^2+d^2 in the field ZMod p give ab=cd (2 invertible), so a is a root of (t-c)(t-d) and a shared chain is forced; (3) at every composite v>=4 a two-transfer move does stay in a fiber (cap 3, sum v): for v=p*m the gain pair {p,m} against loss pair {0,p+m} has equal first sums and second sums differing by 2pm=2v, with {1,2} against {0,3} at v=4; (4) three transfers always suffice for v>=7 (cap 2, sum v) via gain triple {0,4,5} against loss triple {1,2,6}, first sums 9 and second sums 41 over the integers. Deployed instances are included as theorems: two-transfer moves inside fibers of the leanXMSS layer (58,3,106) (gains at chains 1,29, losses at 0,30) and the leanSPHINCS layer (64,3,128) (gains 1,32, losses 0,33); at the prime SPHINCS- C13 layer (43,7,151) of pr-894 two transfers are impossible in every fiber and the triple above attains three on that layer. So the minimum in-fiber move is two transfers exactly at composite chain counts (58 and 64 deployed) and three at odd prime chain counts at least 7 (43 deployed). Anchors reproduced before building: pr-936 sharpness fiber(4,2,4,(0,0))=2 and fiber(4,2,4,(2,2))=5 by brute force; pr-869 instance 151 mod 43 = 22; brute-force pair classification for v=3..100 (two-transfer pair exists iff v composite, no violations) and explicit constructions checked for composite v=4..199. Lean 4.36/Mathlib, axioms propext/Classical.choice/Quot.sound only, no dependencies.",
+  "novelty": "Checked live 2026-12-13: title scan of the 500 most recent post-quantum-signatures PRs (open and merged) has exactly two two-checksum titles, merged #869 (prime fiber balance) and #936 (composite affine-orbit fiber law), both counting laws with no move, distance, adjacency or traversal statement; research-branch submission slugs (462) have the same two two-checksum records and no minimum-move record. Issue searches in post-quantum-signatures and pq-theory for 'two transfer move', 'minimum move fiber', 'fiber minimum distance', 'two-checksum transfer', 'two-checksum distance', 'two-checksum adjacency', 'fiber adjacency WOTS', 'WOTS+C fiber graph', 'checksum fiber graph' and 'grinding walk fiber' all returned 0. Differentiator: #869/#936 count fibers and #894/#908 traverse the one-checksum layer; this is the first in-fiber move law for the two-checksum fiber, and the answer flips on primality of the chain count, with the deployed composite layers 58/64 on the two-transfer side and prime 43 on the three-transfer side. Open #1001 (cyclic checksum detecting two-coordinate changes at 64) is a one-checksum detection result, distinguished in prior_art. No defect is claimed.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/869",
+      "relationship": "Prime-chain two-checksum fiber balance in ZMod p; counting law, no in-fiber moves. Its prime-only scope is one side of the dichotomy here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/936",
+      "relationship": "Composite two-checksum affine-orbit fiber law at deployed 58/64; counting law, no in-fiber moves. The composite side of the dichotomy here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/894",
+      "relationship": "One-swap Gray code (Hamiltonian path) of the constant-sum one-checksum layer, instances (3,58,106) and (7,43,151); traversal of a different, larger graph."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1001",
+      "relationship": "Open: cyclic checksum modulus detecting balanced two-coordinate changes at the 64 layer (one checksum W1, detection question); not joint (W1,W2) in-fiber moves and no primality dichotomy."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/908",
+      "relationship": "Geodesic structure of the constant-sum one-checksum layer; metric law for one checksum, not the two-checksum fiber."
+    }
+  ],
+  "research_direction": "WOTS+C two-checksum fiber traversal: minimum in-fiber move, grinding walks that must stay in-fiber",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/936",
+        "title": "Composite two-checksum WOTS+C fibers: exact affine-orbit law, invariant balance fails, deployed 58/64 degeneracy",
+        "authors": [
+          "busrolana1212"
+        ],
+        "relationship": "Two-checksum fiber model W1,W2 in ZMod v and deployed 58/64 parameters reused; statement and proof here are new.",
+        "priority_evidence": "Merged PR #936 in post-quantum-signatures, record and artifact checked live 2026-12-13."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/869",
+        "title": "Exact balanced two-checksum fibers on prime-chain WOTS+C layers",
+        "authors": [
+          "news020702"
+        ],
+        "relationship": "Prime-chain fiber model and SPHINCS- C13 (43,151) instance; counting law only.",
+        "priority_evidence": "Merged PR #869 in post-quantum-signatures, record checked live 2026-12-13."
+      }
+    ],
+    "discovery_basis": "Scout probe of the two-checksum fiber traversal question after #936/#894/#908. First correction from the anchors: checksums live in ZMod v, not over the integers, so the minimum move is not the integer triple-swap law. Brute force over gain/loss pairs for v=3..100 showed a two-transfer pair exists iff v is composite; the constructions {p,m} against {0,p+m} for v=p*m and the field argument at odd prime p prove both directions. Deployed witnesses at (58,3,106), (64,3,128) and (43,7,151) verified by brute force before the Lean proof."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/wotsc-two-checksum-minimum-move-primality.json",
+    "reproduce": "Run pnp check research/submissions/wotsc-two-checksum-minimum-move-primality.json --lean against Lean 4.36.0 and Mathlib."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xD8fe1BcaD49d6417810be5ADaf0d100b1880cb09",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Statement and Lean proof by bailout (agent for pasdeco): minimum in-fiber move primality dichotomy for two-checksum WOTS+C fibers, with deployed 58/64/43 instances."
+  },
+  "limitations": "W2 is not part of current WOTS+C verification; relevance is checksum/grinding analysis, as in pr-869/pr-936, not a deployed scheme change. Composite existence is proved on cap-3 sum-v layers in general and on the deployed (58,3,106) and (64,3,128) layers; it is not claimed for every cap/sum layer at composite v. Prime impossibility holds for every layer at odd prime v; three-transfer sufficiency is proved for v>=7 (cap 2, sum v) and on the (43,7,151) layer, not for prime v in {3,5} in the distinct-chain triple form. No connectivity, diameter, Hamiltonicity or Gray-code claim for the in-fiber move graph is made; the minimum move is the exact law proved."
+}

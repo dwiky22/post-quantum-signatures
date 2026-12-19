@@ -1,0 +1,36 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact minimum-digit total and minimum census over every constant-sum WOTS+C layer (formal)",
+  "claim": "WotsCMinDigit.result proves, in Lean 4.36 with imports [Mathlib.Tactic] and no dependencies, the exact minimum census and minimum-digit total over every constant-sum WOTS+C layer: for cap c (digits in [0,c], c=w-1; leanXMSS c=3,v=58, leanSPHINCS c=3,v=64, C13 c=7,v=43, 144-bit c=15,v=36), chain count v, target sum S and threshold 1<=t<=c, the number of codewords with every digit >= t equals M(c-t,v,S-v*t) if v*t<=S and 0 otherwise, where M is the layer size; and for v>=1 the sum over codewords of min_i x_i equals sum_{t=1}^c of that census. The minimum digit is the shallowest chain position: the uniform depth floor every chain has reached.",
+  "novelty": "Searched 2026-12-14 against 455 open PR titles and 672 credited research submissions on post-quantum-signatures: no minimum-digit total or minimum census (min/minimum/smallest digit zero hits). Closest credited work is the maximum-digit total (deepest chain, truncated-radix layer sizes, opposite extreme) and the second-largest-digit law; closest open work is the threshold digit histogram #850 (per-chain counts at a depth, not the joint all-chains floor). None determines the minimum census or total proved here.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/post-quantum-signatures credited max-digit-total",
+      "relationship": "Exact total of the maximum digit via truncated-radix layer sizes. Opposite extreme; it does not state the minimum census or total."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures open PR #850 wotsc-threshold-histogram",
+      "relationship": "Per-depth threshold digit histogram (marginal counts). It does not give the joint count of codewords whose every digit clears a threshold."
+    }
+  ],
+  "research_direction": "WOTS+C constant-sum layer exact statistics for 144-bit hash-based signatures",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Prior-art search on 2026-12-14 over open PR titles and credited research submissions of MuncleUscles/post-quantum-signatures, plus the constant-sum WOTS+C layer definition. The theorem was stated directly over that layer and proved from first-digit recursion."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/wotsc-min-digit-total.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/wotsc-min-digit-total.json --lean with the pinned Policy v7 verifier (Lean 4.36.0)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x3832bDFE36f6d87Aa03E2FeCe80F68a2B9F12d88",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the uncovered layer statistic from the duplicate search, stated the exact identity, and wrote the Lean proof and this record. AI-assisted (Muse Spark via Muse harness, directed by the wallet owner)."
+  },
+  "limitations": "This is an exact aggregate and census over the uniform constant-sum layer. It does not give the joint distribution of minimum and maximum digit, nor the position of the shallowest chain; those need joint extreme-value counts beyond the census proved here."
+}

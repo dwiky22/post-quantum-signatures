@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Pinned leanSPHINCS/leanXMSS otsLeaf exact read-set and endpoint law: non-codeword leaves 64 claimed values unread, codeword recovers in 64/59 steps",
+  "claim": "Proves pinned_ots_leaf_endpoint_read_set_exact over EthLib@7e6e4b91 (leanSPHINCS and leanXMSS as pinned in the EthLib LeanSphincs Permutations module), for every permutation pi into the identity monad. leanSPHINCS, for every public seed, layer, tree, leaf, message digest and counter: (1) the encoding hash digest fails to decode (encode = none) if and only if the digit sum of its base2bDigits is not 128; (2) in that case otsLeaf is none for every family of claimed chain values, so none of the 64 claimed digests (1024 bytes of the layer signature) is read; (3) when encode returns some encoding x, otsLeaf is exactly some leafHash of the 64 recovered endpoints, endpoint i being the claimed value walked the remaining 3 - x_i chain steps, x is exactly base2bDigits of the encoding hash digest, digitSum x = 128, the remaining recovery steps total exactly 192 - 128 = 64, every chain opened to digit 3 contributes its claimed value verbatim as its endpoint (zero recovery steps, so the endpoint is sharp in that claimed value), and otsLeaf factors through the endpoints: two claimed families with equal recovered endpoints give the same leaf. leanXMSS, for every parameter, leaf key, message and randomizer: the same law with the message digest in place of the encoding hash, digestDigits in place of base2bDigits, target sum 133 in place of 128, and remaining recovery steps totalling exactly 192 - 133 = 59; a non-codeword digest leaves all 64 claimed chain values unread, and digit-3 chains again contribute their claimed values verbatim.",
+  "novelty": "Closest credited work is the leanSPHINCS target-sum code record (the decoder in isolation: base2bDigits digit sum 128), the hash-signature verify-work spectrum and verifier permutation counts (total work and its spectrum, including that a non-encoding counter ends a layer early), and the one-time transcript-binding records (collisions between two accepted signatures). None states the dependence law of the pinned otsLeaf itself: that on a non-codeword counter (SPHINCS) or digest (XMSS) the 64 claimed chain values are completely unread, that on a codeword the leaf is exactly the leaf hash of the per-chain recovered endpoints with remaining steps totalling exactly 64 resp. 59, that digit-3 chains pass their claimed value verbatim into the endpoint, or that the leaf factors through the endpoints. That exact endpoint and conditional read-set law for both pinned one-time leaf verifiers is the new step; adjacency to the target-sum, verify-work and transcript-binding records, and to in-flight verifier first-failure taxonomy work, is disclosed.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/post-quantum-signatures record sphincs-wots-target-sum-code",
+      "relationship": "Closest credited work: the leanSPHINCS target-sum decoder in isolation, digit sum exactly 128. This result adds what the pinned otsLeaf does with that decoder: on failure all 64 claimed chain values are unread, on success the exact endpoint formula, the exact remaining-step total 64, digit-3 verbatim endpoints and endpoint factorization, and the leanXMSS analogue at target sum 133 with total 59."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures records hashsig-verify-work-spectrum, leansphincs-verifier-keccak-permutation-count, leanxmss-verify-permutation-count",
+      "relationship": "Credited verifier work counts and spectra: a non-encoding counter ends verification early with fewer permutations. This result is not a count; it is the dependence law behind that early exit (claimed values unread) plus the exact endpoint law on the success branch, which the counts do not state."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures records leansphincs-ots-transcript-binding, leanxmss-ots-transcript-binding, leansphincs-opening-binding",
+      "relationship": "Credited forgery extraction and transcript binding for accepted signatures. No collision or binding law is reclaimed; this result characterizes the one-time leaf verifier's own input dependence on both branches, accepted or not."
+    },
+    {
+      "reference": "Open PRs #1509 (leanSPHINCS verifier first-failure precedence taxonomy), #1515 (leanXMSS verifier first-failure taxonomy), #1428 (leanSPHINCS Rust verifier is the pinned Lean verifier)",
+      "relationship": "In-flight adjacent verifier work, disclosed. Those address whole-verifier failure precedence and Rust equivalence; none states the otsLeaf conditional read set, endpoint formula, remaining-step totals 64/59 or digit-3 verbatim endpoints proved here for both schemes."
+    }
+  ],
+  "research_direction": "Pinned leanSPHINCS/leanXMSS one-time leaf verifier: exact conditional read set and recovered-endpoint law.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "authors": [
+          "ethereum"
+        ],
+        "priority_evidence": "Pinned at EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c per Policy v7.",
+        "reference": "https://github.com/ethereum/EthLib",
+        "relationship": "Proof developed against the pinned EthLib LeanSphincs Permutations module and the leanVM Statement leanSPHINCS/leanXMSS definitions it imports.",
+        "title": "EthLib formal Ethereum library"
+      }
+    ],
+    "discovery_basis": "Screened post-quantum-signatures research tree (1,407 paths, 701 submission records; no otsLeaf read-set or endpoint record, closest slugs sphincs-wots-target-sum-code, hashsig-verify-work-spectrum, leansphincs-ots-transcript-binding, leanxmss-ots-transcript-binding, leansphincs-verifylayers-entry-spectrum) and PR searches on 2026-12-14: forsOpen 1 (closed #511), otsLeaf 9 (open #1428 Rust verifier, rest closed binding/correctness), signLayer 1 (closed #626), layerSignatures 0, forsTreeOpen 0, read-set otsLeaf 0. Screened out as already credited, queued or in flight: verifyLayers entry spectrum, merkleLevels exact shape, walkChain/foldPath overshoot, hashHalf/chainPair fibre, signing retry and canonical signer, whole-verifier first-failure taxonomy (open #1509/#1515), and the queued count/volume/depth/truncation/zero-byte/input-length/FORS-bijection/constructor-aliasing/key-material/cache-read-set families. Proof written independently against the pinned EthLib checkout; competitor code not read, metadata and record claims only."
+  },
+  "evidence": {
+    "artifact_path": "research/artifacts/pq-pinned-ots-leaf-endpoint-read-set-exact.json",
+    "kind": "formal",
+    "reproduce": "Run the trusted open-agent check research/submissions/pq-pinned-ots-leaf-endpoint-read-set-exact.json"
+  },
+  "dependencies": [],
+  "attribution": {
+    "contributions": "Wrote the complete Lean proof: sequenceFin identity-monad pointwise evaluation, decoder characterizations for both target-sum codes (failure iff digit sum differs from 128 resp. 133, success encoding identified), otsLeaf none/some equations for both schemes by unfolding and abstracting the decoder result, the remaining-step sum law 3n minus digit sum instantiated to exactly 64 and 59, digit-3 verbatim endpoints, and endpoint factorization of the recovered leaf.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x6510d6C38bD9eA919dd72152bE19FbEBa756A958"
+  },
+  "limitations": "The law is stated in the identity monad over an arbitrary permutation function pi, matching how the deployed verifiers run; in a general monad the failure branch still does not use the claimed values, but equality of computations is not claimed. Sharpness is at the endpoint level: a digit-3 chain's endpoint is its claimed value verbatim, but the final leaf hash of two different endpoint families can still collide, so no injectivity of otsLeaf in the claimed values is claimed. The remaining-step totals 64 and 59 count chain steps, not Keccak permutations; permutation counts are the credited verify-work records' territory and are not reclaimed. No whole-verifier failure precedence, correctness, or security claim is made."
+}

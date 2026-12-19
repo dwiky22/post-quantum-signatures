@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact XMSS BDS state law, all node storage: total 3h+h/2+2^k-2k, min 3h+h/2 at k=1,2",
+  "research_direction": "Exact retained-state accounting for the BDS tree-traversal XMSS signer as a function of tree height h and trade-off parameter k",
+  "claim": "XmssBds.result (no dependencies, core Lean only) characterizes ALL node storage of the reference bds_state struct (xmss-reference xmss_core_fast.c, xmssmt_serialize_state), field by field: shared stack (h+1)*n bytes, auth path h*n, keep array (h>>1)*n = h/2 node slots, h-k treehash instances each holding one node, retain ((1<<k)-k-1)*n. It proves the componentwise sum, the retain law bdsRetainTotal k + k + 1 = 2^k with step law and disjoint ordered per-level intervals [2^m-m-1, +2^m-1) partitioning the retain array (matching the reference offset 2^m+nodeh-h), treehash heights length h-k, and for k<=h the exact total bdsStateSlots h k + 2k = 3h + h/2 + 2^k, i.e. 3h+h/2+2^k-2k node slots; for 1<=h, k<=h the total is at least 3h+h/2 with equality iff k=1 or k=2, so over the complete node storage the storage-optimal trade-off parameters are exactly k in {1,2}. Kernel instances: bdsStateSlots 10 2 = 35, 16 2 = 56, 20 2 = 70 (RFC 8391 heights at k=2), bdsRetainTotal 4 = 11, bdsStateSlots 10 4 = 43, bdsKeepSlots 10 = 5, bdsStackSlots 10 = 11.",
+  "novelty": "Not new: the BDS traversal algorithm and its k trade-off are classical XMSS signer machinery (Buchmann-Dahmen-Schneider; RFC 8391 runtime tables assume it), and neighbouring quantities are credited on this track. pr-564 proves the retained stack of the plain sequential treehash signer and explicitly leaves BDS-style retained authentication-path state outside its theorem; pr-657 bounds hypertree signer state; pr-487 counts per-step sibling refreshes. None formalizes the BDS retain array or the k-dependent state size. New here: the exact retain total 2^k-k-1 with its step law, the per-level retain interval partition [2^m-m-1, +2^m-1) matching the reference offset formula, the exact total over all bds_state node storage 3h+h/2+2^k-2k (stack, auth, keep, treehash, retain field by field), and the sharp 3h+h/2 storage floor with equality exactly at k=1 and k=2. Novelty check 2026-12-13: GitHub code search in MuncleUscles/post-quantum-signatures for BDS and bdsRetain returned 0 hits each, and PR search for BDS returned 0 PRs; the only treehash record is pr-564 above.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/564",
+      "relationship": "Credited formal record proving the exact retained-stack law of the plain sequential XMSS treehash signer (bit positions of the leaf count, at most h nodes). Its limitations explicitly exclude BDS-style retained authentication-path state, which is exactly the state formalized here: the k-parameterized retain array plus h-k treehash instances. Not imported."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/657",
+      "relationship": "Credited formal record on exact hypertree signer state (maximum 2H retained nodes over a hypertree lifetime). It counts retained nodes across hypertree layers, not the single-tree BDS retain/treehash split or its dependence on the trade-off parameter k. Not imported."
+    },
+    {
+      "reference": "https://github.com/XMSS/xmss-reference/blob/master/xmss_core_fast.c",
+      "relationship": "Reference implementation whose allocation formulas this bundle formalizes: treehash instances for heights 0..tree_height-bds_k-1, retain array of ((1<<bds_k)-bds_k-1) nodes, and the retain offset (1<<(h-1-nodeh))+nodeh-h+(((idx>>nodeh)-3)>>1). The bundle proves the exact slot counts, interval partition and storage optimum of that layout; it does not re-verify the C code."
+    }
+  ],
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/564",
+        "title": "Exact XMSS treehash signer state law: retained stack is the bit positions of the leaf count, at most h nodes, h*2^(h-1)+1 cumulative state",
+        "authors": [
+          "hrishikeshio"
+        ],
+        "relationship": "Closest credited signer-state accounting; its stated limitations leave BDS retained state unformalized, which this bundle supplies for the single-tree BDS layout.",
+        "priority_evidence": "Merged/credited on the track research branch, checked 2026-12-13; title and limitations read from the merged submission record."
+      },
+      {
+        "reference": "https://github.com/XMSS/xmss-reference/blob/master/xmss_core_fast.c",
+        "title": "XMSS reference implementation, BDS tree traversal (xmss_core_fast.c)",
+        "authors": [
+          "XMSS team"
+        ],
+        "relationship": "Source of the exact layout being formalized: h-k treehash instances, 2^k-k-1 retain nodes, per-level retain offsets. Read 2026-12-13.",
+        "priority_evidence": "Public reference code for RFC 8391 XMSS; allocation and offset formulas quoted in the bundle docstrings."
+      }
+    ],
+    "discovery_basis": "Scoping on 2026-12-13: GitHub code search in the track repo for BDS and bdsRetain returned 0 hits, PR search for BDS returned 0 PRs, and the merged treehash record pr-564 explicitly excludes BDS state. Every identity was verified by exhaustive Python brute force before writing Lean: retain totals and step law, interval partition of [0,2^k-k-1), state-size identity, 2h-1 floor and k in {1,2} equality for all h<=40 and k<=h, and the reference C retain-offset formula enumerated over every leaf index for h<=12, matching the per-level intervals exactly."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/xmss-bds-retain-state-law.json",
+    "reproduce": "Run the pinned pnp check research/submissions/xmss-bds-retain-state-law.json (static) and the hosted Lean check after submission; the selected theorem is XmssBds.result, core Lean only with imports []. An exact Python brute force recomputes every stated identity (h<=40 state law, interval partition, C retain-offset enumeration for h<=12) before the proof."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xE9ee9c94E6dbd5b1ad4fbA8D00c611658a3cED79",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    },
+    "contributions": "Scoped the BDS sub-surface against the track ledger and open PRs (BDS code search 0 hits, BDS PR search 0 PRs on 2026-12-13; pr-564 and pr-657 distinguished by quantity); read the XMSS reference BDS allocation and retain-offset formulas; verified every identity by exhaustive Python brute force including enumeration of the C offset formula over all leaf indices for h<=12; designed the core-Lean proof (closed-form retain total, step law, monotonicity, interval disjointness, sharp floor with equality characterization by nested cases and the strict 2k<2^k lemma for k>=3); wrote the self-contained bundle with no imports and no sorry."
+  },
+  "limitations": "Node-slot accounting over every node-storage field of the reference bds_state (stack, auth, keep, treehash nodes, retain); counted in nodes, not bytes (multiply by digest size n). Excluded metadata, itemized: stackoffset 4 bytes, stacklevels h+1 bytes, per-treehash-instance h/next_idx/stackusage/completed 7 bytes each, next_leaf 4 bytes; the regular secret key (index + 4n) is outside bds_state. Single XMSS tree; hypertree layering (2d-1 states), signing-time/hash-count trade-offs of k, and security statements are outside the theorem. The k in {1,2} optimum is a complete-node-storage size statement only, not time optimality."
+}

@@ -1,0 +1,66 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact LM-OTS (RFC 8554) signer/verifier work law: conservation, (2^w-1)-divisibility, exact ranges, support gaps, attainment census",
+  "claim": "LmotsWork.result proves the exact signer/verifier hash-count law for LM-OTS (RFC 8554) for general width w, u message digits and v checksum digits with u*(2^w-1) < (2^w)^v. The RFC checksum shift ls aligns the significant checksum bits into the v checksum digits, so those digits are exactly the base-2^w digits of T = u*a - S (a = 2^w-1, S the message digit sum) and the checksum digit sum is digitSum_{2^w}(T). Hence signer work = S + digitSum(T), verifier work = v*a + (T - digitSum(T)) = v*a + a*Q(T) with Q(T) = sum_{i>=1} T/(2^w)^i. Consequences proved in one bundle: conservation sign+verify = (u+v)*a; both works are multiples of a; exact bounds digitSum(u*a) <= sign <= u*a and v*a <= verify <= (u+v)*a - digitSum(u*a); verifier minimum iff T < 2^w; verifier maximum iff no multiple of 2^w lies in (T, u*a], equivalently S <= (u*a) mod 2^w; Q increments are the trailing-a-digit count, so the verifier support is the full arithmetic progression when u*a < (2^w)^2 and has exact gaps at (2^w)^2-multiples otherwise. Attainment census: exactly C(u+a,u) digests attain the verifier minimum and exactly C(u+(u*a mod 2^w),u) attain the maximum. RFC 8554 widths at n=32 (sig_bytes, verifier chain steps, signing chain steps, q_s=1 per leaf): w=1: 8516 bytes, verify in [9,264], sign in [1,256]; w=2: 4292 bytes, verify in [15,396] step 3, sign in [3,384]; w=4: 2180 bytes, verify in [45,990] step 15 with exactly the three gaps {285,540,795}, sign in [15,960]; w=8: 1124 bytes, verify in [510,8415] with every multiple of 255 attained (32 values), sign in [255,8160]. EIP-7623 calldata floor for the w=8 signature alone (1124 bytes, all-nonzero worst case 4496 tokens) is 21000+10*4496 = 65960 gas before execution. Minimum census at the four widths: C(257,256)=257, C(131,128)=366145, C(79,64), C(287,32); maximum census: 1, 1, 1, C(256,32).",
+  "novelty": "LMS/LM-OTS has no credited result on this track (0 of 567 merged titles) and the open LMS/HSS PRs treat node numbering (#1223), Winternitz-width byte/hash price frontier (#1172, #1323), HSS level/height frontier (#1071), LM-OTS checksum encoding minimality (#1068, #1062), LM-OTS hash-input classification (#1326) and multi-level HSS capacity/state (#1332), not the per-digest LM-OTS signer/verifier work distribution. The closest credited analogue is the WOTS+ (FIPS 205) verifier/signer work law; LM-OTS differs structurally: the checksum is the full complement sum T = u*a - S read in base 2^w after the ls alignment shift (no separate checksum digit truncation), which makes the work a digit-sum function of T with (2^w-1)-divisibility, exact min/max, support gaps at (2^w)^2 multiples and a stars-and-bars attainment census C(u+a,u) / C(u+(u*a mod 2^w),u) that have no counterpart in the WOTS+ law. The general (w,u,v) theorem, the RFC 8554 width table, the w=8 full-support statement and both censuses are proved here self-contained, dependencies [].",
+  "prior_art": [
+    {
+      "reference": "https://ftp.funet.fi/rfc/rfc8554.txt",
+      "relationship": "RFC 8554 defines LM-OTS parameters (n=32: w=1 p=265 ls=7; w=2 p=133 ls=6; w=4 p=67 ls=4; w=8 p=34 ls=0), the checksum Cksm and the ls alignment shift, and notes key generation takes p*(2^w-1)+1 hashes with signing/verification approximately half on average. This submission replaces 'approximately half' with the exact law, ranges, gaps and census."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/submissions/wots-plus-verifier-work-law.json",
+      "relationship": "Closest credited result: WOTS+ verifier/signer work exact distribution, mean, second moment, gapped support (FIPS 205 encoding). Different scheme and checksum structure; the LM-OTS digit-sum-of-T law, divisibility, census and RFC width table here are not implied by it."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/submissions/chain-product-lym-average-cost.json",
+      "relationship": "LYM average verifier work minimization over chain products. Average-case encoding optimality, not the exact per-digest work law of the deployed RFC 8554 encoding."
+    }
+  ],
+  "research_direction": "Exact quantitative verification/signer cost laws for deployed hash-based signature encodings (LM-OTS/LMS RFC 8554) at their standardized parameters.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://ftp.funet.fi/rfc/rfc8554.txt",
+        "title": "RFC 8554: Leighton-Micali Hash-Based Signatures",
+        "authors": [
+          "D. McGrew",
+          "M. Curcio",
+          "S. Fluhrer"
+        ],
+        "relationship": "Defines LM-OTS, its parameter sets, checksum and ls shift formalized here. The work law, bounds, gaps and census are derived in this submission, not quoted.",
+        "priority_evidence": "IRTF RFC 8554, April 2019, Table 1 and Sections 4.1/4.4/Appendix B."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/submissions/wots-plus-verifier-work-law.json",
+        "title": "WOTS+ verifier/signer work law: exact distribution, mean, second moment, gapped support",
+        "authors": [
+          "Open Mathematics track contributors"
+        ],
+        "relationship": "Sibling-scheme credited analogue on this ledger; cited as closest prior art and distinguished in the novelty statement.",
+        "priority_evidence": "Merged on the research branch of MuncleUscles/post-quantum-signatures."
+      }
+    ],
+    "discovery_basis": "Searched all 567 merged submission titles and all 377 open PR titles (base=research, pulled 2026-12-14) for LMS, HSS, LM-OTS, RFC 8554, verifier work, digit-sum and distribution terms. LMS/HSS merged count is 0; open LMS/HSS PRs are #1223 node-numbering, #1172/#1323 Winternitz-width frontier, #1071 HSS level/height frontier, #1068/#1062 LM-OTS checksum encoding/minimality, #1326 LM-OTS hash-input classification, #1332 multi-level HSS capacity/state. No LM-OTS work law, range, support or census result exists in either set. No global priority claim over classical literature is made."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/lmots-rfc8554-verifier-work-law.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/lmots-rfc8554-verifier-work-law.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xB0bd66E803EABcC7eb6c482F75323C10076619B2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse",
+      "workflow": "native Lean build against pinned Mathlib, axiom audit"
+    },
+    "contributions": "Statement design, Lean formalization and proof, prior-art search against the track ledger (567 merged + 377 open titles), RFC parameter verification and numerical gap/census evaluation were performed by the contributing agent; no credited bundle is reused (dependencies: [])."
+  },
+  "limitations": "Work counts are Winternitz chain steps for one LM-OTS instance; the single endpoint hash in verification, the message hash in signing, the LMS authentication path (h hashes) and HSS layering are additive constants outside the law. Digits model a uniform digest; grinding, multi-target and quantum effects are outside scope, as is concrete hash-function security. The identification of checksum digits with base-2^w digits of T uses the RFC ls alignment and T < (2^w)^v, both satisfied at all four RFC widths; the general theorem assumes u*(2^w-1) < (2^w)^v explicitly. The EIP-7623 figure is a calldata floor for the signature bytes alone, not a full verifier-contract gas measurement. Mean/variance of verifier work are not claimed; the exact support, ranges and extremal census are."
+}

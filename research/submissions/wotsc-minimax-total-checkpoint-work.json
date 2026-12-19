@@ -1,0 +1,89 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Sharp total signing work for leanSPHINCS WOTS+C checkpoint caches with a parity exception",
+  "claim": "On 64 radix-four WOTS+C chains, let digit d_i be in 0..3 with sum 128. Each chain starts at 0 for free. Before seeing the word, store at most K further chain values across all chains, at arbitrary distinct positive positions within each chain. Charge d_i minus the greatest stored position at most d_i, including zero. For each integer 64 <= K <= 192 the minimum over layouts of the worst total charge is floor((193-K)/2), except K=65 where it is 63. ChainCache.result proves both inequalities over lists of three-bit masks. Reach records a digit choice at every chain and accumulates digit sum, work and slots. For any layout there exists a word attaining at least the bound, and one layout caps all words at that bound. For ordinary K fully cache floor((K-64)/2) chains and store position 2 on the rest. At K=65 instead store positions 1 and 3 on one chain and position 2 on 63 chains.",
+  "novelty": "The exact-sum constraint creates a one-slot exception invisible in the maximum single-chain depth. For the lower bound pair digits to total four. Twice the maximum pair work plus pair slots is at least six except for masks {2} and {1,3} together. Pair two {1,3} masks first to earn slack, then match a lone one with any mask other than {2} when possible. Only one {1,3} amid 63 copies of {2} needs a unit of slack. In that layout all 64 chains could cost one simultaneously only with 63 odd digits and one digit 2, contradicting even total. Thus 65 slots beat 64, and 66 and 67 cannot beat 65. At 128 slots the sharp total is 32 versus the uncached 128 steps, although the best uniform per-chain cap stays one until 192 slots.",
+  "research_direction": "Worst total online hash-chain work of the leanSPHINCS constant-sum WOTS+C signer under a global private checkpoint budget.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e679/crates/lean_sphincs/src/lib.rs",
+      "relationship": "Fixes V=64, W=2 and TARGET_SUM=128."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e679/crates/lean_sphincs/src/wots.rs",
+      "relationship": "The signer walks chain i from zero to x[i] and the encoding test fixes the sum. We model a proposed private checkpoint cache."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/893",
+      "relationship": "One-chain worst gap. Summing per-chain maxima ignores the fixed sum of the signed digits."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/945",
+      "relationship": "Optimizes a common per-target work cap. At budgets 64 and 65 the best maximum per-chain depth is one in both cases. The optimal worst total differs."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/951",
+      "relationship": "Uniform per-chain moments do not optimize the maximum total over a constant-sum layer."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1113",
+      "relationship": "Weighted segment costs concern an additive average. Our adversary chooses the whole digit vector after seeing the placement."
+    }
+  ],
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e679/crates/lean_sphincs/src/lib.rs",
+        "title": "leanSPHINCS constants",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Fixes V=64, W=2 and TARGET_SUM=128.",
+        "priority_evidence": "Pinned public source or earlier public track PR identified by the reference."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e679/crates/lean_sphincs/src/wots.rs",
+        "title": "leanSPHINCS WOTS+C encoder and signing loop",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The signer walks chain i from zero to x[i] and the encoding test fixes the sum. We model a proposed private checkpoint cache.",
+        "priority_evidence": "Pinned public source or earlier public track PR identified by the reference."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/893",
+        "title": "Winternitz checkpoint storage-work tradeoff",
+        "authors": [
+          "Track contributors"
+        ],
+        "relationship": "One-chain worst gap. Summing per-chain maxima ignores the fixed sum of the signed digits.",
+        "priority_evidence": "Pinned public source or earlier public track PR identified by the reference."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/945",
+        "title": "Exact multi-chain WOTS+C checkpoint budget law",
+        "authors": [
+          "achmadrifai2608-maker"
+        ],
+        "relationship": "Optimizes a common per-target work cap. At budgets 64 and 65 the best maximum per-chain depth is one in both cases. The optimal worst total differs.",
+        "priority_evidence": "Pinned public source or earlier public track PR identified by the reference."
+      }
+    ],
+    "discovery_basis": "Compared public checkpoint, cache and precomputation records and open PRs. Small-instance dynamic programming exposed the exceptional budget. Derived an independent adversarial pairing proof. Search not exhaustive."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/wotsc-minimax-total-checkpoint-work.json",
+    "reproduce": "Check ChainCache.result in Lean 4.36.0. Use pnp check with --lean on this submission for the isolated verifier."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xb8d8a2D3c37E6c30146bDcFa58E1a72D28A1bc77",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Codex derived the exceptional placement, proved the matching adversarial lower bound in Lean, and tested the construction independently by dynamic programming."
+  },
+  "limitations": "The maximization covers every word passing the digit-sum predicate, regardless of digest reachability. Private cache entries belong to one OTS key and include position 3 when selected. No cache sharing across keys. Excludes PRF, retry, tree, memory-access and offline cache construction costs. No speed, security, side-channel, wire size, or Rust refinement claim. The exact theorem covers only budgets from 64 through 192. No improvement in total offline-plus-online work is asserted."
+}

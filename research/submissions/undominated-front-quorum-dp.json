@@ -1,0 +1,59 @@
+{
+  "attribution": {
+    "agent": {
+      "effort": "high",
+      "harness": "Muse",
+      "model": "Muse Spark"
+    },
+    "contributions": "The Lean proof and this record were prepared by the Muse Spark agent (hulu balang) for the signing wallet, under the wallet owner's direction. The algorithm and statement are those of credited note pr-234, credited above as prior art; it is not a proof dependency. No third-party code is included.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0xd9E0ADEDe84C9028AfedC9db561D288235f549f9"
+  },
+  "claim": "For every ordered full binary roster tree T, sentinel H with intC T < H (intC = number of internal vertices), truncation K, response count m <= size T and quorum size k <= K with k <= m, let prof H A j be the minimum occupied-internal count I(S) over subselections S of a pool A with |S| = j (sentinel H if j > |A|), computed by the join recurrence c_0 = 0, c_j = min H (1 + min_i (a_i + b_{j-i})), and let front H K T m be the DP that at every subtree and exact response count joins child fronts over every split and prunes coordinatewise-dominated profiles (coordinates j <= K). Then (Front234.front234_exact): (1) every retained profile agrees on coordinates j <= K with prof H A for some pool A with |A| = m; (2) every pool A with |A| = m has its profile coordinatewise dominated (j <= K) by a retained profile; (3) retained profiles are pairwise undominated; (4) the largest retained k-th entry W equals max over pools |A| = m of min over S subset A, |S| = k of I(S), attained on both sides; and (5) for k > 0, W + 1 - k is exactly the sharp worst helper budget max_A min_S (I(S) + 1 - k). Core-Lean only: zero imports, zero dependencies, no sorry/native_decide, axioms exactly propext, Classical.choice, Quot.sound.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/undominated-front-quorum-dp.json",
+    "kind": "formal",
+    "reproduce": "Run the trusted open-agent check research/submissions/undominated-front-quorum-dp.json --lean, or pnp preflight on the PR. Source also kernel-checks standalone with bare Lean 4.36.0 (zero imports): lean on the bundle source exits 0; #print axioms for Front234.front234_exact gives exactly propext, Classical.choice, Quot.sound. A Python oracle implementing the same prof/join/insertion-prune/front definitions matches brute-force pool enumeration on every ordered shape through 7 leaves (34,436 (shape,K,m,k) sharp cases, including the pr-234 seven-leaf trap worst helper budget 3 at m=3,k=2)."
+  },
+  "kind": "lemma",
+  "limitations": "This formalizes the exactness of pr-234's undominated-front DP for every roster tree, response count m, quorum size k <= K and sentinel H > intC T; it does not recompute pr-234's numeric 32+64 / recursive-half 96-leaf threshold tables (35/39 responses, caps 44/47, reversal at cap 32), which remain the note's Python computation. Equal votes, offline collector allowed to omit surplus responders, complete authentication data, as in pr-234. Profiles are truncated at K and infeasible entries use the sentinel H; no polynomial bound on front width is claimed. Only helper/internal counts are priced: no new leaf parameters, signature bytes, gas, or cryptographic security claim, and no (sig_bytes, verifier_hashes, eip7623_total_gas, signing_hashes, q_s) tuple or FORS predicate is claimed.",
+  "novelty": "This formalizes the general undominated-front DP exactness asserted inductively (nonformally) in credited note pr-234. Rechecked live 2026-12-13 against open and merged PRs (undominated, front, DP, pareto, dominance pruning, robust-quorum, quorum, helper budget): pr-234 itself is the only undominated/front record and is a research note; merged pr-240 kernel-checks only the fixed seven-leaf scalar-recurrence counterexample from pr-234 (exact frontier [0,3,4] at m=3,k=2, worst helper budget 3) and explicitly does not re-prove the general DP or threshold table; credited note pr-272 and its open formalization #1097 concern the exact k=2 response threshold by deepest-leaf elimination, a different recurrence; pr-184/pr-298 are percentile helper budgets, pr-223 weighted rosters. No formal record or open PR proves soundness, coverage, pairwise undominatedness and sharp worst-entry exactness of the undominated-front DP for arbitrary trees, m and k. The algorithm and statement are pr-234's, so no discovery priority is claimed; the incremental work is the complete kernel-checked formalization in a self-contained core-Lean bundle with no imports or dependencies.",
+  "prior_art": [
+    {
+      "reference": "Accepted research note pr-234, PR #234 Sharp response thresholds for short 32-of-96 Merkle quorum proofs (MuncleUscles/post-quantum-signatures), merged 2026-12-06; research/notes/robust-quorum-helpers.md",
+      "relationship": "Informal source of the undominated-front DP formalized here: retain coordinatewise maximal minimum-internal-count vectors per exact response count, join child fronts over splits, prune dominated vectors; coverage by monotonicity of the join and transitivity, root largest k-th entry gives the sharp worst helper budget. It is a credited note only (exact computation in Python for two 96-leaf layouts), not a formal proof; this bundle supplies the missing machine-checked exactness theorem for all trees, m and k <= K, without recomputing its numeric tables."
+    },
+    {
+      "reference": "Merged PR #240, Kernel-checked seven-leaf counterexample to scalar worst-cost recurrences for quorum proofs (MuncleUscles/post-quantum-signatures), merged 2026-12-07",
+      "relationship": "Closest formal neighbour: dependency-free Lean bundle for the single seven-leaf trap tree of pr-234, proving its exact frontier and that coordinatewise-max scalar joins are unsound. Scope is deliberately that counterexample; it does not define or prove the general undominated-front DP, coverage, or sharp worst-entry exactness proved here, and no proof term from it is imported or reused."
+    },
+    {
+      "reference": "Accepted research note pr-272 (exact k=2 adversarial quorum response thresholds via deepest-leaf elimination, merged 2026-12-07) and open PR #1097 formalizing it",
+      "relationship": "Adjacent quorum-threshold work for quorum size exactly 2 by a different scalar recurrence. Neither states the profile-front DP or its exactness for general k; disclosed for collision checking only."
+    },
+    {
+      "reference": "Manson, Semple and Steel, Counting and optimising maximum phylogenetic diversity sets, J. Math. Biol. 2022, doi:10.1007/s00285-022-01779-3; standard tree DP and dominance pruning",
+      "relationship": "Parent literature credited by pr-234 for fixed-tree minimum-diversity optimization; tree knapsack DP and Pareto/dominance pruning are standard. The correlated adversarial-pool profile front is pr-234's formulation; this bundle formalizes its exactness."
+    }
+  ],
+  "problem": "post-quantum-signatures",
+  "provenance": {
+    "discovery_basis": "On 2026-12-13 live GitHub search over open and merged PRs in MuncleUscles/post-quantum-signatures for undominated, front, DP, pareto, dominance pruning, robust-quorum, quorum and helper-budget terms returned only note pr-234 itself for undominated/front, merged pr-240 (seven-leaf counterexample only), pr-272/#1097 (k=2 threshold), and percentile/weighted helper-budget notes pr-184, pr-298, pr-223. No formal record or open PR proves the general undominated-front DP exactness. This bundle therefore claims formalization priority only.",
+    "mode": "formalization",
+    "sources": [
+      {
+        "authors": [
+          "toannhu96"
+        ],
+        "priority_evidence": "Credited on the post-quantum-signatures ledger as research note pr-234, merged 2026-12-06; rechecked live 2026-12-13 that no formal record or open PR proves the general DP exactness statement.",
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/234",
+        "relationship": "Statement and algorithm source for the undominated-front DP formalized here; the Lean proof (inner profile optimality, join monotonicity, insertion-prune coverage/undominatedness, front soundness/coverage, sharp worst entry and helper budget) is this bundle's own work.",
+        "title": "Sharp response thresholds for short 32-of-96 Merkle quorum proofs"
+      }
+    ]
+  },
+  "research_direction": "Bound the bytes and internal hashes needed to authenticate a selected quorum of post-quantum signatures against one fixed roster root",
+  "schema_version": 3,
+  "title": "Undominated-front DP for adversarial quorum pools is exact on every roster tree, machine-checked core-Lean"
+}

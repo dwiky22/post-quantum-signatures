@@ -1,0 +1,40 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact seed-expansion counter frontier for hash-based signers: PRF call ceiling, counter-width iff, wrap-around reuse",
+  "claim": "Contribution.result proves, in core Lean 4.36.0 with imports [], the exact frontier of counter-mode seed expansion deriving m secret elements (WOTS chain starts, FORS leaf secrets) for a hash-based signer, batch elements per PRF call and a bits-wide counter. (1) Call ceiling: calls m batch <= c iff m <= c * batch, and c < calls m batch iff c * batch < m, so ceil(m/batch) is the exact minimum call count. (2) Counter width: an injective assignment of counters below 2^bits to the m secret elements exists iff m <= 2^bits; above that bound every counter assignment reuses one counter for two distinct secret elements (wrap-around collision, forcing identical derived secrets under a deterministic PRF). (3) Combined surface: the calls themselves fit a bits-wide counter iff m <= 2^bits * batch. (4) Threshold: if 2^(bits-1) < m <= 2^bits then bits is feasible and every smaller width is infeasible. (5) Instances: 3670016 = 7 * 2^19 FORS leaf secrets need exactly 22 counter bits at one secret per call; 2^20 XMSS leaves with 64 WOTS chains give 2^26 chain secrets needing exactly 26 bits, and 16777216 calls at four secrets per call, whose call counter needs exactly 24 bits. No PRF security or pinned implementation conformance is claimed.",
+  "novelty": "Checked 2026-12-13 against all 4101 open and merged PR titles to research across the six ethpq tracks, fetched fresh via gh: zero hits for seed expansion, counter-mode, secret element, or chain secret; prf appears only in pq-evm-blueprints #457 and verified-ethereum #302 (PRF indistinguishability / pinned hash.rs refinement, not a counter-width or call-count frontier). Nearest in-track work: #950 (forward-secure dyadic cover of remaining key material: stored node seeds, not derivation counters), #497 (secret-seed key derivation QROM bound: security loss, not exact counter width/calls), #352 (WOTS+C grinding trial caps and counter widths for signing campaigns: retry counters, not secret-element derivation), and #966/#965 (threshold backup of a signing seed: custody shares, not expansion). Distinct from the author's dyadic accumulator (#1000) and varint encoding frontier: different object (signer secret derivation) and the wrap-around reuse iff. Classical counter-mode PRF and pigeonhole are disclosed in provenance; the contribution is the exact two-sided package with PQ secret-count instances.",
+  "prior_art": [
+    {
+      "reference": "Classical counter-mode PRF/KDF expansion and the pigeonhole principle (textbook)",
+      "relationship": "That distinct counters give distinct PRF inputs and that more items than counter values force reuse is classical. This record formalizes the exact frontier in core Lean: call-count ceiling iff, counter-width iff m <= 2^bits, forced wrap-around reuse above it, the combined m <= 2^bits * batch surface, and FORS/XMSS secret-count instances (22, 26 and 24 bits)."
+    },
+    {
+      "reference": "post-quantum-signatures #950 forward-secure signer state, #497 secret-seed derivation QROM, #352 WOTS+C counter widths",
+      "relationship": "Adjacent signer-state, derivation-security and grinding-counter results. None states the derivation call ceiling or the counter-width iff for secret elements, nor the combined batch/counter surface."
+    }
+  ],
+  "research_direction": "Exact counter-mode seed-expansion frontier for WOTS/FORS secret-element derivation",
+  "provenance": {
+    "mode": "extension",
+    "discovery_basis": "Counter-mode PRF expansion and pigeonhole are classical. The extension is the exact frontier package for hash-based signer secret derivation: ceiling-division iff gives the minimum PRF call count; a nodup-list pigeonhole argument gives counter feasibility iff m <= 2^bits and forced reuse above it; composing the two gives m <= 2^bits * batch. Instances price 7 * 2^19 FORS leaf secrets (22 bits) and 2^20 leaves x 64 WOTS chains = 2^26 chain secrets (26 bits; 24-bit call counter at batch 4). Prior-art search 2026-12-13: all 4101 open/merged PR titles on all six ethpq tracks fetched via gh; seed expansion/counter-mode zero hits; nearest #950, #497, #352.",
+    "sources": []
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/exact-seed-expansion-counter-frontier.json",
+    "reproduce": "pnp check research/submissions/exact-seed-expansion-counter-frontier.json under Policy v7, then hosted preflight; locally the artifact source compiles with Lean 4.36.0 (core only, imports []) via lean --trust=0 -DwarningAsError=true with zero sorry/admit/native_decide and #print axioms Contribution.result gives exactly propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x507Cb71FC9f2a5f2452FA34461587B8EAE10A408",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: seed-expansion counter/call frontier model for WOTS/FORS secret derivation, pigeonhole wrap-around iff, combined batch-counter surface, core-Lean formalization, and duplicate check against all open and merged track PR titles."
+  },
+  "limitations": "The model counts secret elements, PRF calls and counter values only: it does not model PRF security, domain separation/address fields inside the PRF input, seed entropy, or conformance of any pinned leanXMSS/leanSPHINCS derivation, and the instances are arithmetic secret counts at the stated parameters, not a claim about a specific deployed parameter set's derivation layout. Reuse of a counter forces identical derived secrets only for a deterministic PRF of (seed, counter) with no other distinguishing input; schemes whose address input already separates every secret element are outside the counter-only model."
+}

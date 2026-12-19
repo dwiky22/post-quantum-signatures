@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Mixed-radix WOTS+C compromise number is exactly a bin-packing number: two-radix closed form and a pinned 48 vs 32/36 gap (formal)",
+  "claim": "For a constant-sum WOTS+C layer over unequal chain caps c : Fin v -> Nat (digit x i : Fin (c i + 1), digit sum T, slack D = (sum i, c i) - T), call a chain bad for a target y against signatures S if every signature digit exceeds y i, and say S fully f-exposes the layer if every layer target has at most f bad chains. The artifact proves in Lean 4 / Mathlib (theorem MixedRadixCompromise.result, no sorry/native_decide, standard axioms propext/Classical.choice/Quot.sound only) that when every cap is at most C, T <= sum i, c i, and (f+1)*C <= D, some S in the layer with |S| <= r fully f-exposes iff r blocks, each of cap-sum at most D, cover all but at most f chains -- the mixed-radix compromise number is exactly this bin-packing number. Supporting lemmas in the same source: S fully f-exposes iff its zero-cover misses at most f chains (fully_iff_missed_le), and a chain set Z is contained in the zero set of a layer codeword iff capSum c Z <= D (capSum_zeroSet_le and exists_zero_superset). Supporting theorems in the same source: twoCap -- with L chains of cap A and M chains of cap B, 1 <= B <= A, A <= D, 2B <= D < A+B, D < 3B, the exact f=0 compromise number is |L| + ceil(|M|/2) and every codeword has at most 2 zeros; pinned48 -- 32 chains of cap 6 and 32 of cap 5, T = 342, D = 10, has exact compromise number 48 although every codeword has at most 2 zeros (zero-count bound ceil(64/2) = 32) and total cap 352 gives only ceil(352/10) = 36, so the uniform-radix formula ceil(v/zmax) does not extend to unequal caps: the gap is pure bin-packing waste (a cap-6 chain shares its zero block with nothing).",
+  "novelty": "Uniform-radix compromise results (#467 exact verifier, #1098 fault-tolerant K_f = ceil((v-f)/zmax)) give a closed form because every zero block is interchangeable; #340 gives a bin-packing criterion for prescribed coordinatewise minima at uniform radix. This submission is the unequal-cap compromise law itself: the exact equivalence between the mixed-radix (fault-tolerant) compromise number and packing the caps into slack-sized blocks, the two-radix closed form |L| + ceil(|M|/2) in the regime A <= D, 2B <= D < A+B, D < 3B, and the pinned instance showing both natural uniform-style bounds (32 by zero count, 36 by total cap) strictly fail against the exact 48. The novelty is that exact equivalence plus closed form plus pinned gap, not a numerical application of a uniform formula. Mixed-length/mixed-radix prior work in the track is about encoders and antichains (PR #16 rank/unrank for unequal chain lengths; mixed-radix Sperner/checksum antichain optimality), not the compromise number; #992 is the fault-tolerant FORS analogue, a different scheme and quantity. A scan immediately before submitting (latest PR #1273; searches mixed-radix, bin-packing, compromise, unequal caps, mixed-length) found no mixed-radix compromise/bin-packing equivalence, no two-radix compromise closed form, and no pinned 48 instance.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/467",
+      "relationship": "Exact compromise number of a constant-sum WOTS+C layer at uniform radix under an exact verifier (ceil(v/zmax)). Uniform caps only; no unequal-cap packing equivalence, no two-radix form, no pinned gap. Not used as a proof dependency."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1098 (wotsc-fault-tolerant-compromise-cliff)",
+      "relationship": "Fault-tolerant compromise number K_f = ceil((v-f)/zmax) at uniform radix, with zero-cover criterion. This submission keeps the f-tolerance axis but moves to unequal caps, where the closed form is replaced by the exact bin-packing number and the uniform formula provably fails (pinned 48 vs 32). Not used as a proof dependency."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/340",
+      "relationship": "All-r WOTS+C capacity-partition (bin-packing) criterion for prescribed coordinatewise minima at uniform radix: capacities c_i = M - a_i fit into r bins of capacity K. Closest bin-packing neighbour, but uniform radix and a prescribed-minimum/exposure-spectrum quantity; it does not state the unequal-cap compromise number, the f-tolerant zero-cover equivalence for mixed caps, the two-radix closed form, or the pinned gap. Not used as a proof dependency."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/16",
+      "relationship": "Verified rank/unrank encoder for one layer of hash chains of unequal lengths (mixed-length encoder). Encoding machinery for unequal lengths; no compromise number, exposure, or packing statement."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/459",
+      "relationship": "Universal mixed-radix Sperner and verifier-budget antichain optimality for WOTS+C incomparable hash-chain encodings; with the mixed-radix checksum-capacity antichain work (#490) this is the mixed-radix encoding/antichain line. Antichain optimality, not the compromise number or its packing equivalence."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/992",
+      "relationship": "Fault-tolerant FORS verification collapse: each tolerated root mismatch deletes one tree from the forgery exponent. FORS analogue of verifier tolerance; different scheme and quantity from the mixed-radix WOTS+C compromise number."
+    }
+  ],
+  "research_direction": "Mixed-radix WOTS+C compromise number as exact bin-packing: two-radix closed form, pinned uniform-formula gap",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Scanned the track and rechecked immediately before submitting (latest PR #1273): searches for mixed-radix / mixed radix / bin-packing / bin packing / compromise / unequal caps / mixed-length returned only the neighbours disclosed in prior_art (#467, #1098, #340, #16, #459/#490 mixed Sperner/checksum, #992); no mixed-radix compromise bin-packing equivalence, two-radix closed form, or pinned 48-vs-32/36 instance. Proof developed independently (zero-cover iff under (f+1)*C <= D, packing equivalence via zero-set cap-sum characterisation, two-radix pairing argument, pinned instance), verified locally with Lean 4.36/Mathlib, no sorry/native_decide, axioms propext/Classical.choice/Quot.sound only for result, twoCap and pinned48."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/wotsc-mixed-radix-compromise-bin-packing.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/wotsc-mixed-radix-compromise-bin-packing.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x835Cd5C512e473f233Df30e1dE72313f07299a6B",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Authored the Lean formalization (mixed-radix layer/bad-chain/fully-f-exposes/packing definitions, zero-cover iff, bin-packing equivalence, two-radix closed form, pinned 32x cap-6 / 32x cap-5 instance) and the prior-art search, with AI agent assistance; verified locally, no sorry."
+  },
+  "limitations": "The hypothesis (f+1)*C <= D (C bounding every cap) is essential for the zero-cover criterion and hence for the packing equivalence as stated: without it a target can be bad on chains the zero-cover misses beyond the tolerance count (counterexample caps = 1, v = 10, T = 9, f = 1, recorded here only, not formalised in the artifact). The pinned cap profile (32 chains of cap 6, 32 of cap 5, T = 342) is illustrative, not a deployed parameter set; no deployed mixed-radix WOTS+C profile is claimed. This is exact combinatorics of the constant-sum layer in the chain-advancement model only: not a forgery probability, signing-oracle, ROM/QROM, or EUF-CMA theorem, and it says nothing about digest distribution, grinding, FORS/hypertree composition, or signature-byte/gas floors. The bin-packing number is characterised exactly but no polynomial-time algorithm for computing it is claimed (bin packing is NP-hard in general); the two-radix regime is the closed-form special case proved. No part of #467/#1098/#340/#16/#459/#992 is reproved or used as a dependency."
+}

@@ -1,0 +1,98 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "leanXMSS on the pinned code: key generation makes exactly 233*2^32 + 1 Keccak-f calls, a signature 233*2^32 - 96 plus its failed trials (formal)",
+  "claim": "One Lean theorem, `XmssSignerCount.result`, over the pinned Statement.LeanXmss (leanEthereum/leanVM@b813e679), with one dependency: credited pr-586 (`SphincsPermCount.result`), whose counting monad is used unchanged. The pinned `keygen`, `signFields`, `sign` and `signWithSchemeSeed` (LeanXmss.KeyGenerationAndSigning) are run with `tick f`: any function f on the Keccak state, counting one call.\n\nFor every f:\n\n(1) Key generation. `keygen (tick f) sk` makes exactly 1,000,727,379,969 = 233 * 2^32 + 1 calls, for every secret key: 2 for the seed and the public parameter, 2^32 one-time keys of 232 each (32 pair derivations, 64 chains of 3 steps, an 8-block leaf) and 2^32 - 1 nodes. This is the figure of leanVM's design note (doc/lean_xmss, \"Signing cost\": 233 * 2^h + 1), now a theorem about the pinned definitions.\n\n(2) Signing. If `signFields (tick f) sk key msg` returns a signature, it made exactly 1,000,727,379,872 + j calls for some j < 2^32. If it returns none, it made exactly 2^32 + 3 = 4,294,967,299. `sign` returns the same count with the fields' bytes.\n\n(3) What j is. For `signWithSchemeSeed`, the returned randomizer is R0 + j, where R0 is the base randomizer (the hash at tweak 7), and the run costs j + 1,000,727,379,870: 1 for R0, j + 1 trials, 165 to open the chains (32 pair derivations, 133 chain steps) and the path.\n\n(4) `treeNode` at level l costs 233 * 2^l - 1, and `treePath` costs 1,000,727,379,703 = 233 * 2^32 - 265 for every key.\n\n(5) `buildTree` over leaves of c calls and one-call nodes costs 2^l * (c + 1) - 1.\n\nSo the specification's signer pays for the tree again at every signature: 233 * 2^32 - 96 + j, which is key generation minus 97, plus the failed trials. `treePath` builds each of the 32 sibling subtrees whole from its one-time keys, 2^32 - 1 keys in all. The design note prices a signer that keeps the nodes from level c up (under 233 * 2^c); the pinned `sign` keeps nothing.\n\nWhy it may matter. Credited pr-514 machine-checked the note's verification line (100 calls). This does the same for its key-generation line and gives the exact cost of the pinned signer, which the note does not state. Upstream's own bounds for the same functions are 7,765,300,871,169 and 248,523,987,617,297.\n\nHow. pr-586's cost lemmas (bind, sequenceFin, walkChain) are applied, and its main theorem supplies the sponge-block count. New here: the count of `buildTree` by induction, the sum over the path, and an induction on the trials of `otsSignFrom` that ties the cost and the returned randomizer to the trial index.\n\nChecked: the pinned six-checker pipeline passes locally on the exact artifact bytes (see evidence). Axioms: propext, Classical.choice, Quot.sound. No sorry.",
+  "novelty": "New: the exact call counts of the pinned leanXMSS key generation and of a whole signing run, as theorems about the pinned code, and the law that ties a signature's cost and randomizer to the number of failed trials. No record or artifact on research, and no open PR head, proves a call count of `keygen`, `signFields`, `treeNode`, `treePath` or `buildTree`.\n\nNot new, and not claimed:\n- The one-time signer. PR #554 (using-system; rejected on 2026-12-10, not merged) proved, in upstream's QueryCost model, that a decoded opening costs exactly 165 and that the one-time signer costs at most randomizerAttemptLimit + 166. The jury judged it an application of pr-514's accounting. The j + 167 inside item (3) turns that bound into an equality in the trial index; the 165 and the one-call trial are the same facts. What #554 left out (\"does not cover Merkle authentication-path construction\") is items (1), (2), (4) and (5).\n- The hash accounting (one call for a short tweakable hash, 8 for the leaf, chain walks, digit sum 133) is pr-514's for the verifier (Asuka). It is proved again here in pr-586's monad; pr-514 is not imported.\n- The number 233 * 2^h + 1 is the design note's. The counting monad is pr-586's (PowerVANO).\n- This is the leanXMSS counterpart of our own pr-959 (leanSPHINCS key generation and signing counts, credited on 2026-12-12), by the same method. A reviewer may see the two as one pattern and this second instance as worth less.\n- Upstream has upper bounds only (Common/XmssCost.lean: 8 calls for every hash, 2^32 trials for every signature, every path level priced as a whole tree).\n\nSearch, 2026-12-12 23:45 UTC: records and artifacts on research at 785b2b3, heads of open PRs #925 to #1003, the evidence index (credited and rejected claims), upstream formal/ at b813e679.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/586",
+      "relationship": "Credited (PowerVANO, 325 points). Dependency. Its counting monad (Cnt, tick, Costs) is the model of this lemma and appears in the statement. Its main theorem gives the sponge-block count of keccakHash used for every hash here; its non-selected cost lemmas (costs_bind, costs_sequenceFin, costs_walk, costs_map) are applied. It counts the leanSPHINCS verifier only."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/514",
+      "relationship": "Credited (Asuka): the pinned leanXMSS verifier makes at most 100 calls, exactly 100 when it accepts, in StateM Nat, and returns the Id verifier's verdict. It machine-checks the design note's verification line. The same accounting facts (a k-byte input costs k/136 + 1, the 8-block leaf, chain walks, digit sum 133) are needed here for the signer and are proved again in pr-586's monad. Not imported."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/554",
+      "relationship": "Rejected on 2026-12-10 (using-system), not merged: \"Exact leanXMSS opening in 165 Keccak permutations and a sharper one-time signing bound\", in upstream's QueryCost model. The jury wrote that credited #514 already had the hash accounting, sequencing, chain-walk and digit-sum analysis, and that the signer analysis applied it. Its 165 is the opening cost inside item (3); its bound randomizerAttemptLimit + 166 is the worst case of j + 167. It did not cover key generation or the path."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/doc/lean_xmss/main.tex#L238",
+      "relationship": "The design note, paragraph \"Signing cost\": \"Key generation builds the tree, in 233 * 2^h + 1 permutations: 2 for S and P, then per key 32 for the chain starts, 3v = 192 chain steps and 8 for the leaf, then 2^h - 1 nodes.\" Item (1) proves this for the pinned definitions. The note gives no cost for the pinned signer itself; it prices a signer that keeps the nodes from level c up at under 233 * 2^c."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/common/Common/XmssCost.lean",
+      "relationship": "Upstream, in the Policy v7 image but not imported: upper bounds QueryCostAtMost ... permutationCallCost for the same functions, with thCost = 8 for every hash, treeNodeCost priced at level 32 for every level (\"crudely\"), treePathCost = 32 * treeNodeCost and otsSignCost with 2^32 trials. In numbers: keygenCost = 7,765,300,871,169 and signCost = 248,523,987,617,297. Its buildTree_cost and otsSignFrom_cost are bounds by induction on the same recursions; the exact laws here are proved independently in the counting monad."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/959",
+      "relationship": "Credited on 2026-12-12 (same author, claim pr-959-75f3f09b5aab-7bbedc171928, 260 points): the same counts for leanSPHINCS (key generation 271,361; a signature 481,329 plus its three counters), also over pr-586. This lemma is its leanXMSS counterpart and uses the same proof pattern for the trial loop. Neither depends on the other."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/334",
+      "relationship": "Credited: exact rebuild counts for the eight-entry leanXMSS signer cache of the Rust implementation, in builder invocations. Related work on what a caching signer pays; it does not count permutations of the pinned specification's `sign`. Not used."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanXmss.lean#L324-L424",
+      "relationship": "The pinned definitions counted here: otsSecrets, oneTimePublicKey, otsSignFrom, otsSign, treeNode, treePath, publicParameterOf, keygenFields, keygen, signWithSchemeSeed, signFields, sign (and schemeSeedOf, buildTree, chainWalk, leafHash, messageDigest from the shared part). Used unchanged through the import Statement.LeanXmss."
+    }
+  ],
+  "research_direction": "Exact permutation-call counts of the pinned leanXMSS algorithms (key generation, signing, verification)",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/586",
+        "title": "leanSPHINCS: the pinned verifier uses at most 515 Keccak-f[1600] permutations, exactly 515 on every accepted signature (formal)",
+        "authors": [
+          "PowerVANO"
+        ],
+        "relationship": "Its counting monad and cost lemmas are carried from the leanSPHINCS verifier to leanXMSS key generation and signing. The signer needs what the verifier does not: whole trees built recursively and a data-dependent trial loop.",
+        "priority_evidence": "Merged on MuncleUscles/post-quantum-signatures:research on 2026-12-10 (fb546b1) and credited as pr-586-fb546b12463f-6f094b1c741e."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/514",
+        "title": "leanXMSS verification makes at most 100 Keccak-f[1600] permutations, exactly 100 when it accepts: leanVM's spec, every input, every honest signature",
+        "authors": [
+          "Asuka"
+        ],
+        "relationship": "The verifier's count for the same scheme and the first machine check of a cost line of the design note. This lemma covers the two other algorithms; the hash-level accounting is the same and is re-proved, not imported.",
+        "priority_evidence": "Merged on MuncleUscles/post-quantum-signatures:research on 2026-12-10 (PR #514) and credited as pr-514-7d243eca2a39-f67828ab5abe."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/554",
+        "title": "Exact leanXMSS opening in 165 Keccak permutations and a sharper one-time signing bound",
+        "authors": [
+          "using-system"
+        ],
+        "relationship": "An earlier, rejected claim on the one-time signer's count (opening exactly 165; one-time signer at most the attempt limit + 166). Item (3) contains the same facts as an equality. Its stated gap, the authentication path, is what this lemma adds, with key generation.",
+        "priority_evidence": "Public PR #554 on MuncleUscles/post-quantum-signatures, head 0bfef90d of 2026-12-10; judged and rejected the same day (claim pr-554-0bfef90d16a4-40730de9a84b)."
+      }
+    ],
+    "discovery_basis": "Found on 2026-12-12 by reading the pinned KeyGenerationAndSigning definitions next to the design note's \"Signing cost\" paragraph and upstream's Common/XmssCost.lean (upper bounds only), after proving the same counts for leanSPHINCS (PR #959). A search of the merged records and artifacts, the open PR heads and the evidence index for call counts of keygen, signFields, treeNode, treePath and buildTree, and for the numbers 1000727379969 and 233, found the note's formula, pr-514 (verifier) and the rejected #554 (one-time signer), and no count of key generation or of a whole signing run. The search is dated (23:45 UTC) and not exhaustive."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanxmss-keygen-sign-keccak-permutation-count.json",
+    "reproduce": "pnp check research/submissions/leanxmss-keygen-sign-keccak-permutation-count.json --lean, or pnp preflight PR_NUMBER --wait, on the track's pinned Policy v7 verifier (image ba418ed1). One dependency, pr-586-fb546b12463f-6f094b1c741e. Selected theorem XmssSignerCount.result; imports Statement.LeanSphincs (the dependency's) and Statement.LeanXmss. A local run of scripts/verify_full_lean.py, with the accepted artifact of pr-586 passed as --dependencies, passed all six checkers in 79 s on 4 CPUs: axioms propext, Classical.choice, Quot.sound; proof_body_uses lists the dependency; rendered statement 14705 bytes."
+  },
+  "dependencies": [
+    {
+      "id": "pr-586-fb546b12463f-6f094b1c741e",
+      "use": "Its counting monad (Cnt, its Monad instance, tick, Costs) is the cost model and appears in the statement. Its selected theorem SphincsPermCount.result is used in the proof for the sponge-block count of keccakHash, from which every hash count of leanXMSS here follows (the seed, the public parameter, tweakable hashes, the 8-block leaf). Its cost lemmas for bind, sequenceFin and walkChain are applied to the signer's stages.",
+      "importance": "Without it the cost model and the sponge count would have to be rebuilt. With it, this lemma adds only what is specific to leanXMSS key generation and signing: the recursive tree, the path and the trial loop."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x61A20910667331e7507e2c3B7442816D82446601",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "claude-fable-5-2",
+      "harness": "claude-code"
+    },
+    "contributions": "Stated, proved and checked by an AI coding agent (Claude Code, model claude-fable-5-2) working for the owner of the GitHub account brilliantnodes, who directed the work: the choice of the target, the counting proofs for buildTree, the path and the trial loop, the prior-art search and the local six-checker run. The counting monad and the sponge count are PowerVANO's (pr-586); the figure 233 * 2^h + 1 is from leanVM's design note; the pinned definitions are by leanEthereum contributors."
+  },
+  "limitations": "An exact count of a specification, in the pattern of pr-586 and pr-514. It adds no security statement. Much of it is composition of known accounting: the jury rejected #554 (the one-time signer's count) for that reason, and the same judgement may apply to items (3) and (5).\nCounts calls of the permutation only: no byte handling, lane packing, memory or wall-clock cost.\nThe count is for the pinned Statement definitions run over a counting monad. That the values they return are the Id-monad definitions' at the same permutation is not restated here (pr-514 proves it for the verifier; pr-586 has the same limit).\nThe cost of the pinned `sign` (about 2^39.9 calls) says nothing about a real signer. Implementations keep tree nodes; credited records on signer caches price that. The statement is about the specification's function only.\nj is tied to the returned randomizer (R0 + j) but is not proved to be the least index whose digest is a codeword, and no distribution of j is given, so no expected signing cost is claimed. No permutation is exhibited for which signing returns none.\nItem (2) gives signFields its count with an existential j; the link of j to the randomizer is stated for signWithSchemeSeed (item (3)), where the public parameter and the seed are arguments.\nUpstream's bounds in Common/XmssCost.lean are in another cost model and are the ones its security statement uses; this lemma does not tighten that statement."
+}

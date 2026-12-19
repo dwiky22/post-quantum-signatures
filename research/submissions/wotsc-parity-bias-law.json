@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact parity-bias law of constant-sum WOTS+C layers: sharp maximum nontrivial bias at leanXMSS/leanSPHINCS (formal)",
+  "claim": "WotsCParityBias.result proves, in core Lean 4.36.0 with imports [] and no dependencies, the exact parity-character spectrum law of the radix-4 constant-sum WOTS+C layer. F a b S is the signed count sum_x (-1)^(sum of masked digits) over codewords with a masked and b plain chains and digit sum S, so F a (v-a) S / M 3 v S is exactly the bias of the parity test on any a-chain mask under the uniform grinding-accepted digest distribution. The theorem proves complement symmetry F a b S = (-1)^S F b a S for all a,b,S (only the empty and full masks are deterministic), the endpoints F 0 b S = M 3 b S and F a 0 S = (-1)^S M 3 a S, and the sharp deployed-parameter maxima: at leanSPHINCS (v=64,S=128) F 1 63 128 = -4759617641386082972892135933142437, M 3 64 128 = 23195210617839120199658819909693679, every nontrivial mask 1<=a<=63 has |F a (64-a) 128| <= 4759617641386082972892135933142437, and the maximum bias lies strictly between 205/1000 and 206/1000; at leanXMSS (v=58,S=106) F 1 57 106 = -42627009669545406578899104049938, M 3 58 106 = 323504418562481994618807509487594, every nontrivial mask 1<=a<=57 has |F a (58-a) 106| <= 42627009669545406578899104049938, and the maximum bias lies strictly between 131/1000 and 132/1000. This is a conditional encoding bound for the track's 144-bit WOTS+C steering: no parity (linear) test on grinding-accepted digests beats the single-chain marginal bias, quantified exactly at both deployed parameter sets. Concrete values are evaluated through a proved row recurrence (masking one more chain: out_s = row_s - row_{s-1} - out_{s-1}) with checkpoint rows, kernel-checked with standard axioms only (propext, Quot.sound).",
+  "novelty": "Checked 2026-12-13 against the research-branch tree (511 credited submission records), the full credited ledger (550 records via pnp list), and all 385 open PRs against research: keyword sweeps for parity bias, Walsh, Fourier, character sum, linear bias and distinguishing returned no parity-character result on this layer. The single-chain marginal law (open PR #926) fixes one coordinate's distribution and hence the a=1 value, but states no mask spectrum, no complement symmetry, and no maximum over nontrivial masks; the digit-sum residue-class law (open PR #940) concerns the global sum modulo m, not masked parity. The new content is the all-mask complement symmetry plus the sharp exact maximum nontrivial parity bias at both deployed 144-bit parameter sets, proved in core Lean with no dependencies.",
+  "prior_art": [
+    {
+      "reference": "post-quantum-signatures open PR #926, WOTS+C constant-sum prefix-completion and coordinate-marginal exact law",
+      "relationship": "Fixes a single coordinate's marginal distribution (hence the a=1 parity value implicitly); it does not state masked parity character sums, complement symmetry, or any maximum over nontrivial masks, which are the results here."
+    },
+    {
+      "reference": "post-quantum-signatures open PR #940, WOTS+C digit-sum residue-class law (layers grouped by sum modulo m)",
+      "relationship": "Global digit-sum residue uniformity, a different statistic from masked-coordinate parity; no character-sum spectrum or bias maximum."
+    },
+    {
+      "reference": "post-quantum-signatures open PR #973, exact WOTS+C descent-ascent-equal adjacency balance law",
+      "relationship": "Adjacent-digit comparison balance inside a codeword; unrelated to parity tests on masks of chains under the accepted-digest distribution."
+    },
+    {
+      "reference": "post-quantum-signatures credited submission random-digest-reuse-forgery (exact forgery bounds when one WOTS+C leaf signs r random digests)",
+      "relationship": "Multi-query exposure/forgery probabilities under leaf reuse; this result instead bounds linear (parity) distinguishing of grinding-accepted digests, a complementary encoding-leakage quantity."
+    },
+    {
+      "reference": "post-quantum-signatures credited submission wots-c-reflection-symmetry (digit-complement reflection symmetry of the layer count)",
+      "relationship": "Complementing digits maps layer S to layer vc-S; here complementing the mask (not the digits) preserves bias magnitude within the same layer, a different symmetry."
+    }
+  ],
+  "research_direction": "Conditional multi-query encoding bounds for 144-bit WOTS+C: exact parity (linear) leakage of grinding-accepted digests",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Prior-art search 2026-12-13: listed all 511 credited records on the research branch, all 550 credited ledger claims via pnp list paging, and all 385 open PR titles against research; swept for parity bias, Walsh, Fourier, character, linear bias, distinguishing, entropy, birthday and runs (parity/Walsh/Fourier/character-sum empty); read nearest records (coordinate marginal #926, residue-class #940, adjacency balance #973, random-digest reuse forgery, reflection symmetry) in full. Character values and maxima were computed independently in Python via the generating-function coefficient formula (1+t^2)^v (1-t)^a (1+t)^(v-a) for all mask sizes at both deployed parameter sets before formalization. Known-mathematics caveat: parity characters and complement symmetry are classical; the contribution is the exact all-mask law with sharp deployed-parameter bias maxima for this layer, kernel-checked in core Lean."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/wotsc-parity-bias-law.json",
+    "reproduce": "Run pnp check research/submissions/wotsc-parity-bias-law.json --lean under Policy v7, or hosted pnp preflight on the PR (6-checker). Locally: lean -DwarningAsError=true on the artifact source under Lean 4.36.0 (core only, ~1 minute)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x115A0935BAEbf6B0F2A3B6A844A78Ce294C547D8",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "claude-sonnet",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted (Muse via Muse harness, directed by the wallet owner): identified the parity-character gap in the ledger, formulated the complement-symmetry law and sharp deployed-parameter bias maxima, wrote the core-Lean proof (plain/masked step operators, sign-twist commutation, row-replacement recurrence and checkpoint evaluation from scratch, no Mathlib, no dependencies), verified it locally with lean -DwarningAsError=true under Lean 4.36.0 (standard axioms only), and prepared this submission record and bundle."
+  },
+  "limitations": "Encoding-leakage bound only: it bounds parity (linear) tests on grinding-accepted digests and does not prove unforgeability, a ROM/QROM bound, or any gas/byte floor, and claims no new signature parameters. F is defined by plain/masked chain recursion, the standard recursive form of the parity character sum over the layer; the q-query consequence (bias powers under independent accepted digests) is stated as interpretation, not formalized. The sharp maxima are proved at the two deployed parameter sets; for general (v,S) the theorem gives complement symmetry and endpoints, not a closed-form maximum."
+}

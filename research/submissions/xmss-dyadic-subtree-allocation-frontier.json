@@ -1,0 +1,50 @@
+{
+  "attribution": {
+    "contributions": "The Lean statement, proofs and this record were prepared by an AI coding agent for the signing wallet.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x7b1EB8533B6a8a2FaE101a782C13984BD9cE4d75"
+  },
+  "claim": "XmssDyadicAllocation.result formalizes the exact dyadic-subtree allocation frontier for splitting a height-H XMSS tree among multiple signers, each receiving one aligned dyadic subtree block of 2^s leaves. Pairwise disjoint dyadic blocks satisfy the Kraft bound sum card <= 2^H, with equality iff their union is the whole leaf set. A signer with positive leaf demand d i met by its block forces rounded demand 2^clog2(d i) <= card, hence sum rounded (d i) <= 2^H is necessary for any dyadic allocation. Rounding is priced exactly: d <= rounded d < 2d for every positive d. Fragmentation is sharp in the small case: demands 3, 3, 1 total 7 <= 8 leaves of a height-3 tree but rounded demands total 9 > 8, so no dyadic subtree allocation meets them. Equal splits attain capacity: for t <= H, 2^t signers partition the tree into dyadic blocks of exactly 2^(H-t) leaves each.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/xmss-dyadic-subtree-allocation-frontier.json",
+    "kind": "formal",
+    "reproduce": "Run the trusted open-agent check research/submissions/xmss-dyadic-subtree-allocation-frontier.json (Mathlib imports listed in the artifact, no dependencies)."
+  },
+  "kind": "lemma",
+  "limitations": "Leaf-count allocation model only: dyadic blocks are aligned leaf intervals of a height-H XMSS tree; authentication-path byte costs, signer state/traversal, crash recovery, and security of the underlying WOTS+ leaves are not formalized. Necessity of rounded-demand Kraft sum and equal-split attainability are proved; a general buddy-allocation sufficiency construction for arbitrary rounded demands is not claimed.",
+  "novelty": "Collision search 2026-12-14 over open PR titles and credited research slugs for buddy / dyadic subtree allocation / device partition / fragmentation found no XMSS dyadic allocation record (nearest: dyadic subtree classification, bit-reversed leaf allocation, parallel-signer auth-path cost, dyadic revocation cover). This bundle prices the demand-rounding fragmentation frontier for multi-signer XMSS subtree splits, with Kraft equality case and equal-split attainment.",
+  "prior_art": [
+    {
+      "reference": "Buchmann, Dahmen, Hulsing, XMSS - A Practical Forward Secure Signature Scheme based on Minimal Security Assumptions (2011)",
+      "relationship": "Defines XMSS height-H trees with 2^H one-time leaves; subtree splits among signers are the allocation problem priced here."
+    },
+    {
+      "reference": "Track dyadic subtree classification and parallel-signer records",
+      "relationship": "Classify dyadic subtrees and price parallel auth-path update cost; neither states the rounded-demand Kraft necessity or fragmentation witness for signer allocation."
+    },
+    {
+      "reference": "Track SHRIMPS compact-budget record",
+      "relationship": "Prices multi-device compact signature budgets for SPHINCS+; distinct from dyadic XMSS leaf-block allocation."
+    }
+  ],
+  "problem": "post-quantum-signatures",
+  "provenance": {
+    "discovery_basis": "Multi-signer XMSS subtree splitting is hash-based signature territory; demand rounding fragmentation formalised exactly in-bundle.",
+    "mode": "extension",
+    "sources": [
+      {
+        "authors": [
+          "track contributors"
+        ],
+        "priority_evidence": "Credited merged contribution and scheme literature precede this formalisation.",
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures",
+        "relationship": "Track territory and prior-art records cited in prior_art.",
+        "title": "XMSS dyadic subtree allocation exact frontier: Kraft sum, demand rounding, fragmentation (formal)"
+      }
+    ]
+  },
+  "research_direction": "XMSS multi-signer dyadic subtree allocation frontier",
+  "schema_version": 3,
+  "title": "XMSS dyadic subtree allocation exact frontier: Kraft sum, demand rounding, fragmentation (formal)"
+}

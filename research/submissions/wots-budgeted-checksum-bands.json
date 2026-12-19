@@ -1,0 +1,59 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact checksum capacity for work-banded Winternitz digits",
+  "claim": "For m message chains with digit ceiling b, allow every message vector whose digit sum lies in [L,U], where 0≤L≤U≤m b. Let C be any finite set of permitted checksum states ordered coordinatewise, with an injective monotone positional numeral. A checksum taking values only in C can prevent coordinatewise forward dominance of any distinct messages precisely when |C|≥U−L+1. The result permits arbitrary forbidden checksum states and exact caps on their signer or verifier work. A reverse numeral assignment by message sum attains the bound.",
+  "novelty": "The full-box mixed-radix checksum bound is refined to restricted message work bands and arbitrary permitted checksum alphabets. A greedy fill realizes an explicit chain spanning all accepted sum levels, so the lower bound applies to every encoder, even one that distinguishes messages of the same sum. Ordering the feasible checksum states by their numeral gives a matching encoder.",
+  "limitations": "This is a chain-encoding antichain theorem. It does not model counter selection, quantum hash security, or Ethereum gas. The counts are exact for the stipulated digit band and a checksum alphabet chosen independently of the message.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/490",
+      "relationship": "The full message box uses all sum levels and the complete checksum alphabet. The present theorem allows a contiguous message work band and an arbitrary allowed subset of checksum states."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/666",
+      "relationship": "That result optimizes the size of a constant-sum WOTS+C layer over chain widths. Here widths are fixed and the objective is the number of allowed appended checksum states across a band."
+    }
+  ],
+  "research_direction": "WOTS+ encoding. Sharp feasible checksum counts under separate bounds on message and checksum chain work.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/490",
+        "title": "Exact Checksum Capacity for Mixed-Radix WOTS+",
+        "authors": [
+          "cozicoo"
+        ],
+        "relationship": "The full message box uses all sum levels and the complete checksum alphabet. The present theorem allows a contiguous message work band and an arbitrary allowed subset of checksum states.",
+        "priority_evidence": "This public source describes the related construction and scope."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/666",
+        "title": "Sharp fixed-budget chain-capacity envelope",
+        "authors": [
+          "Lord-Bogdanoff"
+        ],
+        "relationship": "That result optimizes the size of a constant-sum WOTS+C layer over chain widths. Here widths are fixed and the objective is the number of allowed appended checksum states across a band.",
+        "priority_evidence": "This public source describes the related construction and scope."
+      }
+    ],
+    "discovery_basis": "A comparable chain must receive distinct checksum symbols. Saturating one digit at a time realizes a comparable message at each accepted work level. Conversely, reserve one allowed checksum code per level in reverse numeral order. A forward-comparable message pair strictly increases its sum and therefore strictly decreases the checksum numeral."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/wots-budgeted-checksum-bands.json",
+    "reproduce": "pnp check research/submissions/wots-budgeted-checksum-bands.json --lean"
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x3ee7bb1c0ed0b12ce76c659e20970cefa4c12baf",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "GPT-6",
+      "harness": "Codex"
+    },
+    "contributions": "Codex developed and checked the Lean argument for the GitHub contributor of record."
+  }
+}

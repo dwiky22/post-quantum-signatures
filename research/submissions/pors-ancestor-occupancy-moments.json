@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "PORS+FP distinct ancestors at every level: exact mean, second factorial moment, and support",
+  "claim": "AncestorOccupancy.result proves, in core Lean 4.36.0 with imports [], the all-level distinct-ancestor occupancy law of a PORS+FP opening. Model: M blocks of B leaves each (for a tree with 2^h leaves, level l is B = 2^l, M = 2^(h-l), so D below is the number of distinct level-l ancestors whose authentication paths a compressed opening must send); a uniform k-subset of the B*M leaves meets exactly D blocks, and occ B M k j counts the k-subsets with D = j. The theorem proves for all B, M, k, j: (1) grounding: occ B M k j equals the length of the filtered explicit enumeration of all openings (lists of M boolean block states of length B) with total weight k meeting exactly j blocks, so the count is over actual leaf subsets; (2) partition: sum over j of occ B M k j equals C(B*M,k); (3) exact mean identity sum_j j*occ B M k j + M*C(B*(M-1),k) = M*C(B*M,k), i.e. E[D] = M*(1 - C(B*(M-1),k)/C(B*M,k)); (4) exact second factorial moment identity for M >= 2: sum_j j*(j-1)*occ B M k j + 2*M*(M-1)*C(B*(M-1),k) = M*(M-1)*(C(B*M,k) + C(B*(M-2),k)), i.e. E[D(D-1)] = M*(M-1)*(1 - 2*C(B*(M-1),k)/C(B*M,k) + C(B*(M-2),k)/C(B*M,k)), which together with (3) gives the exact variance of D at every level; (5) exact support: occ B M k j > 0 iff k = j = 0, or 0 < k, j <= M, j <= k and k <= j*B, so ceil(k/B) <= D <= min(k,M) for k >= 1 and both extremes occur. Instance: height-10 tree, k = 32 revealed leaves: mean distinct ancestors by level l = 0..10 are 32, 31.52, 30.57, 28.80, 25.64, 20.60, 14.04, 7.90, 4.00, 2, 1, and (4) gives the exact variance around each of these means, which is what sizes tail/headroom budgets for compressed openings rather than only the average.",
+  "novelty": "Checked 2026-12-12 against all 345 open PR titles on the research branch: no open PR proves an ancestor/block occupancy moment law (hits for variance/second moment are WOTS+C layer Hamming distance #871, FORS/XMSS reuse collisions #851, and r-signature leaf exposure #488, all different statistics). The credited level-1 result pors-distinct-parent-law (PR #863, merged 2026-12-12) distributes only the B = 2 parent count and states in its limitations that higher-level ancestor counts are not distributed; this bundle is the all-block-size (all-level) law, and its new content beyond #863 is the second factorial moment (hence exact variance) at every level plus the exact support for arbitrary B, in one grounded occupancy statement. The credited merkle-forest-dedup-expected-siblings (#380) gives level-summed expectation totals only: no per-level second moment, no variance, no support. Open PR #916 proves a PORS+FP adjacency/run law (adjacent revealed leaves), a different statistic from distinct-ancestor occupancy. This is not a parameter sweep: partition, mean, factorial moment, and support hold for every block size B, block count M, and reveal count k, including degenerate B = 0 / M = 0 / k = 0 cases.",
+  "prior_art": [
+    {
+      "reference": "post-quantum-signatures credited pors-distinct-parent-law (PR #863): exact distinct-parent distribution C(m,j)C(j,d)2^(j-d), mean, and support for B = 2 sibling pairs",
+      "relationship": "Closest prior art and the level-1 special case of this occupancy model. It gives no arbitrary-B/all-level statement, no second factorial moment or variance, and its limitations explicitly leave higher-level ancestor counts undistributed; those are the new content here. No proof material is reused: this bundle is self-contained with dependencies []."
+    },
+    {
+      "reference": "post-quantum-signatures credited merkle-forest-dedup-expected-siblings (PR #380): exact uniform expectation of the deduplicated Merkle-forest sibling count",
+      "relationship": "Level-summed first-moment totals; the mean identity here is consistent with it at each level, but #380 states no per-level second factorial moment, variance, or support characterization."
+    },
+    {
+      "reference": "post-quantum-signatures open PR #488: exact r-signature PORS without-replacement exposure moments and variance suppression",
+      "relationship": "Moments of exposed/unexposed leaves across r signatures; ours is the distinct-ancestor count inside one opening at one tree level. Different sample space and statistic."
+    },
+    {
+      "reference": "post-quantum-signatures open PR #916: PORS+FP adjacency/run law for revealed leaves",
+      "relationship": "Counts adjacent revealed leaves/runs in one opening, not distinct ancestors at a level; no occupancy moments or support."
+    }
+  ],
+  "research_direction": "Exact all-level distinct-ancestor occupancy moments and support for PORS+FP openings",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Prior-art search on 2026-12-12: fetched all 345 open PR titles (base research) and searched ancestor, occupancy, distinct-parent, auth-path, variance, second moment, and factorial moment; read the closest records (#863 merged distinct-parent law, #380 merkle-forest expectation, open #488 exposure moments, open #916 adjacency law) and distinguished them in prior_art. The moment identities were derived by the block-peeling recurrence plus Vandermonde convolution and verified by Python brute force over all k-subsets for B <= 4, M <= 5, all k, including partition, mean, second factorial moment, and support, before formalization. Search limits: open PR titles plus the named credited records, so a result buried inside a differently titled bundle could be missed; the jury related_contributions check is the backstop."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/pors-ancestor-occupancy-moments.json",
+    "reproduce": "Run pnp format on both JSON files, then pnp check research/submissions/pors-ancestor-occupancy-moments.json, and hosted preflight (Open-Mathematics-Check) for the isolated 6-checker verification. Locally the artifact source compiles with Lean 4.36.0 --trust=0 -DwarningAsError=true in about 12s, zero sorry, axioms exactly propext/Classical.choice/Quot.sound, imports []. Python brute force over all k-subsets for B <= 4, M <= 5 confirms partition, mean identity, second factorial moment identity, and support exactly."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x9e70249fe5f41fe4fe3969c9fce6191a600fbe51",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: formulated the all-level block-occupancy statement (arbitrary block size B, so every tree level at once), derived the mean and second factorial moment identities via the block-peeling recurrence and Vandermonde, verified them by Python brute force over small parameters, wrote the self-contained core-Lean proof (1281 lines: Pascal/Vandermonde, partition, mean and factorial-moment recurrences, exact support, and grounding in the explicit boolean block-state enumeration), and performed the open-PR/credited-record duplication search described in provenance. No third-party proof material is used."
+  },
+  "limitations": "Combinatorial opening-geometry law only: leaves are modelled as a uniform k-subset of B*M positions grouped into blocks, without hash, tweak, address, or security structure, so it does not prove unforgeability, a QROM bound, or any gas or byte floor, and it claims no new signature parameters. It gives the first two factorial moments and the exact support at each level separately, not the full distribution for arbitrary B (known here only at B = 2 via the credited #863) and not the joint distribution of ancestor counts across levels. Moments are stated as exact integer identities rather than rational probabilities. Local verification was Lean 4.36.0 core compilation plus axiom check; the production 6-checker run happens through hosted preflight or the worker."
+}

@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact maximum exposure of exactly three signatures on the leanSPHINCS WOTS+C layer: 77.6623% of the codebook, with attaining triple",
+  "claim": "For the leanSPHINCS WOTS+C codebook L = {x : Fin 64 -> Fin 4 | sum of digits = 128} (64 chains, radix 4, target sum 128), reusing one leaf for signatures x, y, z exposes every codeword w in L coordinatewise at or above min x y z (chain advancement). The artifact proves in Lean 4 / Mathlib (theorem TripleExposure.result, no sorry, standard axioms only) that any three distinct codewords of L expose at most 18013940520400940952529117660847082 codewords, that an explicit triple cx, cy, cz in L attains this bound exactly (so the maximum is sharp, not an estimate), and that |L| = 23195210617839120199658819909693679. Hence exactly three signatures on one leaf expose at most about 77.6623% of the codebook (exact cross-multiplied ratio bounds 77.6623%..77.6624% are proved as ratio_bounds in the same source), while the source also contains four_can_cover: an explicit four codewords whose exposure is the whole codebook. Together this pins the r=3 worst case just below the r=4 total-compromise cliff for these parameters: three reuses cannot forge the whole layer, four can. Layer counts are exact: a list dynamic program for (1+X+X^2+X^3)^n is proved equal to the layer counts and final numerals are kernel decide on those coefficients, never a decision over 4^64 words.",
+  "novelty": "This fills the intermediate-r gap explicitly left open by artifact #467 (exact compromise number of a constant-sum WOTS+C layer), whose limitations state it characterises when maximum exposure is the whole layer and the least such r, but does not compute the maximum exposure for intermediate r below the threshold. Here r=3 at the leanSPHINCS parameters (64, radix 4, sum 128) is computed exactly, with an attaining triple and the exact 77.6623% ratio, plus the explicit r=4 cover showing the cliff. It is not #308 (adjacent-pair exposure maximum / two-signature threshold), not #325 (distance-conditioned ceilings for two reused signatures), and not #830 (exposure majorization in residual capacity); none of those computes the three-signature maximum at these parameters, and none is used as a dependency. A title/keyword scan on 2026-12-13 of the latest 100 PRs (up to #1025) and searches for exposure/triple/three signatures/the exact maximum numeral found no identical r=3 leanSPHINCS maximum-exposure result. Honesty: this is exact layer DP arithmetic in the standard chain-advancement model, an open continuation of #467, not a new signature scheme.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/467 (wots-compromise-number)",
+      "relationship": "Exact compromise number: least r exposing the whole constant-sum WOTS+C layer. Its stated limitation explicitly leaves maximum exposure for intermediate r below the threshold uncomputed; this submission computes that maximum for r=3 at leanSPHINCS parameters. Not used as a proof dependency."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/308 (nonadjacent-exposure-jump)",
+      "relationship": "Adjacent-pair exposure maximum and two-signature total-compromise threshold on constant-sum layers. Pair (r=2) and threshold statements only; it does not give the exact three-signature maximum or attaining triple here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/325 (fixed-distance-wotsc-exposure)",
+      "relationship": "Exact distance-conditioned exposure ceilings for two reused WOTS+C signatures. Conditioned on pair distance at r=2; different quantity from the unconditional maximum over all triples proved here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/830 (wots-exposure-majorization)",
+      "relationship": "Exposure majorization law: concentrating residual capacity never increases exposure at any deficit. A profile-comparison law, not the exact r=3 maximum value, attaining triple, or 77.6623% ratio at leanSPHINCS parameters."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/341",
+      "relationship": "Exact 3-signature WOTS+ constant-checksum simplex exposure and carry-wrap barrier: a different encoding (constant-checksum simplex, general w) from the leanSPHINCS constant-sum layer Fin 64 -> Fin 4, sum 128 treated here; the exact maximum numeral here does not appear there."
+    }
+  ],
+  "research_direction": "WOTS+C leaf-reuse exposure: exact maximum forgeable fraction for exactly r signatures at leanSPHINCS parameters",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Searched the track on 2026-12-13 before submitting: latest 100 PR titles up to #1025 and keyword searches for exposure, triple, three signatures, and the exact maximum numeral 18013940520400940952529117660847082 found no identical r=3 leanSPHINCS maximum-exposure result. Nearest neighbours #467 (compromise number, intermediate r explicitly open), #308, #325, #830, #341 are disclosed in prior_art and distinguished there. Proof developed independently via an exact list DP for layer counts proved equal to the floor counts, verified locally with Lean 4.36/Mathlib, no sorry, axioms propext/Classical.choice/Quot.sound only."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leansphincs-triple-signature-max-exposure.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/leansphincs-triple-signature-max-exposure.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x835Cd5C512e473f233Df30e1dE72313f07299a6B",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Authored the Lean formalization (layer/exposure definitions, exact DP layer counting, floor-count maximisation, explicit attaining triple and four-word cover, ratio bounds) and the prior-art search, with AI agent assistance; verified locally, no sorry."
+  },
+  "limitations": "Deterministic combinatorial maximum in the chain-advancement (upward domination) model at the single leanSPHINCS parameter set (64 chains, radix 4, digit sum 128) and r=3, with an explicit r=4 cover; it is not a forgery probability, signing-oracle, ROM/QROM, or EUF-CMA theorem, and says nothing about digest distribution, grinding, FORS/hypertree composition, or other parameter sets / general r. Distinctness of the three codewords is stated but not needed for the upper bound. No signature-byte or gas floor is claimed, so no FORS predicate or 5-tuple applies. Exact counts come from a proved list DP plus kernel decide on coefficients; no inclusion-exclusion closed form is asserted, and no part of #467/#308/#325/#830 is reproved or used."
+}

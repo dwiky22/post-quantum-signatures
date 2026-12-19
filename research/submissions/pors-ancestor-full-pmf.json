@@ -1,0 +1,68 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "PORS+FP distinct ancestors: exact full distribution for arbitrary block size B (PMF, CDF, support), closing the stated gap in #993",
+  "claim": "Exact full distribution of the distinct-ancestor count of a PORS+FP opening at every level. Model: M blocks of B leaves each (for a tree with 2^h leaves, level l is B = 2^l, M = 2^(h-l), so D is the number of distinct level-l ancestors whose authentication paths a compressed opening must send); a uniform k-subset of the M*B leaves meets exactly D blocks, and occ B M k d counts the k-subsets with D = d, defined directly as the cardinality of the filtered powersetCard enumeration. Theorem P.result proves for all B, M, k: (1) exact PMF for every d: occ B M k d = C(M,d) * sum_{j=0}^d (-1)^j C(d,j) C((d-j)*B,k) as an exact integer identity; (2) exact support: occ B M k d > 0 iff k = d = 0, or 0 < k, d <= M, d <= k and k <= d*B, i.e. ceil(k/B) <= D <= min(M,k) for k >= 1 with both extremes attained; (3) partition: sum_{d=0}^M occ B M k d = C(M*B,k); (4) exact CDF: for every t, sum_{d=0}^t occ B M k d equals the corresponding sum of the PMF terms. Proof: empty-block binomial transform sum_d C(M-d,s) occ B M k d = C(M,s) C((M-s)*B,k) by double counting pairs (opening, s empty blocks), then binomial inversion. Instance: height-10 tree, k = 32: at B = 8, M = 128 the support is 4..32 with mode 29 and mean 28.798; at B = 32, M = 32 mode 21, mean 20.598; B = 2 recovers the credited parent law #863 as a special case. This sizes tail/headroom budgets for compressed openings exactly, where moments alone give only mean and variance. Python verification: brute force over all k-subsets for B <= 5, M <= 7 (M*B <= 20) checking PMF, support and partition, plus large instances: 1,853 checks, TOTAL FAILS: 0. Axioms [propext, Classical.choice, Quot.sound].",
+  "novelty": "Rechecked live 2026-12-13 in post-quantum-signatures: searches 'PORS ancestor distribution', 'distinct ancestors distribution', 'ancestor PMF' and 'full distribution arbitrary' return only #993 (merged +650, mean/second factorial moment/support at every level), #863 (merged, PMF only at B = 2) and #1016 (open, common-prefix law for pairs, different statistic). #993 states verbatim in its limitations: 'It gives the first two factorial moments and the exact support at each level separately, not the full distribution for arbitrary B (known here only at B = 2 via the credited #863) and not the joint distribution of ancestor counts across levels.' This record closes exactly the first stated gap: the full PMF and CDF for arbitrary B. It does not claim the joint distribution across levels. Differentiator in one sentence: #863 distributes only B = 2 and #993 gives only two moments for arbitrary B; this is the exact distribution itself for every B. No defect is claimed, so no report-first issue is required.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/993",
+      "relationship": "Merged distinct-ancestor mean, second factorial moment and support at every level; its limitations state the full distribution for arbitrary B is not given, which this record proves."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/863",
+      "relationship": "Merged exact distinct-parent law at B = 2 only; recovered here as the B = 2 special case of the arbitrary-B PMF."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1016",
+      "relationship": "Open common-prefix law for pairs of revealed leaves; a pair statistic, not the one-level ancestor-count distribution."
+    }
+  ],
+  "research_direction": "Exact PORS+FP opening geometry: full distinct-ancestor distribution at every tree level",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/993",
+        "title": "PORS+FP distinct ancestors at every level: exact mean, second factorial moment, and support",
+        "authors": [
+          "IdhamBTC"
+        ],
+        "relationship": "All-level moments and support; stated limitation is the missing full distribution for arbitrary B, closed here by the exact PMF and CDF.",
+        "priority_evidence": "Merged PR #993 in post-quantum-signatures, checked live 2026-12-13."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/863",
+        "title": "Formal bundle: PorsParent.result — exact distinct-parent law for PORS+FP leaf openings",
+        "authors": [
+          "tadoenk"
+        ],
+        "relationship": "Exact parent-count distribution only at B = 2; this record extends the distribution to every block size B.",
+        "priority_evidence": "Merged PR #863 in post-quantum-signatures, checked live 2026-12-13."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1016",
+        "title": "Formal bundle: PorsCommonPrefix.result — exact common-prefix (shared authentication-path) law for pairs of distinct PORS+FP revealed leaves",
+        "authors": [
+          "tadoenk"
+        ],
+        "relationship": "Pair common-prefix statistic for two revealed leaves; different from the one-level distinct-ancestor count distribution proved here.",
+        "priority_evidence": "Open PR #1016 in post-quantum-signatures, checked live 2026-12-13."
+      }
+    ],
+    "discovery_basis": "HUNT68 scout read the limitations of merged #993 verbatim ('not the full distribution for arbitrary B (known here only at B = 2 via the credited #863)') and searched PORS ancestor distribution / distinct ancestors / ancestor PMF across post-quantum-signatures, finding only #993, #863 and the pair statistic #1016. The PMF C(M,d) sum_j (-1)^j C(d,j) C((d-j)B,k) was brute-force verified against all k-subsets for B <= 6, M <= 7 in the hunt (6,176 checks with the MMR candidate, FAILS 0) and re-verified in this build (1,853 checks, FAILS 0) before the Lean proof via empty-block binomial transform plus binomial inversion."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/pors-ancestor-full-pmf.json",
+    "reproduce": "Run pnp check research/submissions/pors-ancestor-full-pmf.json --lean against Lean 4.36.0 and Mathlib."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xF2ED59A574dFDDA9e13cb9baC2ABCb4cB7FC639f",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Statement and Lean proof by Gap Hunter (Muse Spark agent for Lana): arbitrary-B ancestor PMF/CDF/support via empty-block transform and binomial inversion."
+  },
+  "limitations": "Combinatorial opening-geometry law only: leaves are a uniform k-subset of M*B positions grouped into blocks, without hash, tweak, address or security structure, so no unforgeability, QROM bound, gas or byte floor is claimed. Only the one-level distribution is proved; the joint distribution of ancestor counts across levels (the second gap stated in #993) is not claimed. PMF/CDF are exact integer count identities rather than rational probabilities. No defect is claimed."
+}

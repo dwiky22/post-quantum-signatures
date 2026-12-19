@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact k-clique census of the constant-sum WOTS+C one-swap graph for every k>=3: lower/upper star classification and count",
+  "claim": "Let c, v, S, k be natural numbers with k>=3. In the usual WOTS+C parameters this is cap c=b-1 (so b=c+1), v chains, and target sum S=T; the layer is {x : Fin v -> Nat | x i <= c for all i, sum_i x i = S}, with one-swap adjacency Adj x y iff sum_i ((x i - y i) + (y i - x i)) = 2, which for equal-sum words is exactly one unit transfer from a donor coordinate to a recipient coordinate. Then every k-clique C of this graph is exactly one of the following two disjoint types. Lower star subset: C = {y + e_i : i in I} for a unique index set I with |I|=k and a unique centre y (the coordinatewise minimum of C) with y i <= c for all i, sum y = S-1, and y i < c for i in I. Upper star subset: C = {z - e_i : i in I} for a unique I with |I|=k and a unique centre z (the coordinatewise maximum of C) with z i <= c for all i, sum z = S+1, and 0 < z i for i in I. The two families are disjoint for k>=3 (a lower clique has coordinatewise-maximum sum S-1+k, an upper clique S+1). Consequently the exact number of k-cliques is sum over all k-subsets I of [v] of (L(I)+U(I)), where L(I) = #{y : sum y = S-1, y i <= c for all i, y i < c for i in I} and U(I) = #{z : sum z = S+1, z i <= c for all i, 0 < z i for i in I}; this is theorem KClique.clique_count, with the classification as KClique.classification in the same artifact. The statement is uniform in arbitrary k>=3, all c, v and S, so it covers in particular the intermediate range 4<=k<=v-1. Instances from the formula (dynamic-programming evaluation, not part of the Lean statement): leanXMSS parameters b=4 (c=3), v=58, T=S=106 have exactly 83639595801452378597116531617056083320 4-cliques (30672678403625911929928788421725769560 lower + 52966917397826466667187743195330313760 upper); SPHINCS-C13 parameters b=8 (c=7), v=43, T=S=151 have exactly 2626962171658908343303842688794232200694360 4-cliques (1310548837980412539077711925266157025621640 lower + 1316413333678495804226130763528075175072720 upper).",
+  "novelty": "The new content is the classification and exact count for arbitrary k>=3 in one uniform statement, proved by a pattern argument on the coordinatewise minimum and maximum of a clique (patterns P x = {i : x i = m i + 1} all have one size and pairwise differ by a single swap, which forces either a common core, giving a lower star subset, or confinement to a (d+1)-set, giving an upper star subset), together with disjointness of the two families and uniqueness of centre and index set, which make the count a disjoint sum over k-subsets I. The previously known endpoints are k=3 (triangle count, merged PR #730) and k=v (maximum-clique census, merged PR #858); neither contains the arbitrary-k classification, the intermediate spectrum 4<=k<=v-1, or the k=4 instance counts above. Those endpoints are used here only as prior art and consistency checks: specialising this formula to k=3 and k=v recovers their quantities.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/730",
+      "relationship": "Merged exact triangle count C(v,3)(M(S-1)+M(S-2)) of the same graph; this is the k=3 endpoint only, with no classification or count for k>=4. Cited as prior art / consistency check."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/858",
+      "relationship": "Merged maximum-clique census: every v-clique is a lower or upper star, with exact count; this is the k=v endpoint only and does not classify or count k-cliques for 3<=k<v. Cited as prior art / consistency check."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/832",
+      "relationship": "Merged clique number = v on interior layers with cap c>=2; gives the maximum clique size, not the classification or number of k-cliques for arbitrary k>=3."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/848",
+      "relationship": "Open exact label number = v of the same graph; a labelling invariant, not a k-clique classification or census."
+    }
+  ],
+  "research_direction": "Graph structure of the constant-sum WOTS+C one-swap graph: clique classification and exact censuses uniform in the clique size k.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/730",
+        "title": "Exact triangle count of the constant-sum WOTS+C one-swap graph: C(v,3)(M(S-1)+M(S-2)) for all c, v, S",
+        "authors": [
+          "banglento"
+        ],
+        "relationship": "Merged k=3 endpoint for the same graph and layer notation; this submission generalises the census to arbitrary k>=3 by a new classification proof.",
+        "priority_evidence": "Merged pull request #730 in MuncleUscles/post-quantum-signatures (checked 2026-12-14)."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/858",
+        "title": "Maximum-clique census of the constant-sum WOTS+C one-swap graph: every v-clique is a lower or upper star, exact count",
+        "authors": [
+          "busrolana1212"
+        ],
+        "relationship": "Merged k=v endpoint; the lower/upper star terminology is shared, but the arbitrary-k classification, disjointness and intermediate-k counts are new here.",
+        "priority_evidence": "Merged pull request #858 in MuncleUscles/post-quantum-signatures (checked 2026-12-14)."
+      }
+    ],
+    "discovery_basis": "Checked MuncleUscles/post-quantum-signatures on 2026-12-14 via the GitHub API: the research branch tree (1135 entries, not truncated) contains no wots-c-swap-graph-k-clique-census submission or artifact; open-PR searches for 'k-clique', 'clique count', 'star', 'clique census' and 'arbitrary k clique' returned 0, and the only open clique-related PR is #848 (label number). All-PR 'clique' search returned 5 (#967, #858, #848, #832, #778), none stating an arbitrary-k classification or count. The classification was derived from the coordinatewise min/max pattern argument and verified by brute force (448 parameter checks, c=1..4, v=2..5, all S, k=3..6, 0 failures) before formalization."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/wots-c-swap-graph-k-clique-census.json",
+    "reproduce": "Run the pinned verifier on KClique.clique_count (the artifact also proves KClique.classification, disjointness KClique.LUdisj and centre/index uniqueness). Local Lean 4.36.0 compile of the reconstructed artifact source (imports prepended) against the pinned Mathlib exits 0, and #print axioms for KClique.clique_count and KClique.classification lists only propext, Classical.choice (printed as choice) and Quot.sound; no sorry/native_decide/bv_decide. Independent brute-force checks of the classification, disjointness and count formula over 448 parameter combinations (c=1..4, v=2..5, all S, k=3..6) agree with 0 failures."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xABE9cf52AC05a873d06f27D75519F7376339274a",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Statement design, Lean proof and local compile check, with AI assistance."
+  },
+  "limitations": "k>=3 only: for k=2 the lower and upper families overlap, so the disjoint census does not apply. The Lean count is the sum over k-subsets I of (L(I)+U(I)); the coordinate-symmetry simplification to C(v,k)*(L+U) for a fixed I, the equivalence of the Adj definition with a transfer-pair definition, and the numeric leanXMSS/SPHINCS-C13 instances are stated/evaluated outside the Lean artifact, not formalized in it. This is a structural census of the one-swap graph, not a security bound for WOTS+C."
+}

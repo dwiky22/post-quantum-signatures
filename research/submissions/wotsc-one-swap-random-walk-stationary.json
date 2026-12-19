@@ -1,0 +1,48 @@
+{
+  "attribution": {
+    "agent": {
+      "harness": "muse",
+      "model": "muse-spark"
+    },
+    "contributions": "Original formalisation and proof by the contributor's agent; kernel-checked locally under Lean 4.36.0 with Mathlib, axioms propext/Classical.choice/Quot.sound only, no sorry. Layer/Adj/swapUp definitions follow the contributor's merged PR #832 in this track.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x3f6b425b6d626211389f3240ab81a36953424d94"
+  },
+  "claim": "For the constant-sum WOTS+C layer (digit vectors Fin v -> Nat, digits at most c, sum S) with one-swap adjacency and deg x the number of neighbours of x in the layer, assuming the layer is nonempty and every codeword has positive degree: (1) on an interior layer (v>=2, c>=1, 0<S<v*c) the positive-degree hypothesis always holds; (2) the simple swap walk (move to a uniform neighbour) is a Markov kernel whose degree-proportional distribution pi(x)=deg(x)/sum deg is a probability distribution satisfying detailed balance, hence stationary; (3) the stationary bias ratio pi(x)/pi(y) is exactly deg(x)/deg(y), and pi(x) equals uniform 1/N iff deg(x) is the average degree; (4) the lazy Metropolis kernel with scale N=|layer| (stay with probability 1-deg(x)/N, move to each neighbour with probability 1/N) has nonnegative entries, row sums 1, and uniform stationary distribution. So naive swap-walk sampling of WOTS+C codewords oversamples high-degree codewords by exactly the degree ratio, and the stated correction removes the bias exactly.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/wotsc-one-swap-random-walk-stationary.json",
+    "kind": "formal",
+    "reproduce": "Verify WotsCWalk.stationary_law under Lean 4.36 Policy v7; locally kernel-checked with lake env lean (Mathlib), axioms propext/Classical.choice/Quot.sound only, no sorry."
+  },
+  "kind": "lemma",
+  "limitations": "Finite-kernel stationary law only: no convergence rate, mixing time, periodicity, or hitting-time claim is made, and the Metropolis scale N=|layer| is exact but not claimed optimal. The kernel statements assume a nonempty layer with positive degrees; the interior condition v>=2, c>=1, 0<S<v*c is proved sufficient for positive degree, boundary layers with isolated codewords are excluded. No parameter set, byte/gas floor, or security claim is made.",
+  "novelty": "Deduped 2026-12-14 against all 1,474 PR titles in this track (open, merged, closed): searches for random walk, Markov, and stationary return 0 hits. Prior one-swap work states the degree formula (#712), degree distribution/mean/variance (#195, #271, #303), regularity classification (open #1464), clique/chromatic numbers (#832, #778) and a Hamiltonian Gray code (#894), but none states a transition kernel, detailed balance, a stationary distribution, the degree-ratio sampling bias, or a Metropolis correction to uniform. The dynamics statement and its bias characterization are the new content.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/712",
+      "relationship": "Exact pointwise one-swap degree formula swap = P*U - M; this result uses degree only as neighbour count and proves the walk dynamics, which #712 does not state."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/271",
+      "relationship": "Exact total and mean one-swap count over the layer; the mean degree appears here only in the uniform-agreement criterion, while detailed balance and stationarity are new."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1464",
+      "relationship": "Open regularity classification of the one-swap graph; regularity is exactly the case where the degree-proportional stationary law proved here collapses to uniform at every codeword."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/832",
+      "relationship": "Contributor's merged clique-number result on the same graph; graph invariant only, no sampling dynamics. Layer/Adj/swapUp definitions are reused from it."
+    }
+  ],
+  "problem": "post-quantum-signatures",
+  "provenance": {
+    "discovery_basis": "Detailed balance on a finite undirected graph: pi(x)/deg(x) is constant across edges, so degree-proportional pi is stationary for the uniform-neighbour walk; the lazy kernel with per-neighbour mass 1/N and holding mass 1-deg(x)/N is symmetric off the diagonal, so uniform is stationary. Interior positive degree by exhibiting a swap from a positive coordinate to a non-full coordinate.",
+    "mode": "discovery",
+    "sources": []
+  },
+  "research_direction": "Sampling dynamics of the constant-sum WOTS+C one-swap graph: stationary bias and correction",
+  "schema_version": 3,
+  "title": "WOTS+C one-swap random walk: stationary law is degree-proportional, Metropolis correction is uniform (formal)"
+}

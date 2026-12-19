@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Quantum message-binding query thresholds: codeword route exhausts at 131 queries, collision route at 2^41.7",
+  "claim": "QromBind.result machine-checks the exact quantum query thresholds for the two message-binding routes left open by the credited classical leanXMSS message-binding analysis, under the credited QROM search bound shape (2q+1)^2 times target density. Route 1 (codeword search): with C = 2431602111493789746437827710854208 codeword digests among 2^128, the bound (2q+1)^2 C / 2^128 is at most 1/2 if and only if q <= 131 quantum queries, and at most 1/4 iff q <= 93; the codeword density about 2^-17.1 is so large that quantum search amplification exhausts the budget almost immediately. Route 2 (recorded-target collision, BHT-shaped composition (2q+1)^2 (q+1) / 2^128): at most 1/2 iff q <= 3490731829165 (about 2^41.7), at most 1/4 iff q <= 2770595688877, against the classical birthday threshold about 2^63.5. Two-route composition: an adversary whose success numerator S (success S/2^128) is bounded by the sum of the two route numerators has success at most 1 whenever both routes are at most 1/2, and success above 1/2 requires at least 94 queries through the codeword route or at least 2770595688878 through the collision route. Thresholds are exact if-and-only-if statements proved from monotonicity and boundary values, not asymptotic estimates.",
+  "novelty": "The credited leanXMSS message-binding result is classical (random-permutation game, about 2^72.5 Keccak calls) and its limitations state the adversary is classical and the two-digest route is not bounded; the credited QROM search bound proves the (2q+1)^2 p shape for forgery targets but does not compose it with message-binding target densities or price exact query thresholds. This bundle composes that shape with the pinned codeword count and the recorded-target density and proves exact iff thresholds for both routes plus the two-route union pricing. Collision search on 2026-12-13 over open PR titles found no quantum message-binding threshold contribution; credited quantum binding work covers leaf equivocation, FORS root binding and search bounds, not these thresholds.",
+  "prior_art": [
+    {
+      "reference": "Accepted track contribution leanxmss-message-binding-birthday (classical message binding, codeword count C, about 2^72.5 calls)",
+      "relationship": "Supplies the codeword count and classical bound; its limitations state the adversary is classical. This bundle prices the quantum thresholds."
+    },
+    {
+      "reference": "Accepted track contribution qrom-search-signature-targets ((2q+1)^2 p QROM search bound)",
+      "relationship": "Supplies the search-bound shape composed here with message-binding densities; it does not state message-binding thresholds."
+    },
+    {
+      "reference": "Accepted track contribution leansphincs-message-binding (fiber acceptance, no bound)",
+      "relationship": "Shows message binding fails structurally; no query bound is proved there."
+    }
+  ],
+  "research_direction": "Exact quantum query thresholds for leanXMSS message-binding routes under the QROM search bound",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures",
+        "title": "leanXMSS is not message-bound (classical)",
+        "authors": [
+          "track contributors"
+        ],
+        "relationship": "Credited classical message-binding analysis whose limitations exclude quantum adversaries.",
+        "priority_evidence": "Credited merged contribution precedes this formalisation."
+      }
+    ],
+    "discovery_basis": "Gap stated in credited classical message-binding limitations (classical adversary only, two-digest route unbounded); QROM search bound shape credited separately. Collision search 2026-12-13 over open and credited titles found no quantum message-binding thresholds."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/qrom-message-binding-query-thresholds.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/qrom-message-binding-query-thresholds.json (Mathlib imports listed in the artifact, no dependencies)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7b1EB8533B6a8a2FaE101a782C13984BD9cE4d75",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "The Lean statement, proofs and this record were prepared by an AI coding agent for the signing wallet. The two-route composition, exact threshold iff proofs and union pricing are the contribution here."
+  },
+  "limitations": "This is a threshold composition, not a QROM reduction: the adversary success bound by the sum of the two route numerators is a hypothesis shaped by the credited (2q+1)^2 p search bound and the credited codeword count; deriving that bound from a quantum oracle model for leanXMSS message binding (compressed oracle, two-digest chain/root route) is not formalised here. Route 2 density (q+1)/2^128 models recorded-target collision search in BHT shape; matching lower bounds are not claimed. Message binding is against a malicious signer (non-repudiation), not SUF-CMA. Constants are for the pinned parameter set and 128-bit digest."
+}

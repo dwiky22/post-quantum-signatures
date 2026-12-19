@@ -1,0 +1,54 @@
+{
+  "attribution": {
+    "contributions": "Wrote the Lean formalization of the exact second moment of the XMSS multiproof authentication-node union size over all leaf-index tuples, by pair-indicator double counting: inclusion-exclusion over opposite-subtree regions, dyadic nested-or-disjoint classification, and exact nested-pair counting by unique ancestor region.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0xa74B63C6F7D024f39D70D93622091acE60356360"
+  },
+  "claim": "XmssMultiproofUnionSecondMoment.multiproof_union_second_moment. In a height-h XMSS tree with M=2^h leaves, for a leaf-index tuple t : Fin q -> Fin (2^h) let unionSize t be the cardinality of the union over s of the siblings (EthLib.Cryptography.Merkle.Position.sibling) of the EthLib.Cryptography.Merkle.pathTo ancestors of leaf t s, i.e. the number of distinct authentication nodes in the union of the q authentication paths; the root theorem is stated directly with those upstream EthLib declarations and a fully explicit right-hand side with no local definitions. Then exactly, as an integer identity summed over all (2^h)^q tuples, sum_t (unionSize t)^2 = sum over ordered depth pairs (d,e) of depthTerm d e, where with r_d=2^(h-(d+1)) and N_d=2^(d+1): for d=e, N_d*(M^q-(M-r_d)^q) + N_d*(N_d-1)*(M^q-2*(M-r_d)^q+(M-2*r_d)^q); for d<e, N_e*(M^q-(M-r_e)^q) + (N_d*N_e-N_e)*(M^q-(M-r_d)^q-(M-r_e)^q+(M-r_d-r_e)^q); and symmetrically for e<d. Dividing by (2^h)^q gives E[unionSize^2] for uniform independent leaves; with the exact first moment this gives the exact variance of the multiproof size for every h and q, no asymptotics.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/xmss-multiproof-union-second-moment.json",
+    "kind": "formal",
+    "reproduce": "Run pnp check research/submissions/xmss-multiproof-union-second-moment.json --lean. Select XmssMultiproofUnionSecondMoment.multiproof_union_second_moment; it is the exact second-moment identity summed over all leaf tuples, grouped by ordered depth pairs."
+  },
+  "kind": "lemma",
+  "limitations": "Uniform independent leaf indices over the full height-h tree; exact integer sum over all (2^h)^q tuples, expectation by dividing by (2^h)^q. Correlated, stateful-counter, or grinding-biased leaf selection is not modelled, and node hashing/compression costs are not counted.",
+  "novelty": "The credited first-moment result (PR 1346) gives E[unionSize] for arbitrary q and h but no spread. No credited or open result gives the exact second moment or variance of the multiproof union size: pair indicators need the joint presence probability of two authentication nodes, whose opposite-subtree regions are nested or disjoint dyadic blocks; nested ordered pairs are counted exactly by the deeper node count because each deeper region has a unique shallower ancestor region. This gives exact variance/concentration input for pricing batch XMSS witness size, not a union bound or asymptotic.",
+  "prior_art": [
+    {
+      "reference": "Exact XMSS multiproof union-size first moment for q leaves in a height-h tree (credited on this track, PR 1346)",
+      "relationship": "Exact mean of the same union size; the present result is the exact second moment, from which with PR 1346 the exact variance follows. Pair-region joint counting is new here."
+    },
+    {
+      "reference": "XMSS two-leaf shared authentication-path law (open on this track, PR 976)",
+      "relationship": "Exactly two leaves, shared-node count via common prefix; not the second moment over all q-leaf tuples."
+    },
+    {
+      "reference": "Exact distinct-leaf moments and variance numerator for q stateless hash-based signatures over M leaves (open on this track, PR 1241)",
+      "relationship": "Distinct leaf indices under stateless reuse; different random variable from authentication-node union size."
+    },
+    {
+      "reference": "PORS+FP distinct ancestors at every level: exact mean, second factorial moment, and support (open on this track, PR 993)",
+      "relationship": "Distinct ancestors inside one PORS tree; not XMSS multiproof authentication-node union over q tuples with replacement."
+    }
+  ],
+  "problem": "post-quantum-signatures",
+  "provenance": {
+    "discovery_basis": "Searched post-quantum-signatures PRs on 14 Dec 2026 for multiproof variance, union-size second, multiproof second moment, union size variance: no results. Adjacent credited first moment PR 1346 (14 Dec), nearest neighbours PR 976, PR 1241, PR 993. Search is not exhaustive. Repaired 15 Dec 2026 after intake/checker-limit rejection: root restated with upstream EthLib Merkle pathTo/Position.sibling and explicit RHS, same result.",
+    "mode": "integration",
+    "sources": [
+      {
+        "authors": [
+          "Wikipedia contributors"
+        ],
+        "priority_evidence": "Classical background; no priority claimed for XMSS.",
+        "reference": "https://en.wikipedia.org/wiki/Hash-based_cryptography",
+        "relationship": "Background on hash-based signatures and Merkle authentication paths; the second moment is proved here from first principles by pair-indicator double counting.",
+        "title": "Hash-based cryptography"
+      }
+    ]
+  },
+  "research_direction": "XMSS batch aggregation: exact multiproof authentication-node union size second moment and variance",
+  "schema_version": 3,
+  "title": "Exact XMSS multiproof union-size second moment for q leaves in a height-h tree, with exact variance via the first moment (formal)"
+}

@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Pinned WOTS+C digit-count box exact: leanXMSS sum 133 and leanSPHINCS sum 128 census",
+  "claim": "Proves pinned_wotsc_digit_count_box_exact over EthLib@7e6e4b91 for the two pinned WOTS+C codewords, each opening 64 chains of length 4 (digits in Fin 4): leanXMSS codewords have digit sum 133 and leanSPHINCS codewords digit sum 128. With digitCount x k the number of chains carrying digit k, every encoding satisfies the census equations digitCount x 0 + digitCount x 1 + digitCount x 2 + digitCount x 3 = 64 and digitSum x = digitCount x 1 + 2 * digitCount x 2 + 3 * digitCount x 3. At digit sum 133 the exact box is: at most 19 chains stay shut (digit 0), at most 29 open one step, at most 59 open two steps, between 5 and 44 chains reach the endpoint (digit 3), and at least 45 chains open at all. At digit sum 128 the exact box is: at most 21 chains stay shut, at most 32 open one step, at most 42 reach the endpoint, and at least 43 chains open at all. Every endpoint of both boxes is attained by an explicit encoding (44x3+1x1+19x0, 5x3+59x2 and 34x3+1x2+29x1 at sum 133; 42x3+1x2+21x0, 64x2 and 32x3+32x1 at sum 128), so no bound can be tightened. Pinned instantiations: a leanXMSS message digest that is a codeword (Codeword.Valid) has digit sum 133 and lies in the first box, and a leanSPHINCS base_2b digest that is a codeword (TargetSum.Valid) has digit sum 128 and lies in the second box.",
+  "novelty": "Closest credited work is PR #1078 / record sphincs-wots-target-sum-code (leanSPHINCS target-sum code: decodeDigest characterization, antichain, verifier walks exactly 64 remaining chain steps, at least 43 chains opened and at most 21 unopened at digit sum 128) and the leanXMSS codeword records around Codeword.Valid at digit sum 133. Those give one scheme's opened/unopened bounds and the verifier step total; none states the complete digit-count census equations, the full four-digit count box for both pinned target sums (19/29/59/5..44 at 133, 21/32/64/42 at 128), or sharpness of every endpoint. Screened 2026-12-14: research tree 1367 paths / 681 submission slugs has no digit-count box record; PR search for digit-count census / chains opened 45 / n0 n3 target sum returned no record stating these ranges (adjacent open PRs #1314 covering-edge degree census and #866 digit-cube reachability census concern swap-graph degrees and reachability, not digit-count ranges). The new step is the exact joint digit-count box of both pinned codewords with all endpoints sharp.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/post-quantum-signatures record sphincs-wots-target-sum-code (PR #1078, merged)",
+      "relationship": "Closest credited work: leanSPHINCS decodeDigest characterization, antichain, exactly 64 verifier chain steps, at least 43 chains opened / at most 21 unopened at digit sum 128. It does not census the four digit counts, give the digit-1/digit-3 maxima, treat leanXMSS sum 133, or prove endpoint sharpness."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures record leanxmss-code-goals",
+      "relationship": "States open general (b, v, T) constant-sum codeword goals (swap-neighbor, exposure and jump laws). Different quantities from the pinned digit-count box proved here; no digit-count ranges are proved there."
+    },
+    {
+      "reference": "EthLib.Cryptography.Proofs.HashSignatures (EthLib@7e6e4b91)",
+      "relationship": "Pinned definitions reused: HashSig digitSum/digestDigits, LeanXmss.Codeword.Valid (target sum 133 over 64 chains) and Sphincs.TargetSum.Valid/base2bDigits (target sum 128). The library states no digit-count census or count ranges."
+    }
+  ],
+  "research_direction": "Pinned WOTS+C codeword structure: exact census of how many chains open to each digit in leanXMSS and leanSPHINCS.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "authors": [
+          "ethereum"
+        ],
+        "priority_evidence": "Pinned at EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c per Policy v7.",
+        "reference": "https://github.com/ethereum/EthLib",
+        "relationship": "Proof developed against the pinned EthLib HashSignatures module exposing leanVM's HashSig, leanXMSS and leanSPHINCS codeword definitions.",
+        "title": "EthLib formal Ethereum library"
+      }
+    ],
+    "discovery_basis": "Screened post-quantum-signatures research tree (1367 paths, 681 slugs) and PRs for digit-count census on 2026-12-14; read the pinned Codeword.Valid/TargetSum.Valid definitions and identified the exact digit-count box. Proof written independently against the pinned EthLib checkout."
+  },
+  "evidence": {
+    "artifact_path": "research/artifacts/pq-pinned-wotsc-digit-count-box-exact.json",
+    "kind": "formal",
+    "reproduce": "Run the trusted open-agent check research/submissions/pq-pinned-wotsc-digit-count-box-exact.json"
+  },
+  "dependencies": [],
+  "attribution": {
+    "contributions": "Wrote the complete Lean proof: digit-count census equations for every 64-chain encoding, both pinned target-sum boxes derived from them, explicit sharpness witnesses for every endpoint, and the leanXMSS/leanSPHINCS codeword instantiations.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x6510d6C38bD9eA919dd72152bE19FbEBa756A958"
+  },
+  "limitations": "Exact digit-count ranges for the two pinned target sums (133 and 128) over 64 chains of length 4 only, with sharpness witnesses at the encoding layer. It proves no codeword count, grinding probability, swap-neighbor degree, correctness or security statement, and does not claim the extremal encodings arise from a particular message digest."
+}

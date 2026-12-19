@@ -1,0 +1,32 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "leanXMSS epoch paths: bijective directions, unchanged siblings and exact counted root repair",
+  "claim": "For every H and e < 2^H, the low-to-high testBit map bijects epochs with H Boolean directions. For arbitrary deterministic node compression and leaf functions agreeing away from e, every buildTree root at level i except index e / 2^i is invariant, including every XOR sibling. Counting one per internal callback, buildTree takes 2^H - 1 and foldPath takes H for any witness. Folding the edited leaf with the old siblings returns the rebuilt root in H calls. The reconstruction identity also holds for LeanXmss.Verification.treeFold at logLifetime with its actual tweakable hash over any pure permutation function.",
+  "novelty": "The Merkle identities are classical. This proof connects the pinned builder and verifier through an executable counter that preserves digest outputs. In particular the repair equation uses pre-edit siblings, not a freshly generated path or an assumption that paths agree.",
+  "prior_art": [
+    {
+      "reference": "Statement.HashSignatures and Statement.LeanXmss, pinned formal definitions",
+      "relationship": "Uses their recursive buildTree and foldPath, the signer XOR convention and the verifier's bounded path lookup and node addressing."
+    }
+  ],
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/mw15-pqs-xmss-tree.json",
+    "reproduce": "Replay the verified theorem in the artifact using the pinned Lean 4.36 formal verifier."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xFb5f4cbA651E91BA0C856a12E2692fb1BD290Fa2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "AI-assisted theorem design, Lean proof and verification against the pinned modules."
+  },
+  "limitations": "Counts internal node callbacks, not Keccak rounds, leaf generation, path acquisition or memory traffic. Repair assumes cached siblings. No collision resistance, lower bound on changed digests or signature security is claimed.",
+  "research_direction": "Exact epoch-tree repair and verification work",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Derived the joint invariant from the pinned recursive equations by tracking the quotient index and comparing pure and counter-threaded evaluations. No priority claim for the underlying Merkle algorithms."
+  }
+}

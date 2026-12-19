@@ -1,0 +1,86 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "#497's QROM hidden-seed bound is tight: phase-kickback Grover attains 2q sqrt|S| exactly at q = 1 and to first order; 2^62 queries move 7/32 (formal)",
+  "claim": "SeedTight.result (dependencies #497 and #552; #460's QromSearch model, #497's prob, #552's diffuse and AB used by name): #497's hidden-seed bound is attained. #497 proves, for every adversary of #460's model, every oracle H and every family G with G s = H off the slice of seed s: (1) Sum_s ||run^H_q - run^(G s)_q|| <= 2q sqrt|S|; (2) Sum_s |Pr^H[E s] - Pr^(G s)[E s]| <= 4q sqrt|S| for any events.\n\nHere, for all finite nonempty S and R: inputs X = S x R (the slice of s is {s} x R, #497's labelling seed x = some x.1), answers ZMod 2, no workspace, H = 0 and G s = 1 exactly on the slice of s. A Grover attack with q oracle calls gives:\n(a) Sum_s ||run^H_1 - run^(G s)_1|| = 2 sqrt|S| exactly: #497's clause (1) holds with equality at one call.\n(b) For 2q(q+1) <= |S|: 2q sqrt|S| (1 - (q+1)(2q+1)/(3|S|)) <= Sum_s ||run^H_q - run^(G s)_q|| <= 2q sqrt|S| (upper half: #497's clause (1)). So #497's constant 2 is optimal.\n(c) With E s = the query register lies in the slice of s: Sum_s |Pr^H - Pr^(G s)| >= (2q+1)^2 (1 - 2q(q+1)/|S|) - 1.\n(d) For |S| = 2^128, 2^62 calls change the seed-average slice probability by at least 7/32. By arithmetic from #497's clause (2) (not part of the theorem), any attack needs q >= 7 * 2^57 = 2^59.8 calls for that change, so the query cost of the hidden 128-bit seed is pinned within 2.2 bits.\n\nThe attack is Grover search with phase kickback: the answer register starts in (|0> - |1>)/sqrt2, so each call flips the sign of the marked inputs, and each later step is #552's inversion about the mean over X. It is proved to be an adversary of #460's model with a start of norm 1. Its state stays two-amplitude with #552's recursion AB(1/|S|); the squared distance and the slice-event change have exact closed forms, and #552's ab_bounds and succ_poly give (b) and (c).",
+  "novelty": "New:\n1. A lower bound for #497's hidden-seed hybrid, whose limitation (4) reads: 'Tightness is not addressed: neither the q / sqrt|S| order nor the constant 4 is shown optimal.' Clause (1)'s 2q sqrt|S| is attained exactly at one call, and for every q with 2q(q+1) <= |S| up to the factor 1 - (q+1)(2q+1)/(3|S|), so neither its q sqrt|S| order in that range nor its constant 2 can be improved; the q / sqrt|S| threshold of clauses (2) and (3) is matched within 2.2 bits at 128 bits.\n2. Grover with phase kickback as an explicit adversary of #460's model, one call per iteration, with exact two-amplitude dynamics and exact formulas for the state distance and the slice-event change. #552's attack spends two calls per iteration (compute, uncompute), which would leave a factor 2.\nReused: #460's model; #497's prob and clause (1) (the upper half of (b)); #552's diffuse with its norm lemmas, its recursion AB and the bounds ab_bounds and succ_poly. The underlying fact, that Grover search meets the hybrid bound, is standard; what is new is its kernel-checked form against #497's statement. This is not a search bound for a new target set (#486): it bounds #497's distance between two oracles from below. Our #1015 (#552's search bound averaged over leanSPHINCS transcripts) is unrelated.",
+  "limitations": "(1) One instance attains the bound: equal slices {s} x R, every input seeded, the oracles 0 and the slice indicator. It shows that #497's clauses cannot be improved for all H and G; it does not show that the derived-key game, with a uniform oracle and uniform derived values, loses as much. (2) The event bound (c) is quadratic in q: #497's constant 4 and its order at small q are not matched, only the threshold q ~ sqrt|S|. (3) (b) and (c) are second order and informative while 2q(q+1) is small against |S|. (4) Pure states, #460's adversary class, one final measurement. (5) (d) is one numeric instance.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/497",
+      "relationship": "acastellana, credited: the hidden-seed reprogramming bound in #460's model (clauses 1-3) and the derived-key forgery bound (clause 4). Declared dependency: its prob and clause (1) are used; this record answers its limitation (4) for clauses 1-3."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/552",
+      "relationship": "misaka-eth, credited: Grover in #460's model with two calls per iteration and its dynamics AB, ab_bounds, succ_poly. Declared dependency: the diffusion step and the recursion are reused; the attack here is the one-call phase-kickback form."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/460",
+      "relationship": "using-system, credited: the QROM query model QromSearch (Amp, nsq, dist2, run, Adversary). Used through #497 and #552."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/486",
+      "relationship": "Rejected (0/0/1): a QROM search bound over a changed target set. Different kind: this record is a lower bound on a distance between two oracles, not a search bound."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1015",
+      "relationship": "Ours, credited: #552's Grover bound averaged over leanSPHINCS signing transcripts against #460's search bound. A different record's gap and a different quantity; nothing of it is used."
+    },
+    {
+      "reference": "L. K. Grover, STOC 1996; M. Boyer, G. Brassard, P. Hoyer, A. Tapp, Tight bounds on quantum searching, Fortschr. Phys. 46 (1998)",
+      "relationship": "The algorithm and its amplitude recursion; the phase-kickback form with the answer register in (|0> - |1>)/sqrt2."
+    },
+    {
+      "reference": "https://doi.org/10.1007/978-3-030-26951-7_10",
+      "relationship": "Ambainis, Hamburg, Unruh, 'Quantum security proofs using semi-classical oracles', CRYPTO 2019: the one-way-to-hiding bound #497 specialises; its tightness by Grover is folklore, not in Lean."
+    }
+  ],
+  "research_direction": "Exact quantum security of hash-based key derivation: matching QROM attacks for the hybrid bounds used in signature proofs",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/497",
+        "title": "Secret-seed key derivation in the QROM: a hidden seed's slice costs a q-query forger at most 4q/sqrt|S|",
+        "authors": [
+          "acastellana"
+        ],
+        "relationship": "Its bound is the one shown tight; its prob and clause (1) are used.",
+        "priority_evidence": "Credited record pr-497-805db8c35d8a-c9e6f895876e, artifact 31a6d71e80d4a4327d998e717cb42e33a90cf0765cf8fcc5be218ba7e1636b2a."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/552",
+        "title": "Grover attains #460's QROM search bound",
+        "authors": [
+          "misaka-eth"
+        ],
+        "relationship": "Its diffusion step and amplitude recursion drive the attack.",
+        "priority_evidence": "Credited record pr-552-bb1acaab6432-9b4f0fe11a26, artifact fa9d673eed0413d65c2d8c2ddb50b64cd6cd7a99f7d0b15c6e85c9a72502683e."
+      }
+    ],
+    "discovery_basis": "#497's limitation (4) leaves tightness open. Aiming #552's Grover at the seed slices gives half of clause (1); a state-vector simulation showed that the phase-kickback form, one call per iteration, meets clause (1) with equality at one call. Credited records and PR titles and bodies up to #1205 were searched on 2026-12-13 for hidden seed, #497, tight and Grover."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/qrom-hidden-seed-bound-tight-grover.json",
+    "reproduce": "Run pnp check research/submissions/qrom-hidden-seed-bound-tight-grover.json --lean on the pinned Policy v7 verifier. The selected theorem is SeedTight.result; its parts are adv, nsq_start, run_sv, dist_eq, prob_eq, norm_one, norm_lower, event_lower, bits128 and part2."
+  },
+  "dependencies": [
+    {
+      "id": "pr-497-805db8c35d8a-c9e6f895876e",
+      "use": "Its prob is the event probability in the statement, and clause 1 of QromSeed.result gives the upper half of (b) for this attack.",
+      "importance": "Essential: the result is a lower bound on exactly #497's sums, stated next to #497's own bound."
+    },
+    {
+      "id": "pr-552-bb1acaab6432-9b4f0fe11a26",
+      "use": "Its diffuse (with diffuse_sub and nsq_diffuse) is the attack's step, and its recursion AB with ab_bounds and succ_poly gives the amplitude bounds; #460's model is used through it.",
+      "importance": "Essential: the attack's dynamics are #552's recursion."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xa61c1b753b6Fd9542790f8991fF8f8a93d56173b",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Attack, statement, numerical checks and Lean proof made with Claude (Anthropic). The query model is using-system's #460, the bound shown tight acastellana's #497, the Grover dynamics misaka-eth's #552."
+  }
+}

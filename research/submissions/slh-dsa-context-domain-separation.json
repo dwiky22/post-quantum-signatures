@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "SLH-DSA context domain separation is exact: FIPS 205 pure and pre-hash encodings are jointly injective, cross-mode disjoint, and the 255 context cap is sharp",
+  "claim": "SlhDsaContextDomain.slh_dsa_context_domain_bundle machine-checks the exact domain-separation frontier of the FIPS 205 SLH-DSA message encodings M' = 0x00||len(ctx)||ctx||M (pure) and M' = 0x01||len(ctx)||ctx||OID||H(M) (pre-hash), modelled on byte lists with a fixed OID per hash algorithm. (a) Under the FIPS 205 cap len(ctx) <= 255 both decoders invert their encoders exactly: decodePure (encodePure ctx msg) = some (ctx,msg) and decodePre oid (encodePre oid ctx dig) = some (ctx,dig), so each mode is injective in the (context, payload) pair and no two distinct context/message or context/digest pairs alias. (b) The modes are disjoint: no pure encoding equals any pre-hash encoding, for any context, message, OID or digest, so a signature cannot be replayed across modes by reinterpreting M'. (c) Exact byte overhead: pure costs len(ctx)+len(msg)+2 and pre-hash costs len(ctx)+len(OID)+len(dig)+2, so for the same context pre-hash M' is strictly shorter iff len(msg) > len(OID)+len(dig), equal iff equal; the context length cancels exactly, giving the exact frontier at which pre-hashing saves hashed bytes. (d) The 255 cap is sharp: at len(ctx)=255 the raw one-byte length still equals the true length and decoding is exact, but with the cap dropped a 256-byte all-zero context with empty message and the empty context with a 256-byte all-zero message produce the identical encoding, and every context length that is a multiple of 256 aliases with the empty context, because the raw length byte sees only len(ctx) mod 256. Hence 255 is exactly the largest context length for which the one-byte length prefix separates contexts. Repair cost is zero hashes and zero signature bytes: enforce the cap and keep the mode byte; the underlying scheme's signature size, verifier hashes and signing hashes are unchanged.",
+  "novelty": "Collision search on 2026-12-13 over open PR titles and the credited submission index of post-quantum-signatures (context string, pre-hash, SLH-DSA, domain separation) found no FIPS 205 message-encoding result: the nearest open item, PR #927, is the SLH-DSA signature wire layout (component offsets and parse/pack of the signature itself), not the M' message encoding; the credited hash-then-sign result prehash-keccak256-suf-cma is a random-permutation SUF-CMA reduction with no context string or mode byte. The contribution is the exact aliasing boundary: joint injectivity of both modes, cross-mode disjointness, the exact overhead frontier where pre-hashing starts saving hashed bytes, and a proof that the 255 cap is sharp with explicit aliasing counterexamples at every multiple of 256 above it.",
+  "prior_art": [
+    {
+      "reference": "NIST FIPS 205, Stateless Hash-Based Digital Signature Standard, Algorithms 21-22 (slh_sign / hash_slh_sign message encodings M')",
+      "relationship": "Defines the pure encoding 0x00||len(ctx)||ctx||M and pre-hash encoding 0x01||len(ctx)||ctx||OID||H(M) with len(ctx) <= 255 formalised here. No code or text reused."
+    },
+    {
+      "reference": "Open track contribution: FIPS 205 SLH-DSA signature wire layout (PR #927)",
+      "relationship": "Exact component offsets and parse/pack injectivity of the SLH-DSA signature byte string. It does not model the M' message encoding, context strings, or cross-mode aliasing proved here."
+    },
+    {
+      "reference": "Accepted track contribution prehash-keccak256-suf-cma",
+      "relationship": "Hash-then-sign SUF-CMA reduction in the random-permutation game. It has no context string, mode byte, or FIPS 205 encoding; this bundle is the encoding-level domain separation underneath such reductions."
+    }
+  ],
+  "research_direction": "Exact domain-separation frontier of FIPS 205 SLH-DSA pure and pre-hash message encodings",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.205",
+        "title": "FIPS 205 Stateless Hash-Based Digital Signature Standard",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "Source of the two M' encodings and the 255-byte context cap whose exact separation frontier is formalised.",
+        "priority_evidence": "FIPS 205 published 2024-08-13, before this formalisation."
+      }
+    ],
+    "discovery_basis": "FIPS 205 is explicitly in track territory; collision search on 2026-12-13 over open PR titles and credited submission slugs for context string, pre-hash and SLH-DSA returned only signature wire layout, parameter quantiles and WOTS+ work laws, no message-encoding domain separation."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/slh-dsa-context-domain-separation.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/slh-dsa-context-domain-separation.json (no dependencies, core Lean only)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7b1EB8533B6a8a2FaE101a782C13984BD9cE4d75",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "The Lean statement, proofs and this record were prepared by an AI coding agent for the signing wallet. The encodings are FIPS 205's; the joint injectivity, cross-mode disjointness, exact overhead frontier and 255-cap sharpness package and its proofs are the contribution here."
+  },
+  "limitations": "Encoding-level model only: byte lists with Nat entries (only the length byte is constrained to be a genuine byte under the cap), a fixed OID byte string per hash algorithm, and the digest treated as an opaque byte list, so this does not prove hash collision resistance, SUF-CMA of SLH-DSA, or correctness of any concrete OID table or parameter set. Hedged versus deterministic randomizer choice is not modelled. The injectivity and overhead facts are elementary once stated; the contribution is the exact frontier package, in particular the sharpness counterexamples showing every multiple-of-256 context length aliases if the cap is dropped. No new parameter set is proposed and scheme byte, gas and hash figures are unchanged."
+}

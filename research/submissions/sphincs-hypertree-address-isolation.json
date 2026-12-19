@@ -1,0 +1,32 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Serialized leanSPHINCS address isolation and exact key capacity across the 8/8/10 hypertree",
+  "claim": "Every bounded 8/8/10 digit triple determines a unique pinned index with the prescribed trees and leaves, and the leaves reconstruct every index. Address serialization and serialized key generation domains are injective. Two serialized WOTS+C step addresses agree exactly for equal layers, equal indices after dropping lower bits, equal chain and equal step. The reachable layer/tree/leaf triples number 67,372,032 and the distinct FORS secret addresses number 1,649,267,441,664.",
+  "novelty": "Counts reachable triples rather than the oversized ambient Fin types. The byte-level criterion separates legitimate upper-layer sharing from aliasing and covers the complete secret domain, including cross-family separation.",
+  "prior_art": [
+    {
+      "reference": "Statement.LeanSphincs, parameters and address layout",
+      "relationship": "Uses the pinned projections, domain constructors and big-endian serializer; proves global reconstruction, separation and image sizes for them."
+    }
+  ],
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/sphincs-hypertree-address-isolation.json",
+    "reproduce": "Replay Main.isolation from the Lean artifact under the pinned Policy v7 verifier."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xFb5f4cbA651E91BA0C856a12E2692fb1BD290Fa2",
+    "contributions": "AI-assisted theorem design, Lean proofs and verification.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Counts addresses, not distinct hash outputs or safe signature uses. Different indices can share an upper key. No probabilistic security conclusion.",
+  "research_direction": "Serialized tweak separation for leanSPHINCS hypertrees",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Direct mixed-radix analysis of pinned index projections and bit-level reconstruction of serialized address words."
+  }
+}

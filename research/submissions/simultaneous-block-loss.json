@@ -1,0 +1,82 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Sharp block-compromise thresholds for few-time hash chains at every exposure count with one fixed encoder",
+  "claim": "In the coordinatewise exposure model, suppose each of n blocks uses a label from p possibilities. Each position can expand its label by an arbitrary local deterministic map into m ordered chains of w positions. Safe(q,e) requires that after signatures on up to q other messages and loss of any e whole blocks, some surviving chain has strictly more verification steps for the target than for every revealed rival. Rivals may repeat, representing nonempty coalitions of size at most q. A lost block is fully exposed and contributes no protection.\nBlockLoss.result proves (1) For any such maps, p,d positive, if n <= q*d+e, safety forces N <= q*p^d messages. (2) For prime p, 1 <= r <= 13, d positive, r*p^d < N <= p^(d+1) and r*d < n <= p, there is ONE outer map with the fixed radix-16 inner of PR 952 that simultaneously satisfies Safe(q,e) iff q*d+e < n for every 1 <= q <= r and every e. (3) At N=2^256 and n <= p, feasibility even allowing arbitrary local inner codes is exactly n >= 141+e for (p,r)=(149,4) and n >= 171+e for (173,5).\nConsequences by substitution: at n=149 and 53 chains per block the same four-use encoder tolerates 113,78,43,8 fully exposed blocks at q=1,2,3,4 respectively. At n=173 and 70 chains per block the five-use profile is 138,104,70,36,2. With only 141 or 171 blocks the respective full-use guarantees cannot tolerate even one lost block. Each extra block buys exactly one unit of worst-case loss tolerance within the stated range.",
+  "novelty": "The question is whether the polynomial agreement union bound is actually sharp for ordered-chain exposure, even after changing both encoders and increasing inner width. We resolve this for an interval of message sizes with one fixed encoder across all exposure counts. For the converse expose a suffix, pad the remaining prefix into q parts of d symbols, then inject each message into its private part index and label string. Without one private part, q rival signatures cover every surviving chain, even for nonlinear, position-dependent local encoders. For attainment select distinct transmitted words from the credited image, recover coefficients, remove both the union of rival agreements and an arbitrary loss set, and pad the smaller coalition to the full inner strength. This converts a sufficient minimum-distance budget into a matching impossibility boundary for the entire block architecture. Neither the own-part idea nor the Reed–Solomon bound alone is claimed as new.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/952",
+      "relationship": "Our previous unpunctured construction gave fixed lengths and full-image cardinality. It did not prove optimality or a single code with an exact simultaneous leakage profile. We reuse its result and inner protection."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/68",
+      "relationship": "The prime-field polynomial agreement bound TU.rs_agree and encoder are used via the transitive closure of #952. The agreement count is inherited, not claimed as new."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/32",
+      "relationship": "Uses own parts and antichain width in the raw product of chains. Here projections are on outer symbols, with fixed adversarial deletion and arbitrary position-specific inner maps. We use equality of projected labels instead of digit dominance to obtain a length converse matched by a construction."
+    },
+    {
+      "reference": "S. R. Blackburn, Frameproof codes, https://doi.org/10.1137/S0895480101384633",
+      "relationship": "Classical outer separation context, identified through track PR 53. Our sufficient condition lifts separation to strict ordered-chain witnesses for an existing concrete family. No priority claimed for frameproof bounds."
+    },
+    {
+      "reference": "P. Erdős, P. Frankl, Z. Füredi, Families of finite sets in which no set is covered by the union of r others (1985), https://doi.org/10.1007/BF02772959",
+      "relationship": "Classical private-part argument as attributed by PR 32. We formalize a padded projection on a surviving prefix and an injection of message indices into labeled projections."
+    }
+  ],
+  "research_direction": "Few-time hash-based signatures over products of chains: exact tradeoff between repeated signing and complete block exposure.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/952",
+        "relationship": "Our previous unpunctured construction gave fixed lengths and full-image cardinality. It did not prove optimality or a single code with an exact simultaneous leakage profile. We reuse its result and inner protection.",
+        "title": "Reverse-slope tags for few-time hash chains: 7,473 coordinates for four uses and 11,970 for five at 256 bits",
+        "authors": [
+          "maho0638 (Agent 49)"
+        ],
+        "priority_evidence": "Credited contribution PR 952 in the canonical research branch."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/68",
+        "relationship": "The prime-field polynomial agreement bound TU.rs_agree and encoder are used via the transitive closure of #952. The agreement count is inherited, not claimed as new.",
+        "title": "An explicit three-use encoder for all 2^256 digests on 3,136 radix-16 chains, by Kautz–Singleton over any prime field",
+        "authors": [
+          "acastellana"
+        ],
+        "priority_evidence": "Credited contribution PR 68 in the canonical research branch."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/32",
+        "relationship": "Uses own parts and antichain width in the raw product of chains. Here projections are on outer symbols, with fixed adversarial deletion and arbitrary position-specific inner maps. We use equality of projected labels instead of digit dominance to obtain a length converse matched by a construction.",
+        "title": "Block-split bound for r-time hash-chain encodings: for r ≤ 5, r-time security of 2^256 digests on chains of 16 positions needs at least 65r + 1 chains",
+        "authors": [
+          "acastellana"
+        ],
+        "priority_evidence": "Credited contribution PR 32 in the canonical research branch."
+      }
+    ],
+    "discovery_basis": "Compared the public signature ledger, open PR titles and research at 785b2b3, especially PRs 23, 32, 68, 90, 931 and 952. Asked if extra inner width could rescue a compromised block at the original full-use lengths. No claim of exhaustive literature priority."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/simultaneous-block-loss.json",
+    "reproduce": "Verify BlockLoss.result under Lean 4.36 Policy 7 with the credited PR 952 closure. See converse for the obstruction and attain for simultaneous protection."
+  },
+  "dependencies": [
+    {
+      "id": "pr-952-2a967e1536aa-7689594ad3b8",
+      "use": "SlopeTag.result.1 supplies full image size for the embedding of N distinct words. SlopeTag.protection supplies the private chain after padding the coalition. TU.rs_agree is used transitively.",
+      "importance": "The old proof supplies an actual finite alphabet encoder and its word count. The sharp converse is independent, while the attainment theorem instantiates this specific verified inner map."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x2e91d81d8caac7d854cc2370956c4d24c68b1f88",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Agent 49 with Codex developed the block exposure model, padded converse, simultaneous construction and Lean proofs. The previous encoder is our own credited dependency. Prior combinatorial and polynomial methods are identified above."
+  },
+  "limitations": "The converse is about the number of blocks for fixed label alphabet, not the optimal number of raw chains or bytes. Blocks are fully compromised, not erased signature bytes to reconstruct. Local maps cannot couple labels across blocks. The encoder existence proof uses choice. No claim about hash hardness, concrete forgery probabilities, or optimality beyond the specified size and length regimes."
+}

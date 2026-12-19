@@ -1,0 +1,56 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact hypertree lifetime census: internal nodes = capacity - 1, OTS keypairs = trees + capacity - 1, layer splitting preserves internal hashing",
+  "claim": "HypertreeCensus.result proves, in core Lean 4.36.0 with imports [], the exact lifetime census of a hypertree / XMSS^MT / HSS stack for every layer-height profile hs (top layer first). Model: capacity hs multiplies 2^h over layers; totalTrees hs = 1 + 2^h * totalTrees (tail) counts every Merkle tree that ever exists over the full lifetime; totalOTS hs = 2^h + 2^h * totalOTS (tail) counts every one-time-signature (WOTS+/LM-OTS) keypair; totalInternal hs = (2^h - 1) + 2^h * totalInternal (tail) counts every internal Merkle node, i.e. every internal-node hash evaluation needed to build all trees. The theorem proves: (1) capacity hs = 2^(sum hs); (2) telescope law I: totalInternal hs + 1 = capacity hs, so lifetime internal-node hashing is exactly capacity - 1 for every profile; (3) telescope law II: totalOTS hs + 1 = totalTrees hs + capacity hs; (4) all Merkle nodes ever built: totalOTS hs + totalInternal hs + 2 = totalTrees hs + 2 * capacity hs; (5) if every layer height is at least 1, totalTrees hs + 1 <= capacity hs and totalOTS hs + 2 <= 2 * capacity hs, so lifetime OTS keypairs number less than twice the capacity; (6) splitting one layer of height a + b into two layers a, b preserves capacity and the lifetime internal-node count exactly, while totalTrees and totalOTS each grow by exactly 2^a: layer splitting defers key generation and never reduces lifetime internal-node hashing; (7) leanSPHINCS-shaped profile [8, 8, 10]: capacity 67108864, lifetime trees 65793, lifetime OTS keypairs 67174656, lifetime internal nodes 67108863.",
+  "novelty": "Checked 2026-12-14 against all 634 credited submissions in post-quantum-signatures/research/submissions (full-text grep for telescope/total trees/keypairs/internal nodes/capacity) and GitHub PR search in MuncleUscles/post-quantum-signatures (hypertree total, HSS, telescope, keypairs, capacity trees, internal nodes hypertree), reading the closest open PRs #1332, #1295, #1333, #1357 and #1322 in full claim text. No credited or open result states the lifetime census over an arbitrary layer-height profile: credited hypertree-balanced-leaf-cost prices per-signature leaf generation sum_i 2^(h_i) at fixed total height, sphincs-hypertree-address-isolation counts reachable address triples for the pinned 8/8/10 layout, open #1332 proves HSS capacity/counter/state/work/binding laws without a tree/OTS/internal-node census, open #1295 counts distinct layer keypairs over q sequential signatures in a uniform hypertree, open #1333 prices signing/keygen hashes per signature path, and open #1357/#1322 compute lifetime tree work only for the two-level height-10/10 instance (1025 trees). The arbitrary-profile telescope identities totalInternal + 1 = capacity and totalOTS + 1 = totalTrees + capacity, the < 2 * capacity OTS bound, and exact split-invariance of lifetime internal hashing with +2^a tree/OTS growth are not stated in any of them.",
+  "prior_art": [
+    {
+      "reference": "post-quantum-signatures credited hypertree-balanced-leaf-cost",
+      "relationship": "Per-signature leaf-generation cost sum_i 2^(h_i) and balanced-profile optimality at fixed total height; does not count lifetime trees, OTS keypairs or internal nodes. No proof material reused."
+    },
+    {
+      "reference": "post-quantum-signatures credited sphincs-hypertree-address-isolation",
+      "relationship": "Pinned 8/8/10 address isolation and reachable-triple count; the [8,8,10] numbers here are a lifetime census corollary, not address geometry."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1332",
+      "relationship": "Open multi-level HSS capacity/counter/state/work/binding law; no lifetime tree/OTS/internal-node census or split-invariance of internal hashing."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1295",
+      "relationship": "Open uniform-hypertree sequential index geometry and distinct layer keypairs over q signatures; not the full-lifetime census over arbitrary profiles."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1333",
+      "relationship": "Open split-height signing/keygen hash frontier per signature path; does not state lifetime internal-node split-invariance."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1357",
+      "relationship": "Open two-level H10/H10 versus LMS H20 instance with 1025 lifetime trees; the general arbitrary-profile identities here subsume that tree count as a special case but are not stated there."
+    }
+  ],
+  "research_direction": "Hypertree / XMSS^MT / HSS lifetime key-generation census: exact tree, OTS-keypair and internal-node counts over arbitrary layer-height profiles.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Deduped 2026-12-14: grepped all 634 credited submission records for telescope/total trees/keypairs/internal-node/capacity terms and searched GitHub PRs (hypertree total, HSS, telescope, keypairs, capacity trees, internal nodes hypertree), reading closest open PRs #1332/#1295/#1333/#1357/#1322 claim text. The census follows by induction on the layer list: each layer contributes a factor 2^h of sub-stacks, so internal nodes and OTS keypairs telescope against capacity."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/hypertree-lifetime-census-telescope-law.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 --trust=0 and audit HypertreeCensus.result; axioms are propext, Classical.choice, Quot.sound only; imports [], no sorry/native_decide/bv_decide."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xB3e80F177f631a8776a5027E6Cf833612f9e445E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: duplication search over credited submissions and open PRs, derived the lifetime census telescope identities, wrote and kernel-checked the self-contained core-Lean proof."
+  },
+  "limitations": "Counting model only: heights are abstract layer profiles, OTS keypairs are counted as tree leaves and internal nodes as internal hash evaluations; WOTS+/LM-OTS chain hashing inside each keypair, L-tree compression, FORS bottom layer, addresses/tweaks, bytes and gas are not modelled, and no security or parameter claim is made."
+}

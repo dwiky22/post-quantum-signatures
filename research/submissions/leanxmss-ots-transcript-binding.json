@@ -1,0 +1,66 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "leanXMSS strong-forgery binding: a second accepted signature at one leaf and randomizer holds a located chain, leaf or node collision (formal)",
+  "claim": "OtsBind.result, over the pinned Statement.LeanXmss (leanVM@b813e679), every permutation pi (Id monad); only pinned definitions in the statement (verifyFields, messageDigest, digestDigits, chainWalk, recoverChain, chainPayload, leafHash, digestsPayload, treeFold, nodePayload, tweakableHash). Write x = digestDigits of the message digest at (P, e, M, rho), the codeword both signatures open. Two parts.\n\n(A) Let one public key accept two different signatures s1 != s2 of one message M, at one leaf index e and with one randomizer rho. Then one of three collisions holds, each between the two signatures' own transcript values (no free witnesses): (A1) a chain i and a step t = x_i + j at which the two walks from the opened values s1.chainValues i and s2.chainValues i differ after j steps while the step hash at .chain e t of their chain payloads agrees; (A2) the two recovered endpoint vectors differ while the leaf hash at .leaf e of their digestsPayload agrees; (A3) a level l < 32 at which the two fold payloads (fold value and the path's sibling, in bit l's order) differ while the node hash at .node (l+1) (e / 2^(l+1)) agrees.\n\n(B) Conversely, for every accepted signature s: (B1) a value y != s.chainValues i whose first step from the opened position (t = x_i < 3) hashes like the opened value's, (B2) a value y != s.chainValues i of a fully opened chain (x_i = 3) whose endpoint vector has the same leaf hash, or (B3) a sibling z != the path's at level l whose node payload hashes like the path's, replaces that one field, and the new signature (different from s) is accepted for the same message.\n\nSo, with leaf and randomizer fixed, the extra condition SUF-CMA puts over EUF-CMA (a new signature of a signed message) is a collision of the tweakable hash at a transcript position, and a collision at a position the signature controls, a second preimage of the signature's own value there (a collision with one side fixed), is enough for one; with a different randomizer a second signature needs a messageDigest collision or a lowered codeword digit (not stated here; #520 forges with a one-step chain preimage). (A) and (B) are two implications, not an equivalence: (B) grafts one field and needs a second preimage, so (A)'s collisions that (B) does not turn into a signature include a chain collision deeper in a chain (j > 0) or between two values neither of which is the signature's own, a leaf collision whose endpoint vectors differ at a chain with x_i < 3 or at more than one chain, and a node collision whose fold values differ. Proof: verifyFields unfolded, induction on walkChain and foldPath (the first merge), injectivity of chainPayload, digestsPayload and nodePayload. Standard axioms only; no sorry.",
+  "novelty": "No record states binding below the one-time leaf of the pinned leanXMSS verifier. #826 (ours, credited) stops at the one-time leaf: two accepted signatures at one leaf with different one-time leaves; here the leaves may be equal and the chain values, endpoints or path differ, with grafts (B) at each signature-controlled position. #645 (ours, credited) extracts against keygen's honest key and its secret chain starts; this holds for any key and compares two signatures, with no signer. #520 (credited) is the randomizer-changing forgery; #547 leaf reuse; #568 and #558 message and key binding; #944 (credited) a generic tagged-term position law; #957 (credited) the ROM chain-inversion optimum; #1017 (open) a treeFold trace collision criterion with no chain layer; #716, #751, #757 and #1029 (open) are treeFold cost, replay and path-repair budgets and #1020 (open) WOTS+C prefix work envelopes, none a binding statement. No theorem of another record is used.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/826",
+      "relationship": "Credited (ours): leanXMSS leaf binding above the one-time leaf (different one-time leaves). Not a dependency."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/645",
+      "relationship": "Credited (ours): forgery extraction against keygen's key and its chain starts. Not a dependency."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/520",
+      "relationship": "Credited: the randomizer-changing forgery with a one-step chain preimage. Not a dependency."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/547",
+      "relationship": "Credited: leaf-index reuse forges. Not a dependency."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/944",
+      "relationship": "Credited: generic position binding of a tagged XMSS tree. Not a dependency."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/957",
+      "relationship": "Credited: ROM optimum of leanXMSS one-step chain inversion. Not a dependency."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1017",
+      "relationship": "Open: collision criterion for two leanXMSS treeFold traces; no chain or leaf layer. Not a dependency."
+    }
+  ],
+  "research_direction": "Strong-forgery binding of the pinned leanXMSS verifier at a signed message: chain, leaf and node collisions.",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanXmss.lean",
+        "title": "leanVM formal statement library: Statement.LeanXmss",
+        "authors": [
+          "leanEthereum/leanVM contributors"
+        ],
+        "relationship": "leanXMSS's verifier (verifyFields, otsLeaf, recoverChain, chainWalk, leafHash, treeFold) and nodePayload, digestsPayload (HashSignatures).",
+        "priority_evidence": "Pinned at b813e679 in the Policy v7 image before this submission."
+      }
+    ],
+    "discovery_basis": "A statement-stage screen of eight security candidates on 2026-12-13 (docs/candidates/sweep-post-quantum-signatures.md, Batch 4, in the submitter's repository) against the track's PR list found no record that states binding below the one-time leaf of the pinned leanXMSS verifier."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanxmss-ots-transcript-binding.json",
+    "reproduce": "Use the track-pinned tools: pnp check research/submissions/leanxmss-ots-transcript-binding.json --lean (Policy v7 image; no dependencies; six-kernel check of OtsBind.result). Imports Statement.LeanXmss."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xb922EF713Eb02f449765Ef7fAc969AF8bB9E32F4",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "acastellana, with Claude Opus 5.5. leanVM's Statement.LeanXmss supplies the verifier; the walk, fold and byte lemmas follow the submitter's #433, #645 and #826 proofs; the statement is new."
+  },
+  "limitations": "(1) Deterministic, no bound. As a remark, not a theorem: (A)'s necessary condition is a 128-bit collision, about 2^64 permutation calls by the birthday count, while (B)'s grafts need a second preimage of a fixed value, about 2^128 generically; no forgery cost follows from (A) alone. (2) Same leaf index and randomizer only; with a different randomizer a second signature of a signed message needs a messageDigest collision or a lowered codeword digit, not covered. (3) (A) and (B) are not an iff: (B) changes one field by a second preimage, so a chain collision deeper in a chain (j > 0) or between two values neither of which is the signature's own, a leaf collision whose endpoint vectors differ at a chain with x_i < 3 or at several chains, and a node collision whose fold values differ are located by (A) but grafted by no part of (B). (4) A property of the pinned verifier for every key, not a probability in the SUF-CMA game."
+}

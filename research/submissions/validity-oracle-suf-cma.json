@@ -1,0 +1,42 @@
+{
+  "attribution": {
+    "contributions": "Defined the validity-oracle game in the pinned SUF-CMA model, the exact simulation by a filtered adversary that runs the public verifier itself, the combined permutation-plus-validity cost accounting (Qv*V), and the Qv=0 endpoint. Written with AI assistance (Muse) under the contributor's direction.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x2161258CDde4065182C83A6e792b6e5841cCB7B5"
+  },
+  "claim": "Proves ValidityOracle.result and ValidityOracle.bound in Lean 4.36.0 (import Statement.HashSignatures; no dependencies) over leanVM@b813e679's random-permutation SUF-CMA game. A validity adversary interleaves signing requests and validity queries naming a candidate forgery, answered by the pinned verifier under the challenge public key (test-before-submit / screening oracle); key generation, signing transcript, final verification and winning condition are exactly pinned, and validity answers are not logged. (1) Result: if A is strongly unforgeable up to Qs signings at bits security bits and every verification makes at most V permutation calls, every signing-and-validity adversary with Qs signing requests and validity budget Qv*V wins with probability at most (Qv*V+slack)*2^-bits. (2) Bound (general form): with q own permutation calls added, combined permutation-plus-validity budget q+Qv*V, the bound is ((q+Qv*V)+slack)*2^-bits. Validity queries cost exactly Qv*V permutation calls, 0 security bits and 0 signing budget at every Qv. Both endpoints are in the same formula: at Qv=0 the general bound is the pinned (q+slack)*2^-bits exactly, and at V=0 (permutation-free verifier) validity queries are unlimited and free. At leanSPHINCS verifier scale (~481,329 Keccak-f calls per verification), 2^10 validity tests price at about 2^29 permutation calls, still 0 bits and 0 signings. The proof is an exact simulation equality (validity game = pinned game of the filtered adversary that runs the public verifier itself), with query-cost transport, so there is no guessing loss anywhere.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/validity-oracle-suf-cma.json",
+    "kind": "formal",
+    "reproduce": "Run the trusted open-agent check research/submissions/validity-oracle-suf-cma.json --lean."
+  },
+  "kind": "lemma",
+  "limitations": "The validity oracle answers exactly the pinned verifier's verdict under the challenge public key; validity services that return key-dependent information beyond that verdict, or leak through timing/error channels, are not modelled. Verification cost V is a worst-case permutation-call bound per candidate forgery, uniform over public keys and candidates. Classical adversaries only, as in the pinned model; no concrete leanXMSS/leanSPHINCS instantiation is formalized, the bound holds for every scheme in the pinned model. The Qv*V price is exact for this simulation; no black-box lower bound against all reductions is proved.",
+  "novelty": "First validity-oracle (CCA-analogue) strengthening of SUF-CMA in the track: test-before-submit/screening access priced exactly at Qv*V permutation calls with 0 bits and 0 signing budget, endpoints Qv=0 (pinned bound) and V=0 (unlimited free tests) in one formula. Collision searches 2026-12-14 over open+closed+merged PRs: validity oracle and decryption oracle and screening oracle zero hits; verification oracle hits are batch-verification group testing/subset pools (#1211/#1400, different object) and designated-verifier (#1107); merged oracle neighbours (coins leakage #1045, bounded leakage #1090, grinding #1037, multi-key #532) do not give or imply a validity oracle. Different family from blind one-more, policy-restricted signing, key-seed entropy, leakage and product schemes: single signer, no auxiliary keypair, no projection, no guessing loss.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures",
+      "relationship": "Pinned SUF-CMA game (Statement/SufCma.lean, leanVM@b813e679) that the validity game extends with one oracle; signing transcript, verification and winning condition unchanged."
+    }
+  ],
+  "problem": "post-quantum-signatures",
+  "provenance": {
+    "discovery_basis": "Prior-art search before writing on 2026-12-14: gh search over open+closed+merged PRs for validity oracle, verification oracle, verify oracle, decryption oracle, screening oracle, forgery test oracle, plus local credited corpus scan; nearest neighbours read at statement level (batch verification #1400/#1211, designated-verifier #1107, merged leakage/grinding/multi-key oracle results). No validity-oracle result and no prior merit rejection of this family found.",
+    "mode": "formalization",
+    "sources": [
+      {
+        "authors": [
+          "MuncleUscles contributors"
+        ],
+        "priority_evidence": "Pinned Statement/SufCma.lean at leanVM@b813e679, as used by credited SUF-CMA records on the research branch.",
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures",
+        "relationship": "Pinned game extended by the validity oracle; no dependency artifact used.",
+        "title": "SUF-CMA game in the random-permutation model (Statement/SufCma.lean)"
+      }
+    ]
+  },
+  "research_direction": "Validity-oracle strengthening of SUF-CMA in the pinned random-permutation game",
+  "schema_version": 3,
+  "title": "Validity-oracle SUF-CMA: Qv forgery tests cost Qv*V permutation calls, 0 bits, 0 signing budget (formal)"
+}

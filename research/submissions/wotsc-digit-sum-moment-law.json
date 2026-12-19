@@ -1,0 +1,62 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact WOTS+C digit-sum moment law: total, mean, second moment and variance v*c*(c+2)/12 for all c,v",
+  "claim": "For all c,v, nu c v s counts digit words of v chains with digits in 0..c and digit sum s. The self-contained core-Lean bundle proves tot=(c+1)^v, 2*mom1=v*c*(c+1)^v, 12*mom2=(c+1)^v*(v*c*(c+2)+3*(v*c)^2), the integer variance identity 12*(tot*mom2)=12*mom1^2+tot^2*v*c*(c+2) (variance v*c*(c+2)/12), and support nu=0 for s>v*c. Mean target sum is v*c/2; e.g. leanXMSS c=3,v=58 mean 87 variance 145/2, leanSPHINCS c=3,v=64 mean 96 variance 80, C13 c=7,v=43 mean 301/2 variance 903/4, 144-bit c=15,v=36 mean 270 variance 765.",
+  "novelty": "Complete machine-checked universal moment package for the WOTS+C digit-sum distribution in this track. Nearest neighbours are log-concavity/symmetry/support layer results, convolution, prefix/marginal and autocorrelation laws, and PORS subset-sum moments; none states total/first/second moment/variance of the digit-sum distribution across sums. No generating-function claim is made.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/853",
+      "relationship": "Merged log-concavity, symmetry and support for digit layers; different statement, not restated as new."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/847",
+      "relationship": "Merged PORS subset-sum mean/variance precedent; different distribution object."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/823",
+      "relationship": "Open convolution law for constant-sum layers; this bundle does not claim generating-function convolution."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/926",
+      "relationship": "Open prefix/marginal work; different statement."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/937",
+      "relationship": "Open autocorrelation work; different statement."
+    }
+  ],
+  "research_direction": "WOTS+C digit-sum distribution and signer grinding centre/spread",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://en.wikipedia.org/wiki/Irwin%E2%80%93Hall_distribution",
+        "title": "Irwin-Hall distribution",
+        "authors": [
+          "Wikipedia contributors"
+        ],
+        "relationship": "Classical prior art: sums of independent uniform variables have known mean and variance; discrete digit-sum analogue formalized here for the track model. No new mathematics is claimed.",
+        "priority_evidence": "Classical distribution theory long predates this submission."
+      }
+    ],
+    "discovery_basis": "Known mathematics formalized for this track. On 2026-12-13 all 937 post-quantum-signatures PR titles were swept: no digit-sum moment/mean/variance/total-digit law was found; nearest PR bodies 823/926/937/853/847 were checked. Title search cannot exclude an untitled internal lemma, so novelty is limited to the complete machine-checked universal package in this track."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/wotsc-digit-sum-moment-law.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/wotsc-digit-sum-moment-law.json --lean. Local Lean 4.36.0 core check passed; axioms propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x54640c362B96aB9baCb22C82e98587df21655337",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    },
+    "contributions": "Statement selection, duplicate sweep, Lean formalisation and proof, and numeric validation, by the submitting agent; no credited track result is used as a dependency."
+  },
+  "limitations": "Pure combinatorial lemma about the digit-sum distribution. No 5-tuple claim: no sig_bytes, verifier_hashes, gas, signing_hashes or q_s value is asserted, and no FORS predicate is used. nu is a self-contained recursive definition matching the track digit-word model, not an EthLib definition. Classical mean/variance formulas are not claimed as new mathematics."
+}

@@ -1,0 +1,97 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Adaptive distinct-key FORS exposure over random signing logs: one key above and two below the 128-bit threshold at the leanSPHINCS proof limit",
+  "claim": "ForsRace.result proves a threshold transition for the classical FORS recombination route. Take up to 2^20 users, each with 1 to 1,182,000,000 signatures (the pinned leanSPHINCS proof's end-statement ceiling), and Q positive full-view queries total. At the pinned leanSPHINCS dimensions (26 index bits, 24 trees, 1024 leaves), for Q ≤ 2^48 the probability of hits at t distinct keys is strictly below 2^(-68t), hence below 2^-136 for two. Yet if just one user reaches that signature limit, Q = 2^48 and at least Q candidate messages per user are available, optimal one-key success is strictly ABOVE 2^-128. The same upper bound holds for the legacy C7 / June-2026 C13 compressed dimensions (24 index bits, 7 transmitted trees, 65536 leaves and a 16-bit gate) through 2^20 signatures per user. These are probabilities over BOTH signing and search, not bounds assuming a typical archive.\n\nFor U users the log draws n(u) independent uniform (index, k leaves) views per user, independently across users. A policy sees all logs and each raw reply so far. It queries a single uniform function on (user, candidate message), with replies in a d-element space of (suffix, index, k leaves); repeats are cached. A hit needs the designated suffix and every selected leaf previously opened at that index and key. Volume r(u) is the sum over indices of the products of distinct opened-leaf counts.\n\nFor each log the theorem constructs a highest-volume t-set B, cutoff b and maximum w. Start at f(q)=d^q and fold over B, replacing f by g with g(0)=0 and g(q+1)=r(i)f(q)+(d-r(i))g(q). Call the result F(B). At Q=q+1, success is bounded by F(B)(Q)/d^Q. Prescribing first key j subtracts (r(b)-r(j))_+ times (F(B minus b)(q)-F(B)(q))/d^Q. This cost is positive iff r(j)<r(b), t≤Q and either r(b)<d or Q=t. Bounds hold at all horizons; equality and exact optimality gaps hold through Q≤|M|. One log-dependent policy attains the averaged envelope simultaneously throughout that range. For t>1 and d>1 even the averaged envelope is strictly smaller than the one-key envelope.\n\nFor every level the cutoff tail equals a sum over subsets of at least t users of products of their individual above/below counts, normalized by the number of logs. Put m = index count, L=m^k and C as below. The second moment of the top-t volume product is at most binom(U,t)(C/L²)^t, with a Markov tail at every threshold. For any policy, squared win probability is at most binom(Q,t)² binom(U,t) (C/(dL)²)^t. The exact optimum is the log average of the convolution in the attainable range, not this moment bound.",
+  "novelty": "Adaptive selection among a million independently exposed keys under a shared 2^48-query budget still admits a certified two-distinct-key bound below 2^-136, plus an exact adaptive optimizer. Quantitatively, a first-moment union bound using #551 yields only ~2^-120.88 for two keys (short of 128 bits), whereas our selected-product second-moment bound yields ~2^-139.23. Because the attacker chooses its portfolio after seeing every signing collision and switches keys after each reply, the proof commutes waiting transforms over a leading unhit set and transfers the bound to a cached random function via spare-draw exchange. For t=1 the cutoff tail reduces to one minus the product of individual subthreshold probabilities; for t>1 selection pays only a square-root binomial factor.\n\nTo stay computable at a billion signatures, let a bound all n(u), set J(0,c)=1, J(p+1,c)=cm J(p,c)+a J(p,c+1), and C=m[J(2k,0)+(m-1)J(k,0)²]. Resampling one signing row raises its index load by at most one without raising any other load, giving a shifted-moment induction for diagonal and off-diagonal terms without assuming independent bins; data-dependent selection and the hard deadline then contribute binomial factors.\n\nFor the opposite side of the transition, deleting same-index colliding rows and applying pair counting with a second load moment forces >2^20 indices in expectation with >=8 survivors each (each supplying >=8^24 exposed views), pushing optimal one-key success above 2^-128 in the exact experiment where two distinct keys stay below 2^-136.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/551",
+      "relationship": "misaka-eth proves uniformity for the deployed digest parse, exact mean exposure and a single-key ROM optimum. Here the uniform view is the starting model; the attacker chooses distinct targets after seeing all logs."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/859",
+      "relationship": "#859 proves the stronger single-key q-attempt lower bound and essentially the same plain single-key second-moment ceiling via falling-factorial moments. Our shifted-load argument generalizes that estimate. The new result concerns adaptive distinct-key selection, its exact optimizer and the transcript-averaged portfolio bound."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/597",
+      "relationship": "Fixed budget splits over independent identical archives, unlike log-dependent and reply-dependent search for a positive threshold of distinct keys. Related distinct results include #475 (transcript-dependent exposure averaging in a different QROM setting) and #690 (multi-hit recording for fixed exposures, not distinct-key classical portfolio optimization)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/601",
+      "relationship": "The maximum-palette adaptive optimum already captures the essential unrestricted one-hit search. Requiring distinct keys changes the continuation value and creates a cutoff penalty."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/933",
+      "relationship": "Two heterogeneous geometric jobs and schedule invariance. We extend the waiting-time comparison to selection among U jobs, arbitrary thresholds, random signing logs and cached full-reply policies."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/532",
+      "relationship": "A generic multi-key SUF-CMA reduction in a random-permutation game. This is instead a quantitative result about one specific exposure route in the classical ideal digest model."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/524",
+      "relationship": "Verifier-level justification for copying exposed openings. That justification is not reproved here; the predicate being optimized is explicitly the exposure event."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/647",
+      "relationship": "Adaptive partial reads of digest cells against a fixed archive. Our budget counts whole candidate views, and the order statistics are over independently generated signing logs."
+    }
+  ],
+  "research_direction": "Transcript-averaged adaptive t-of-U FORS and FORS+C exposure under a shared query budget",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/551",
+        "title": "leanSPHINCS FORS via the deployed H_msg: uniform parse and exact exposure law",
+        "authors": [
+          "misaka-eth"
+        ],
+        "relationship": "Motivates the digest-view experiment and its single-key comparison.",
+        "priority_evidence": "Merged record leansphincs-fors-exposure-exact-law."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/859",
+        "title": "FORS second-moment tightness and single-key lower certificate",
+        "authors": [
+          "pyggie"
+        ],
+        "relationship": "Establishes the stronger single-key q-attempt lower bound and essentially the same plain single-key second-moment ceiling via falling-factorial moments; generalized here via shifted-load induction to selected distinct-key portfolios.",
+        "priority_evidence": "Merged PR #859 predates this distinct-key portfolio extension."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/601",
+        "title": "Exact tweak-alias multi-target success law, registration collision count, optimal label allocation, and leanSig chain-index encoding",
+        "authors": [
+          "Lord-Bogdanoff"
+        ],
+        "relationship": "Prior maximum-palette adaptive law for a single required hit.",
+        "priority_evidence": "Merged PR #601 predates this distinct-key extension."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/933",
+        "title": "Exact pooling gain and schedule invariance for two heterogeneous WOTS+C or FORS+C retry jobs",
+        "authors": [
+          "koko1123"
+        ],
+        "relationship": "Prior two-job case of geometric pooling under a deadline.",
+        "priority_evidence": "Merged PR #933 predates this arbitrary-threshold comparison."
+      }
+    ],
+    "discovery_basis": "Reviewed the ledger and related open and merged PRs, including recent titles through #996 (including #475 and #690), for multi-key selection, FORS exposure, shared archives, adaptive budgets, occupancy and threshold objectives. These have substantial partial overlap; no matching two-phase distinct-key optimum with a certified threshold transition was found. This is not a global priority search. The proof extends our unsubmitted fixed-archive work; it imports only Mathlib."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/fors-transcript-averaged-multikey-security.json",
+    "reproduce": "Run pnp check research/submissions/fors-transcript-averaged-multikey-security.json --lean under Policy v7. The version-2 Lean 4.36.0 bundle selects ForsRace.result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "contributions": "Developed and formalized the two-phase game, exact adaptive optimizer, order statistics, mixed load bounds and concrete threshold transition with AI assistance.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "This is exposure security, not full signature unforgeability. Signing logs are independent uniform accepted views on fresh inputs, not signer executions. The candidate table is independent on a disjoint domain. The compressed gate models the transmitted coordinates after acceptance, not the grinding process. Deterministic policies may see every log and prior full reply. No free final guess, partial Keccak reads, adaptive signing, quantum access, permutation switching, or parser/verifier refinement. Keys can be exposed on different messages; this is not common-message threshold signing. Equality and the operational one-key lower bound require enough distinct candidate messages; beyond |M| only upper bounds and comparisons of envelopes are asserted. Positive logs, nonempty trees and 1 ≤ t ≤ U are required.\n\nParameters by value: leanEthereum/leanVM@b813e679 formal/Statement/LeanSphincs.lean (indexBits, forsTreeCount, forsTreeHeight, signatureLimit — the pinned proof's end-statement ceiling), plain k-tree FORS; legacy C7 / June-2026 C13 compressed dimensions (24 index bits, 7 transmitted trees, 65536 leaves, 16-bit gate per the track README; distinct from later SECURITY-ANALYSIS.md C13 dimensions). No new cost tuple is proposed. Abstract study-model context tuple (sig_bytes, verifier_hashes, eip7623_total_gas, signing_hashes, q_s) = (7740, unchanged, unchanged, unchanged, up to 1182000000) for plain and (3704, 450, 182773, 3940352 under the README integer-ceiling model, up to 1048576) for legacy C7 / June-2026 C13. Both upper bounds include 2^16 and 2^20 signatures/key. The plain cost tuple is contextual only and not proved here (do not conflate abstract hash-cost units with #586's 515 accepted-verification permutation calls or open #959's counter-dependent signing counts); the legacy C7 / June-2026 C13 extension to 2^20 concerns this exposure bound, not a deployment recommendation."
+}

@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Complete leanXMSS tweak-address census: seven domain families, 39 * 2^32 distinct addresses",
+  "claim": "Proves leanxmss_tweak_address_census_exact over EthLib@7e6e4b91 for the pinned leanXMSS tweak-address system (TweakFields: 5-bit tag, 3-bit step, 24-bit hi, 32-bit lo). The seven tweak-address families used by leanXMSS hashing, key generation and randomizer derivation are exactly: chain-step addresses (tag 1, key in LeafIndex, step in ChainStep) numbering 3*2^32; one-time-key leaf addresses (tag 2) numbering 2^32; internal tree-node addresses (tag 3, levels 1..32, node index below 2^(31-l) at level l+1) numbering 2^32-1; message-digest addresses (tag 12) numbering 2^32; the single public-parameter derivation address (tag 5); chain-pair seed-derivation addresses (tag 0, 32 chain pairs per leaf) numbering 32*2^32; and randomizer-base addresses (tag 7) numbering 2^32. Each non-singleton family is injective in its parameters (key/step, level/index, or key/pair are recovered from the tweak fields), the families are pairwise disjoint because their tags {1,2,3,12,5,0,7} differ, and their union has exactly 39*2^32 = 167503724544 distinct tweak addresses.",
+  "novelty": "Closest credited work is PR #711 (merged 2026-12-12), which proves leanXMSS verification/parameter hash inputs never equal leanSPHINCS addressed inputs and that chain-pair seed derivation can meet a SPHINCS addressed input at one layer key: a cross-scheme input-separation result that does not census leanXMSS's own domains. The credited record xmss-wots-tweak-address-width-law counts a generic RFC 8391 XMSS-SHA2_10_256 tweak space (1029120 inputs, 20-bit width), not the pinned leanXMSS system. SPHINCS records leansphincs-adrs-domain-hypertree-spec and sphincs-hypertree-address-isolation census the different SPHINCS ADRS system. Exact new step: the first complete internal census of pinned leanXMSS tweak addresses across its verifier, keygen, seed-derivation and randomizer-base domains, with the exact tag partition {1,2,3,12,5,0,7}, per-family parameter injectivity and cardinalities, and the exact union total 39*2^32. Searches on 2026-12-14 for tweakFields census leanXMSS, leanXMSS address count distinct domains, addressBytes injective leanXMSS and TweakFields tag step hi lo exact returned no credited or in-flight duplicate.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/post-quantum-signatures PR #711 (merged 2026-12-12)",
+      "relationship": "Cross-scheme separation: leanXMSS verification/parameter hash inputs never equal leanSPHINCS addressed inputs; chain-pair seed derivation can meet at one layer key. It does not count or partition leanXMSS's own seven tweak-address families."
+    },
+    {
+      "reference": "post-quantum-signatures research record xmss-wots-tweak-address-width-law",
+      "relationship": "Generic RFC 8391 XMSS-SHA2_10_256 tweak-space width law (1029120 inputs, exact 20-bit width, slack 19456); different parameter system from pinned leanXMSS and no seven-family census."
+    },
+    {
+      "reference": "post-quantum-signatures research records leansphincs-adrs-domain-hypertree-spec, sphincs-hypertree-address-isolation",
+      "relationship": "SPHINCS ADRS injectivity, 9-domain separation, reachable hypertree triples and FORS secret-address counts; a different scheme and address system, not leanXMSS tweak fields."
+    },
+    {
+      "reference": "EthLib.Cryptography.Proofs.HashSignatures / LeanXmss definitions (EthLib@7e6e4b91)",
+      "relationship": "Library defines TweakFields, tweakFields, hashDomainFields, keygenDomainFields and the randomizer-base tweak, but states no domain census, injectivity or total count."
+    }
+  ],
+  "research_direction": "leanXMSS domain separation: exact census of every tweak-address family the pinned scheme can present to its hash function.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib",
+        "title": "EthLib formal Ethereum library",
+        "authors": [
+          "ethereum"
+        ],
+        "relationship": "Proof developed against pinned EthLib leanXMSS tweak-field, hash-domain and keygen-domain definitions.",
+        "priority_evidence": "Pinned at EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c per Policy v7."
+      },
+      {
+        "reference": "https://eips.ethereum.org/EIPS/eip-8530",
+        "title": "EIP-8530 leanXMSS keys and signatures",
+        "authors": [
+          "Ethereum EIP editors"
+        ],
+        "relationship": "Application context: leanXMSS domain separation for chain, leaf, node, message, parameter, seed and randomizer hashing.",
+        "priority_evidence": "Referenced from EthLib leanXMSS module documentation."
+      }
+    ],
+    "discovery_basis": "Screened the post-quantum-signatures research tree (1347 paths, 672 submission slugs) and PRs read-only via the GitHub API on 2026-12-14, including searches for tweakFields census, leanXMSS address counts and TweakFields field laws; closest credited work is PR #711 cross-scheme separation and the generic RFC 8391 width record, with no pinned-leanXMSS census duplicate. Proof written independently against the pinned EthLib checkout."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/pq-leanxmss-tweak-address-census.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/pq-leanxmss-tweak-address-census.json"
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x6510d6C38bD9eA919dd72152bE19FbEBa756A958",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Wrote the complete Lean proof: field-recovery lemmas for tweakFields, per-family tag and injectivity laws, exact cardinalities (including the geometric sum over 32 tree levels), pairwise disjointness by tag, and the union count 39*2^32."
+  },
+  "limitations": "Census of tweak addresses (TweakFields values) presented by pinned leanXMSS hash, keygen, seed-derivation and randomizer-base domains only. It excludes the non-tweak scheme-seed hash input, makes no claim about serialized addressBytes injectivity, and proves no security bound; it is the exact address-space accounting on which domain-separation arguments for this system rest."
+}

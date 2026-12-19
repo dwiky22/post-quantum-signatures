@@ -1,0 +1,74 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact multi-level HSS law: capacity, counter decomposition, minimum state, work conservation, binding necessity, RFC 8554 census (formal)",
+  "claim": "For HSS (RFC 8554) with any list of levels (LMS height h_i, LM-OTS chain count p_i, Winternitz base B_i), kernel-checked in core Lean: (1) capacity is exactly 2^(sum h_i), and every global counter below capacity decomposes uniquely into per-level leaf indices (mixed-radix, no aliasing, no unused values); (2) exhaustion is exact: more counters than capacity, all in range, force a repeat (leaf reuse at every level), while capacity-many distinct counters exist; (3) any injective persistent-state encoding of the counter into b bits forces b >= sum h_i, and the counter attains it, so minimum persistent signer state is exactly the total height in bits, with no discount for splitting a tree into levels (capacity is split-invariant); (4) LM-OTS chain correctness and LMS authentication-path correctness at every height, with exact work conservation: signer plus verifier chain work over all levels is the message-independent constant sum_i p_i(B_i-1), and the verifier hash census is exactly sum of verifier chain work plus totalHeight plus number of levels; (5) honest HSS chains verify at any level count, acceptance decomposes into per-level signed-public-key binding checks, and omitting any binding check admits a transplant forgery on every message from adversary keypairs below that point, so every level's binding is necessary; (6) two-signature LM-OTS exposure is exactly the digitwise maximum (reachable iff dominating it), with antichain necessity; (7) RFC 8554 census at n=32: LM-OTS table (w,B,p,ls)=(1,2,265,7),(2,4,133,6),(4,16,67,4),(8,256,34,0), LMS heights 5/10/15/20/25, signature lengths over all twenty combinations are pairwise distinct (1292..9548 bytes) so exact length checking pins the parameter set, typecode ranges are injective and disjoint, two height-10 w=4 levels give capacity 2^20 and 5076-byte signatures, and eight height-25 w=8 levels give capacity 2^200 and 15852-byte signatures.",
+  "novelty": "Deduped 2026-12-14 against the post-quantum-signatures research branch (617 submission slugs) and 364 open PR titles in this track, plus open PR titles in pq-evm-blueprints/pq-theory/verified-ethereum/keccak-proving (1894 titles total), searching hss/lms/lm-ots/stateful/exhaustion/typecode/mixed-radix/capacity. The only credited LMS/HSS record is lms-hss-node-numbering-exact-law (node numbering, sibling/ancestor intervals, verifier fold); open items are LM-OTS hash-input classification (#1326), LMS Winternitz-width frontiers (#1172, #1323), HSS level/height price frontier (#1071), LM-OTS checksum encoding (#1068, rejected) and a mixed-radix hypertree codec for leanXMSS (#827). None states the multi-level composition law proved here: capacity as 2^(total height) with unique mixed-radix counter decomposition and exact exhaustion, the minimum-persistent-state lower bound b >= total height with split-invariance, signer+verifier work conservation summed over levels with the exact verifier hash census, level-by-level binding decomposition with a transplant-forgery necessity construction, and the RFC 8554 signature-length injectivity census over all twenty parameter combinations. The distinct obstacle is composition: each clause is proved for an arbitrary list of levels by induction, not for a fixed parameter set, and the necessity directions (exhaustion repeat, state-bit lower bound, binding omission forgery, antichain exposure) are proved, not just sufficiency.",
+  "prior_art": [
+    {
+      "reference": "lms-hss-node-numbering-exact-law (credited, this track)",
+      "relationship": "Proves LMS node numbering, sibling/ancestor characterizations and the verifier fold for one tree. This submission does not repeat node numbering; it composes arbitrary levels into HSS capacity/state/work/binding laws and the RFC 8554 length census."
+    },
+    {
+      "reference": "HSS level/height frontier #1071 and LMS Winternitz-width frontiers #1172/#1323 (open, this track)",
+      "relationship": "Price-interval/Pareto comparisons of signature bytes versus setup cost at fixed capacity. This submission proves exact composition identities and necessity bounds for arbitrary level lists, not price intervals."
+    },
+    {
+      "reference": "LM-OTS RFC 8554 checksum encoding #1068 (rejected, this track) and hash-input classification #1326 (open)",
+      "relationship": "Checksum digit encoding and hash-input format classification for one LM-OTS key. This submission assumes digit vectors in range and proves multi-level capacity, state, work and binding laws; checksum minimality is not claimed."
+    },
+    {
+      "reference": "RFC 8554, Leighton-Micali Hash-Based Signatures",
+      "relationship": "Defines LM-OTS, LMS and HSS, parameter tables and signature formats formalized and censused here."
+    },
+    {
+      "reference": "NIST SP 800-208, Recommendation for Stateful Hash-Based Signature Schemes",
+      "relationship": "Standardizes LMS/HSS and XMSS/XMSSMT stateful signing, including the state-management requirements whose exact bit cost is bounded here."
+    }
+  ],
+  "research_direction": "Stateful hash-based signatures (LMS/HSS): multi-level composition, signer state, capacity and verification cost",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://www.rfc-editor.org/rfc/rfc8554",
+        "title": "RFC 8554: Leighton-Micali Hash-Based Signatures",
+        "relationship": "Defines LM-OTS/LMS/HSS constructions, typecodes, parameter tables and signature/public-key formats formalized in the bundle.",
+        "priority_evidence": "RFC 8554 specifies the HSS signed-public-key chain, LMS authentication paths, LM-OTS chains and the n=32 parameter tables censused here.",
+        "authors": [
+          "David McGrew",
+          "Michael Curcio",
+          "Scott Fluhrer"
+        ]
+      },
+      {
+        "reference": "https://doi.org/10.6028/NIST.SP.800-208",
+        "title": "NIST SP 800-208: Recommendation for Stateful Hash-Based Signature Schemes",
+        "relationship": "Stateful-signing requirements (never reuse a leaf index, persist state) whose exact capacity and state-bit cost are proved here.",
+        "priority_evidence": "SP 800-208 requires stateful hash-based signers to track used leaf indices and never reuse them; this bundle proves the exact counter capacity and minimum state size for HSS.",
+        "authors": [
+          "David A. Cooper",
+          "Daniel C. Apon",
+          "Quynh H. Dang",
+          "Michael S. Davidson",
+          "Morris J. Dworkin",
+          "Carlton L. Miller"
+        ]
+      }
+    ],
+    "discovery_basis": "Composition law derived by induction over the level list; novelty checked 2026-12-14 by slug search of the research branch (617 submissions) and open PR titles in this track (364) plus four sibling tracks (1894 titles) for hss/lms/lm-ots/stateful/exhaustion/typecode/mixed-radix, and by reading the nearest credited LMS/HSS claim."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/hss-multilevel-exact-law.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/hss-multilevel-exact-law.json --lean; locally the bundle source also compiles unchanged with the official Lean 4.36.0 toolchain and no imports, axioms propext/Classical.choice/Quot.sound only."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2472C1FD576b0445F39E9AFa8183c21E3470aEb9",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formalized the multi-level HSS exact law in core Lean 4.36.0 (1013 lines, no imports): LM-OTS chain correctness/reachability and two-signature exposure, LMS climb invariant and path correctness, capacity/counter decomposition/exhaustion/state-bit lower bound by induction over arbitrary level lists, signer+verifier work conservation and exact verifier hash census, HSS chain correctness with binding decomposition and transplant-forgery necessity, and the RFC 8554 parameter/length/typecode census. AI-assisted proof development; no credited dependency bundles are used."
+  },
+  "limitations": "The hash function and per-level LMS verifier are abstracted: chain/path correctness holds for every hash function, and the chain-binding clauses assume per-level sign/verify correctness under a keypair relation, not a concrete hash instantiation or a reduction to second-preimage resistance. Digit vectors are assumed in range; checksum encoding minimality, node numbering and price-frontier comparisons are prior art and not claimed. Signature sizes are at hash length n=32 as in RFC 8554."
+}

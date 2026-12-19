@@ -1,0 +1,60 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Randomized hash-chain encodings with forgery probability below 1 gain no capacity; on 66 chains of 16, two of 2^256 digests forge with probability 1",
+  "claim": "RandCap.result (Lean 4.36.0; one dependency, #23, whose join, CoverFree and few_time and #14's Cube and layer are used by name) settles the case that #931's limitations leave open: hash-chain encodings that accept a forgery probability below 1. Below certainty, randomization buys no capacity. If every r-set of messages (r >= 1) gives a forgery with probability below 1, then C(M, r) is at most every bound on antichains of [w]^k. At r = 1 the capacity therefore equals the deterministic one exactly, and on 66 chains of 16 positions every randomized encoding of 2^256 digests has a pair of messages whose two signatures give a forgery with probability 1.\n\nModel, as in #23: a codeword is a point of [w]^k, read as the verifier's remaining steps on each chain, so signatures on a set S of codewords reveal every codeword below join S. Message m is signed with a codeword drawn from a distribution mu m (rational weights), and the verifier accepts for m the codewords of positive probability. A forger asks for signatures on a set T of messages, receives independent codewords, and wins if some message outside T has an accepted codeword below the revealed chain values. forgeProb mu T is that probability.\n\nClauses. (i) If forgeProb mu T < 1 for every r-set T, then C(M, r) <= B for every B that bounds #23's CoverFree 1 families. (ii) If C(M, r) exceeds #23's middle layer of [w]^k, some r-set has forgeProb exactly 1. (iii) 0 <= forgeProb <= 1. (iv) Conversely, a deterministic r-cover-free code, used as point masses, has forgeProb 0 on every nonempty set of at most r messages. (v) On [16]^66, every randomized encoding of more than 793789278901572117765429666259733617420 (about 2^129.2) messages has a pair T with forgeProb mu T = 1.",
+  "novelty": "#931's limitations say that encodings \"that tolerate a small forgery probability, or whose distribution puts tiny mass on a forgivable codeword, are outside the theorem and could in principle do better\"; #23 is deterministic only. New here:\n1. The transfer below certainty (i): one safe answer per r-set is enough, because the joins of these answers are pairwise incomparable. Any forgery probability below 1, not only 0, keeps the deterministic one-time capacity and #23's bound C(M, r) <= middle layer for every r.\n2. The jump to certainty (ii), (v): above these bounds the forgery probability is exactly 1, so a small error buys no capacity.\n3. The converse (iv), which makes the one-time statement exact.\nReused: #23's model and its parts (ii) (CoverFree 1 means antichain) and (iii) at r = 1 (the middle-layer bound from #14's LYM inequality), and its size of the middle layer of [16]^66. For r >= 2, #931 transfers every deterministic r-time bound at zero error; here only the join bound transfers.",
+  "limitations": "Combinatorial model, as in #23 and #931: nothing about one-wayness, collisions or quantum attacks; the forger is unbounded but can only use codewords below the revealed chain values. The forger chooses T before seeing signatures; an adaptive forger is at least as strong, so the bounds hold for it, but it is not modelled. A verifier that accepts more codewords than the support only helps the forger. Probabilities are rational. For r >= 2 only C(M, r) <= middle layer transfers: whether an encoding with every r-set below certainty can exceed the deterministic r-cover-free capacity (the block-split or Fueredi bounds) is open. Equal chain lengths only. Clause (v) is an upper bound on capacity, not claimed tight; 2^129.2 is computed outside the artifact.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/23",
+      "relationship": "Credited: r-cover-free families in [w]^k, Theorem J, the middle-layer bound and no deterministic two-time code on 66 chains of 16. Declared dependency; its limitations exclude randomized encodings and a small forgery probability."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/931",
+      "relationship": "chuanqili77, credited: randomized zero-error few-time encodings gain nothing. Its limitations name encodings with a small forgery probability as open; this record settles them at r = 1 and for the join bound. Cited, not imported."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/14",
+      "relationship": "Credited: the cube [w]^k, its layers and LYM for products of chains, used through #23."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/889",
+      "relationship": "chuanqili77, credited: average verifier cost of randomized and non-uniform encodings. A different quantity (cost, not capacity or forgery probability)."
+    }
+  ],
+  "research_direction": "Few-time capacity of randomized hash-chain encodings that accept a forgery probability below 1",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/931",
+        "title": "Randomized few-time hash-chain encodings gain nothing: zero-error r-time capacity equals deterministic capacity exactly",
+        "authors": [
+          "chuanqili77"
+        ],
+        "relationship": "Extends its zero-error transfer to every forgery probability below 1, at r = 1 exactly and for the join bound at every r.",
+        "priority_evidence": "Credited record pr-931-2d09a1ac98de-7e9102a5ccfc."
+      }
+    ],
+    "discovery_basis": "The limitations of #931 name the case. The argument picks one answer tuple of positive probability per r-set at which the forger loses and shows that their joins are pairwise incomparable. It was checked numerically on 531 random small encodings before the Lean proof. Credited records and the titles and bodies of all PRs up to #985 were searched on 2026-12-12 for capacity results with a forgery probability below 1."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/randomized-chain-encodings-below-certainty.json",
+    "reproduce": "Run pnp check research/submissions/randomized-chain-encodings-below-certainty.json --lean on the pinned Policy v7 verifier with credited #23 as dependency. The selected theorem is RandCap.result; its parts are big_antichain, safe_incomp, exists_safe, prob_bounds, det_zero and choose_66_16."
+  },
+  "dependencies": [
+    {
+      "id": "pr-23-49fe380bcf66-dce8a55a095b",
+      "use": "The statement is over its join and CoverFree and #14's Cube and layer. Part (ii) of few_time turns the antichain of joins into a CoverFree 1 family, part (iii) at r = 1 gives the middle-layer bound, and mid_66_16 the size of the middle layer of [16]^66.",
+      "importance": "The model, the middle-layer bound and the 66-chain number; this record adds the randomized model with error below 1 and the transfer."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xa61c1b753b6Fd9542790f8991fF8f8a93d56173b",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Model of randomized encodings with forgery probability, statement, proof and Lean bundle made with Claude (Anthropic). The cover-free model and the middle-layer bound are #23's; the question is from #931's limitations."
+  }
+}

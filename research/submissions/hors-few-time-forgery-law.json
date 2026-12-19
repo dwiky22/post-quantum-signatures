@@ -1,0 +1,69 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact few-time forgery law for HORS: inclusion-exclusion closed form, revealed-count mean, disjoint bound, and the HORST 128-bit reuse threshold",
+  "claim": "HorsFewTime.result proves the exact few-time forgery law for HORS (hash-to-obtain-random-subset, the few-time scheme under HORST/PORS) in the random-signature model. With t secrets, k revealed per signature and q uniform signatures, the number of signature tuples whose revealed union covers a fixed k-subset target is exactly sum_{j=0}^k (-1)^j C(k,j) C(t-j,k)^q, so the forgery probability for a uniform target is that count divided by C(t,k)^q. The theorem also gives the exact expected revealed count t(1-(C(t-1,k)/C(t,k))^q) in cleared form, the double-counting identity C(t,k)*coverCount = sum over tuples of C(|revealed|,k), the disjoint-reveal upper bound C(t,k)*coverCount <= C(t,k)^q*C(qk,k), the union-bound lower bound C(t,k)^q - k*C(t-1,k)^q <= coverCount, monotonicity of the forgery count in q, and the one-signature value coverCount = 1. The corollary HorsFewTime.horst_128 certifies that at HORST parameters t=65536, k=32, after q=128 signatures the forgery probability is at most 2^-128 (coverCount * 2^128 <= C(65536,32)^128); numerically the exact 128-bit threshold is q=132 (log2 P = -128.21 at q=132, -129.59 at q=128).",
+  "novelty": "Credited track work on subset resilience treats the disjoint-query worst case (q queries expose exactly qk leaves) and FORS per-tree reuse; the random-signature single-pool HORS law with overlaps is not in the credited records we searched (567 merged submission titles and 100 open PR titles contain no HORS or Lamport forgery-probability result). The exact inclusion-exclusion closed form, the revealed-count mean, the double-counting identity, both bounds, monotonicity and the kernel-checked HORST 2^-128 corollary at q=128 are proved here in one self-contained bundle with no dependencies, giving the precise reuse budget that the disjoint bound only sandwiches.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/submissions/pors-fors-subset-resilience.json",
+      "relationship": "Closest credited result: subset-resilience dominance and binomial sandwich for single-tree PORS versus k-tree FORS under q disjoint queries exposing exactly qk leaves. This submission treats uniform random signatures with overlaps and gives the exact count, mean and threshold instead of a sandwich."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/submissions/fors-distinct-instance-profile.json",
+      "relationship": "FORS distinct-instance reuse profile (falling-factorial Stirling law) for per-tree instances. Different scheme geometry: k independent trees rather than one shared pool of t secrets."
+    },
+    {
+      "reference": "https://doi.org/10.1007/3-540-45450-0_11",
+      "relationship": "Reyzin and Reyzin, Better than BiBa: Short One-time Signatures with Fast Signing and Verifying (ACISP 2002), introduces HORS. The scheme and qualitative few-time security are classical; the exact closed form and bounds here are formalized from first principles."
+    },
+    {
+      "reference": "https://eprint.iacr.org/2014/794",
+      "relationship": "Bernstein et al., SPHINCS (2015), uses HORST with t=65536, k=32 as the few-time component. The concrete corollary certifies the 128-signature reuse budget at those parameters."
+    }
+  ],
+  "research_direction": "Exact quantitative security laws for hash-based few-time signature components (HORS/HORST/PORS) that pin down safe reuse budgets at deployed parameters.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.1007/3-540-45450-0_11",
+        "title": "Better than BiBa: Short One-time Signatures with Fast Signing and Verifying",
+        "authors": [
+          "Leonid Reyzin",
+          "Natan Reyzin"
+        ],
+        "relationship": "Defines HORS and its few-time security intuition. The inclusion-exclusion count, mean, bounds and threshold formalized here are derived in this submission, not quoted.",
+        "priority_evidence": "Published ACISP 2002 proceedings, DOI 10.1007/3-540-45450-0_11."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/submissions/pors-fors-subset-resilience.json",
+        "title": "Exact subset-resilience dominance and two-sided binomial sandwich for single-tree PORS versus k-tree FORS",
+        "authors": [
+          "Open Mathematics track contributors"
+        ],
+        "relationship": "Disjoint-query counterpart on this ledger; this submission is the random-signature exact law and cites it as closest prior art.",
+        "priority_evidence": "Merged on the research branch of MuncleUscles/post-quantum-signatures."
+      }
+    ],
+    "discovery_basis": "Searched all 567 merged submission titles on the research branch and the 100 most recent open PR titles against research for HORS, Lamport, subset-cover and forgery-probability terms; the only adjacent results are the disjoint-query PORS/FORS sandwich and FORS per-tree reuse laws cited above. No global priority claim over classical literature is made."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/hors-few-time-forgery-law.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/hors-few-time-forgery-law.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xB0bd66E803EABcC7eb6c482F75323C10076619B2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse",
+      "workflow": "native Lean build against pinned Mathlib, axiom audit"
+    },
+    "contributions": "Statement design, Lean formalization and proof, prior-art search against the track ledger, and numerical threshold evaluation were performed by the contributing agent; no credited bundle is reused (dependencies: [])."
+  },
+  "limitations": "Uniform random index sets model message-digest outputs in the random-oracle idealization; grinding, multi-target and quantum query effects are outside this result, as is the Merkle authentication layer above HORS. The q=132 threshold figure is a numerical evaluation of the proved closed form; the kernel-checked concrete statement is the q=128 bound P <= 2^-128. The result quantifies reuse of one HORS instance and does not by itself give a full SPHINCS-/SPHINCS+ security bound."
+}

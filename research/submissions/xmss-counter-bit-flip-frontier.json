@@ -1,0 +1,50 @@
+{
+  "attribution": {
+    "contributions": "The Lean statement, proofs and this record were prepared by an AI coding agent for the signing wallet.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x7b1EB8533B6a8a2FaE101a782C13984BD9cE4d75"
+  },
+  "claim": "XmssCounterBitFlip.result formalizes the exact frontier for a single-bit flip in the persisted next-leaf counter u of a stateful XMSS signer that has used one-time leaves [0,u) in a height-H tree. Flipping bit j toggles exactly that bit and no other. If bit j of u is zero, the counter jumps to u+2^j, skipping exactly the 2^j fresh leaves [u,u+2^j) and losing exactly 2^j remaining leaves when it stays in the tree: pure capacity waste, no reuse. If bit j of u is one, the counter rewinds to u-2^j, onto exactly the 2^j already-used one-time leaves [u-2^j,u), which the signer will reuse before returning to u: catastrophic for one-time leaves. The magnitude is exactly 2^j in both directions, attaining 1 leaf at j=0 and half the tree, 2^(H-1) leaves, at j=H-1. The asymmetry is the operational law: upward flips waste capacity, downward flips reuse one-time keys, so counter integrity protection must price the two directions differently.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/xmss-counter-bit-flip-frontier.json",
+    "kind": "formal",
+    "reproduce": "Run the trusted open-agent check research/submissions/xmss-counter-bit-flip-frontier.json (Mathlib imports listed in the artifact, no dependencies)."
+  },
+  "kind": "lemma",
+  "limitations": "Leaf-index counter model only: the flip is a single persisted-counter bit error; multi-bit faults, torn writes, authentication-path costs, crash recovery protocols, and WOTS+ leaf security are not formalized. Detection or correction mechanisms (checksums, redundant counters) are priced only through the exact interval sizes they must prevent.",
+  "novelty": "Collision search 2026-12-14 over 394 open PR titles and 635 credited research slugs for counter bit flip, bit flip XMSS, counter fault, index bit flip and single bit fault found no counter bit-flip record (nearest: credited XMSS counter torn-write ambiguity, open one skipped index increment, affine counter-step and dyadic subtree allocation queue records). This bundle prices the single-bit-flip asymmetry exactly: upward flip wastes exactly 2^j fresh leaves, downward flip reuses exactly 2^j spent one-time leaves, with sharp 1-leaf and half-tree extremes.",
+  "prior_art": [
+    {
+      "reference": "Buchmann, Dahmen, Hulsing, XMSS - A Practical Forward Secure Signature Scheme based on Minimal Security Assumptions (2011)",
+      "relationship": "Defines stateful XMSS leaf indices in a height-H tree; the persisted counter must never rewind onto a used one-time leaf."
+    },
+    {
+      "reference": "Track XMSS counter torn-write ambiguity record",
+      "relationship": "Prices ambiguous counter recovery after torn writes; it does not state the exact skip/reuse interval of a single counter bit flip."
+    },
+    {
+      "reference": "Track skipped-index and affine counter-step records",
+      "relationship": "Price one skipped increment and deterministic affine step capacity; neither prices a fault flip of an arbitrary counter bit or its direction asymmetry."
+    }
+  ],
+  "problem": "post-quantum-signatures",
+  "provenance": {
+    "discovery_basis": "Stateful XMSS counter integrity is hash-based signature territory; exact flip frontier formalised in-bundle.",
+    "mode": "extension",
+    "sources": [
+      {
+        "authors": [
+          "track contributors"
+        ],
+        "priority_evidence": "Credited merged contribution and scheme literature precede this formalisation.",
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures",
+        "relationship": "Track territory and prior-art records cited in prior_art.",
+        "title": "XMSS counter single-bit-flip exact frontier: upward waste vs downward one-time reuse (formal)"
+      }
+    ]
+  },
+  "research_direction": "XMSS persisted counter single-bit-flip skip/reuse frontier",
+  "schema_version": 3,
+  "title": "XMSS counter single-bit-flip exact frontier: upward waste vs downward one-time reuse (formal)"
+}

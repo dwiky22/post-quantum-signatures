@@ -1,0 +1,61 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact q-ary Merkle arity Pareto frontier: binary minimises authentication-path siblings, ternary minimises verifier hash-input words",
+  "research_direction": "Hash-based signature Merkle trees: exact arity frontier trading authentication-path sibling count (signature size) against verifier hash-input words.",
+  "claim": "A q-ary Merkle tree (arity q >= 2) of depth d holds q^d leaves, as in XMSS/SPHINCS+ hypertree layers generalised to arity q. One authentication path reveals sib q d = (q-1)*d sibling hash values (the signature-size cost) and the verifier hashes words q d = q*d input values (the verifier-work cost). Then: (1) Sibling optimality: capacity 2^h with h >= 1 forces h <= sib q d, with equality only for the binary tree q = 2, d = h; no arity reveals fewer siblings than binary. (2) Hash-input-word optimality: capacity N with d >= 1 forces N^3 <= 3^(words q d), with equality only for the ternary tree q = 3, N = 3^d; no arity hashes fewer input words per leaf capacity than ternary, in this exact exponent sense. (3) Both bounds are attained at every scale: binary depth h has (sib, words) = (h, 2h), ternary depth d has (2d, 3d) and attains the word bound with equality. (4) At 2^32 leaves (XMSS height 32) the Pareto frontier is exactly two points: every arity q and depth d with 2^32 <= q^d is dominated by binary (32, 64) or by ternary depth 21 (42, 63), both points are attained, and neither dominates the other; in particular the verifier-word minimum at 2^32 leaves is exactly 63, attained only by ternary depth 21, one word below binary's 64, at the price of 10 extra siblings, while arity q >= 4 never beats binary on either coordinate. (5) At 2^16 leaves binary (16, 32) dominates every arity (ternary depth 11 already costs (22, 33)): ternary enters the frontier only at larger heights. No parameter set or 5-tuple is claimed; this is the exact arity frontier for Merkle authentication paths.",
+  "novelty": "Deduped 2026-12-13 against all 451 research-branch submissions and 974 PR titles (open and closed, through #975) in post-quantum-signatures, plus pq-theory (178 submissions, 436 PR titles): q-ary, k-ary, branching, fanout, hash-input, input word, parameter frontier and seed expansion all zero hits in both tracks; arity hits are parity false positives only. Nearest neighbours: authentication-path Kraft-defect optimality (#825, leaf-depth profile of a fixed tree, arity not varied and no verifier-word coordinate), d-ary Merkle multi-proofs (#477/#484/#485, many-leaf openings in a fixed d-ary tree, not the single-path arity frontier), d-ary leaf-order fresh-sibling minimum (#947, traversal order), per-step sibling refresh for d-ary trees (#487, sequential signer cost), joint sibling and Keccak-input minima for batch multiproofs (#717, batch openings at fixed binary arity), OptimalOTS ternary spine frontier (#635, one-time-signature chain geometry, not Merkle arity), dynamic Merkle-traversal space-time frontier (#588, signer state versus time at fixed arity). None states that binary uniquely minimises authentication-path siblings over all arities, that ternary uniquely minimises verifier hash-input words, or the exact two-point Pareto frontier {(32,64), (42,63)} at 2^32 leaves with the 63-word minimum attained only by ternary depth 21.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/825",
+      "relationship": "Authentication-path optimality for generalized XMSS/FORS Merkle trees via a Kraft defect identity. Leaf-depth profile of a given tree; arity is not varied and there is no verifier hash-input-word coordinate or Pareto frontier."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/484",
+      "relationship": "Exact extremal bounds for d-ary Merkle multi-proofs. Many-leaf openings inside a fixed d-ary tree; not the single authentication path traded over all arities."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/717",
+      "relationship": "Joint sibling and Keccak-input minima for leanSPHINCS batch multiproofs. Batch openings at fixed binary arity; no arity optimisation or ternary word minimum."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/947",
+      "relationship": "d-ary leaf-order minimum: fresh-sibling bound over traversal orders. Signer traversal order at fixed arity, not path size versus verifier work over arities."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/588",
+      "relationship": "Dynamic Merkle-traversal space-time frontier for leanXMSS. Signer state versus time at fixed binary arity; neither coordinate is the arity tradeoff."
+    }
+  ],
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.205",
+        "title": "Stateless Hash-Based Digital Signature Standard (FIPS 205)",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "Hash-based signature context (binary Merkle hypertree authentication paths generalised to arity q); no text or code copied.",
+        "priority_evidence": "FIPS 205, published 2024."
+      }
+    ],
+    "discovery_basis": "Sibling bound from q <= 2^(q-1) (strict for q >= 3), raised to depth d: 2^h <= q^d <= 2^((q-1)d). Word bound from q^3 <= 3^q (equality only at q = 3), raised to depth d: N^3 <= (q^d)^3 <= 3^(qd). Arity q >= 4 is excluded from the word frontier by q^2 <= 2^q, giving words >= 2h at capacity 2^h; the remaining arities 2 and 3 are evaluated exactly at 2^32 (ternary depth 21, since 3^20 < 2^32 <= 3^21) and at 2^16 (ternary depth 11), yielding the two-point frontier at height 32 and binary dominance at height 16."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/q-ary-merkle-arity-pareto-frontier.json",
+    "reproduce": "Verify QaryMerkleArity.exact_qary_merkle_arity_pareto_frontier under Lean 4.36 Policy v7; locally compiled lean --trust=0 -DwarningAsError=true exit 0, axioms propext/Classical.choice/Quot.sound only, canonical statement approx 14707 B by the export-size estimator."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x5699664f94Bc006a1C693951a1DdB84e1c60aB2B",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "Muse"
+    },
+    "contributions": "Original formalisation and proof by the contributor's agent; kernel-checked locally under Lean 4.36.0, axioms propext/Classical.choice/Quot.sound only, no sorry."
+  },
+  "limitations": "The two arity inequalities q <= 2^(q-1) and q^3 <= 3^q are elementary; the contribution is the exact formalized optimality package in this track's territory (unique binary sibling optimum and unique ternary word optimum with equality characterisations, attainment at every scale, the exact two-point Pareto frontier at 2^32 leaves including the 63-word minimum unique to ternary depth 21, and binary dominance at 2^16), none of which appears in the deduped submissions or PR titles. Model scope: uniform arity q and uniform depth d, cost counted in hash values (siblings revealed, input values hashed), not bytes under a specific hash output length, compression-function call count for wide inputs, domain-separation or index overhead, mixed-arity or unbalanced trees, multi-leaf multiproofs, or signer traversal state; capacity is q^d leaves with no padding waste charged. No parameter set, byte/gas floor for a full signature, or 5-tuple claimed."
+}

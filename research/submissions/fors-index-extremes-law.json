@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact FORS index-extremes law: max/min/range CDF, PMF, joint window, moments and grinding-cap frontier for all k, M (formal)",
+  "claim": "ForsIndexExtremes.result proves in core Lean 4.36.0 (imports []) the exact extreme-index distribution of a FORS opened-index tuple, uniform over [0,M)^k for k trees of M=2^a leaves, for every M>=1, k>=1, with counts as filtered explicit tuple enumerations in additive form. CDFs: #{max<=m}=(min(m+1,M))^k, #{min>=a}=(M-a)^k, #{a<=min and max<=b}=(min(b+1,M)-a)^k. PMFs: #{max=m}+m^k=(m+1)^k and #{min=a}+(M-a-1)^k=(M-a)^k for m,a<M; joint #{min=a,max=b}+2(b-a)^k=(b-a+1)^k+(b-a-1)^k for a<b<M. Range CDF: #{max-min<=r}+(M-r-1)r^k=(M-r)(r+1)^k for r<M. First moments: sum of max plus sum_{s<M}s^k plus M^k equals M*M^k, sum of min equals sum_{s<M}s^k, hence the reflection identity sum(max)+sum(min)+M^k=M*M^k and sum(range)+sum(min)=sum(max); so E[max]+E[min]=M-1 exactly. Grinding/support-cap frontier: accepting only tuples with max<=m succeeds on exactly (min(m+1,M))^k of M^k tuples, is lossless iff m>=M-1, the success count strictly increases at every cap m+1<M, and success density at least 2^-t iff (m+1)^k*2^t>=M^k for m<M. Deployed leanSPHINCS FORS shape k=14, M=4096: 2^168 tuples, cap 2047 accepts exactly 2^154 (density exactly 2^-14), cap 4095 is lossless, #{max=4095}+4095^14=4096^14, #{min=0}+4095^14=4096^14, and #{range<=2047}+2048*2047^14=2049*2048^14.",
+  "novelty": "The with-replacement FORS index-tuple extremes are the new step: exact max/min/range CDFs and PMFs, the joint min-max law, first moments with reflection identity, and the sharp grinding-cap frontier, simultaneously for all k and M with deployed k=14, M=4096 instantiations. Credited #924 gives order statistics of a PORS+FP k-subset sampled without replacement (choose formulas, span (t-s)*choose(s-1,k)); FORS tuples across trees are independent with replacement, giving power laws, a different distribution and the cap frontier. Credited #789 gives the total maximum digit over a constant-sum WOTS+C layer, not FORS indices. Credited #1167 support caps bound covered fractions from opened-leaf counts, not an index cap on the tuple maximum. Duplicate check 2026-12-14: all 349 open and 500 most recent closed PR titles scanned, plus GitHub issue search for 'maximum index', 'largest index', 'index maximum' (0 hits each) and 'order statistic' (only #924 and a WOTS+C moment); no FORS tuple max/min/range distribution or index-cap frontier found.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/924",
+      "relationship": "Credited: PORS+FP leaf-index span and order-statistic distributions for a k-subset without replacement (binomial counts). FORS tuples are with replacement across trees; power-law CDF/PMF/range/moments and cap frontier here are new."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/789",
+      "relationship": "Credited: exact total maximum digit over constant-sum WOTS+C layers. Different object (WOTS+C codewords, fixed digit sum); no FORS index distribution."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1167",
+      "relationship": "Credited: deterministic FORS support caps bounding covered fraction via opened-leaf counts for multi-user security. Does not cap the tuple maximum index or give its distribution/grinding density."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1083",
+      "relationship": "Open: FORS verifier checking 13 of 14 trees at k=14, a=12 frees the last index. Supplies the deployed shape used for instantiation; no extreme-index distribution."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1222",
+      "relationship": "Open: FORS few-time reuse forgeable-tuple product law. Reuse across signatures, not single-tuple max/min/range law."
+    }
+  ],
+  "research_direction": "Hash-based signature encodings: exact FORS index distribution and grinding/support-cap limits",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Brute-force enumeration for M<=6, k<=4 verified the CDF/PMF/joint/range/moment formulas numerically before formalization. Duplicate check 2026-12-14 over 349 open + 500 closed PR titles and GitHub search terms for maximum/largest index and order statistics; nearest records #924 (PORS subset span), #789 (WOTS+C layer max digit), #1167 (FORS support caps). Formalized from scratch in core Lean: explicit tuple enumeration, filter-count algebra, partition by minimum value for the range CDF, tail-sum double counting for moments."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/fors-index-extremes-law.json",
+    "reproduce": "pnp check research/submissions/fors-index-extremes-law.json under Policy v7; locally the artifact source compiles with Lean 4.36.0 (core only, imports []) with exit code 0 in about 14 seconds, no sorry/native_decide/bv_decide, and #print axioms ForsIndexExtremes.result reports exactly propext, Classical.choice, Quot.sound. The theorem is ForsIndexExtremes.result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7D1A8F6d88F83E46AFd42fFfE9b44C6cDb04958a",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    },
+    "contributions": "AI-assisted: numerical discovery and brute-force verification of the FORS index-extremes formulas, duplicate check against open/credited post-quantum-signatures records, and core-Lean formalization (tuple enumeration, count partitions, range CDF by minimum-value partition, tail-sum moments, cap frontier)."
+  },
+  "limitations": "Uniform independent index tuple over [0,M)^k: this models the FORS digest indices before any grinding and does not by itself bound forgery probability, QROM query success, or the security loss of imposing a cap in a deployed scheme; the cap frontier is an exact acceptance-count/density law. Counts are stated in additive form to avoid truncated subtraction. The tuple enumeration is a counting device, not an executable signer."
+}

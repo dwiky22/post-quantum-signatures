@@ -1,0 +1,62 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "XMSS minimum persistent signer state: 2^H reuse-free signatures need exactly H stored bits, for every message/coin sequence (formal)",
+  "claim": "For a stateful hash-based signer (XMSS/LMS style) modelled by a stored state below S, a leaf choice and a state transition that may both use arbitrary per-call external inputs (messages, coins, or any other per-call data), XmssMinState.result proves: (1) necessity -- if the signer guarantees N signatures with no leaf reuse for every external-input sequence, then N <= S: specialising to a constant input sequence, equal stored states at two times would force the same leaf, so the stored states before the first N signatures are pairwise distinct; (2) sufficiency -- the plain counter (state = signatures already made, leaf = state) attains S = N; (3) hence a height-H signer making all 2^H signatures reuse-free needs at least 2^H persistent states, i.e. at least H stored bits, H bits suffice, and b < H bits never suffice, no matter how cleverly the state is encoded or how leaf choice uses messages/coins, provided the guarantee is for every input sequence; (4) exact partial-lifetime frontier: for N >= 1, a signer with b stored bits making N reuse-free signatures exists iff N <= 2^b; (5) sharpness: even N = 2 signatures are impossible with a single stored state. This is the exact minimum persistent-state law for stateful signing: the counter's H bits are not an implementation choice but information-theoretically forced. No signature parameters are in scope, so the FORS predicate and 5-tuple do not apply.",
+  "novelty": "Sweep of 353 open PR titles to research and 591 credited research/submissions slugs on 2026-12-13 found no minimum persistent-state / state-size lower-bound law for stateful signers (zero hits for pigeonhole state bounds, persistent state, minimum state, or bits-of-state in titles/slugs; state hits are the neighbours below). Nearest neighbours: credited xmss-treehash-stack-state-law and xmss-hypertree-signer-state-law (retained authentication-node cache size of specific traversal algorithms; neither bounds the persistent counter/state itself, and both count nodes, not stored bits), credited xmss-gray-leaf-index-counter (a specific H-bit counter encoding with torn-write safety; no necessity proof that fewer bits cannot work), credited xmss-parity-bit-index-storage (b+1 bits are necessary and sufficient for single-bit-flip detection of a stored index; assumes the index is stored and does not prove the underlying H-bit floor for reuse-free signing itself), credited forward-secure-dyadic-state-law and xmss-watermark-rollback-recovery / xmss-parallel-lease-watermark-rollback (state evolution and rollback recovery for specific designs; no universal state-count lower bound), and open PR #332 (monotonic counter leaf uniqueness and hypertree decomposition injectivity for a specific design; no lower bound over all designs). This bundle proves the universal necessity over all state/leaf-choice/transition functions with arbitrary per-call inputs, the counter attainment, and the exact N <= 2^b partial-lifetime frontier in one kernel-checked statement.",
+  "prior_art": [
+    {
+      "reference": "XMSS/LMS stateful leaf indices, classical (RFC 8391; RFC 8554)",
+      "relationship": "Classical stateful-signer setting; contribution is the exact minimum persistent-state law formalised in core Lean."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures credited xmss-gray-leaf-index-counter",
+      "relationship": "Specific counter encoding attaining H bits with torn-write safety; no necessity/lower bound. No theorem of it is used."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures credited xmss-parity-bit-index-storage",
+      "relationship": "Flip-detection storage law on top of a stored index; different property, not used."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures credited xmss-treehash-stack-state-law and xmss-hypertree-signer-state-law",
+      "relationship": "Retained node-cache sizes of specific traversals; do not bound persistent state bits. Not used."
+    }
+  ],
+  "research_direction": "XMSS/LMS stateful signer persistent-state size lower bounds",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://www.rfc-editor.org/rfc/rfc8391",
+        "title": "XMSS: eXtended Merkle Signature Scheme (RFC 8391)",
+        "authors": [
+          "Huelsing",
+          "Butin",
+          "Gazdag",
+          "Rijneveld",
+          "Mohaisen"
+        ],
+        "relationship": "Classical XMSS stateful leaf-index setting for the minimum-state law.",
+        "priority_evidence": "RFC 8391 published 2018, predates this formalization."
+      }
+    ],
+    "discovery_basis": "Swept 353 open PR titles and 591 credited slugs on 2026-12-13 for state/persistent/pigeonhole/counter/gray/parity/treehash/hypertree-state/rollback/watermark/monotonic; nearest Gray-counter, parity-storage, treehash/hypertree node-state and rollback claims checked. Title/slug sweep plus nearest-neighbour claims, not full text of every bundle."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/xmss-minimum-persistent-signer-state-law.json",
+    "reproduce": "Core-only Lean 4.36.0, imports []: extract artifact source to MinState.lean and run lean MinState.lean; #print axioms XmssMinState.result gives [propext, Classical.choice, Quot.sound]. Then pnp check the submission and hosted preflight on the PR."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x8b9734619fd368721677d4c31520c4b0d9759db2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "Authored signer model definitions and all proofs in core Lean; ran novelty sweep and nearest-neighbour checks; compiled locally and checked axioms."
+  },
+  "limitations": "Abstract signer model only: leaf choice and state transition are arbitrary functions of the stored state and per-call external input, and the no-reuse guarantee must hold for every input sequence; signers that read external storage, verifier feedback, or a clock as additional persistent information are outside the model (that information is itself stored state), and probabilistic guarantees that allow reuse with small probability are not addressed. No claim about any deployed signer's actual state size beyond the proved floor, and no security statement beyond the state-count law. Novelty sweep was titles/slugs plus nearest claims, not full text of all credited bundles; Gray counter, parity storage and node-cache state results are adjacent and disclosed."
+}

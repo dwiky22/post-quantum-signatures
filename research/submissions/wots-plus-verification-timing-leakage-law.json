@@ -1,0 +1,71 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact WOTS+ timing-leakage law: total chain steps reveal exactly the checksum block floor(C/w), nothing finer",
+  "claim": "Timing.result proves, in core Lean 4.36.0 with imports [], the exact total-step timing leakage of Winternitz one-time signing and verification (WOTS+, as used inside XMSS and FIPS 205 SLH-DSA). The scheme data is in the statement: radix w>=2, l1 message chains with digit vector d (each digit below w), checksum C=sum_i (w-1-d_i), and l2 checksum chains revealing the base-w digits of C, under l1*(w-1)<w^l2. ssteps is the signer's total hash-chain steps sum_i d_i + sum_k digit_k(C) and vsteps is the verifier's total completion steps sum_i (w-1-d_i) + sum_k (w-1-digit_k(C)), both defined as explicit sums over the chains. The theorem proves: (1) signing plus verification steps are constant, ssteps+vsteps=(l1+l2)*(w-1), so signer timing and verifier timing carry identical information; (2) vsteps = l2*(w-1) + (w-1)*g(C) where g(C)=sum_{k>=1} floor(C/w^k) truncated at l2 digits, with explicit min/max bounds l2*(w-1) <= vsteps <= l2*(w-1)+(w-1)*g(l1*(w-1)); and (3) the exact leakage fiber: for any two digit vectors d,d', vsteps(d')=vsteps(d) if and only if floor(C'/w)=floor(C/w), and likewise ssteps(d')=ssteps(d) iff floor(C'/w)=floor(C/w). So a total-time observer learns exactly which block of w consecutive checksum values the message digest fell into -- the high part floor(C/w) -- and provably nothing finer: C mod w is completely hidden, every checksum in the same block gives identical signing and verification step counts, and different blocks always give different counts. Instances w=16, l2=3: l1=32/48/64 (SLH-DSA n=16/24/32, XMSS n=32) have Cmax=480/720/960, exactly 31/46/61 distinct total step counts, verifier steps ranging 45..510, 45..750, 45..990, each interior count shared by exactly 16 checksum values. Padding verification to the maximum count therefore costs at most (w-1)*g(Cmax) extra steps and is the only way to erase this block-level leak; no finer timing distinction exists to erase.",
+  "novelty": "Checked 2026-12-14 against all 1280 post-quantum-signatures PR titles and the 1181-path research-branch tree: zero hits for timing, side-channel, or constant-time in titles, and zero timing/side-channel/constant-time paths in the tree. The only leakage titles are closed #1090/#1045 (generic SUF-CMA under key/coin leakage in a random-permutation game, no chain-step observable), and the only verifier-step titles are closed #1151/#1078 and open #907/#18, all about WOTS+C constant-sum target-sum encodings and their average/optimal step counts, not WOTS+ checksum timing fibers. Chain-step titles #614/#612/#611 are pinned EthLib findFirst/chain-split counts for fixed instances. Across the other four tracks (672 pq-theory, 921 keccak-proving, 1510 verified-ethereum, 1526 pq-evm-blueprints PR titles) timing/side-channel hits are EVM slot timing and validator deadlines, none a hash-chain step-count leakage law. Closest prior art differs in object: WOTS+C verifier-step results fix the digit sum by construction (constant-sum layer), so their step count is a design parameter; here the digit sum varies with the digest and the theorem characterizes exactly what the varying total reveals -- the checksum block floor(C/w) -- for both signer and verifier, with the fiber iff, which none of the step-count, leakage-game, or lockstep-padding results state.",
+  "prior_art": [
+    {
+      "reference": "post-quantum-signatures closed PR #1078: leanSPHINCS WOTS+C target-sum code: decodeDigest characterization, antichain, exact verifier chain steps (base2bDigits)",
+      "relationship": "Exact verifier steps for a constant-sum WOTS+C encoding where the digit sum is fixed by the target. Here WOTS+ digit sum varies and total steps leak exactly floor(C/w); no constant-sum layer is assumed."
+    },
+    {
+      "reference": "post-quantum-signatures closed PR #1151: Verifier-optimal radix-16 WOTS+C endpoint at minimal chains 34/50/66: exactly 211/326/442 verifier steps",
+      "relationship": "Optimal constant step counts for WOTS+C parameter choices. This result is the information content of the varying WOTS+ step count as a timing observable, with exact fibers."
+    },
+    {
+      "reference": "post-quantum-signatures closed PR #1090: SUF-CMA under bounded key leakage in leanVM's random-permutation game: publishing l bits of the key pair costs at most l bits, for every scheme (formal)",
+      "relationship": "Generic key-leakage security bound. Here the leakage is a concrete deterministic observable (total chain steps) and the theorem identifies its exact fiber partition of checksum values."
+    },
+    {
+      "reference": "post-quantum-signatures closed PR #614: Pinned EthLib Wots.findFirst fiber and Wots.chain split: leanXMSS 106+68=174, leanSPHINCS 128+64=192 chain steps, 0 wasted",
+      "relationship": "Pinned implementation chain-split counts at fixed parameters. This result is a general radix/length law over all digit vectors characterizing timing equality iff checksum blocks agree."
+    }
+  ],
+  "research_direction": "Exact WOTS+ total-step timing leakage: signing and verification step counts reveal precisely the checksum block floor(C/w)",
+  "provenance": {
+    "mode": "discovery",
+    "discovery_basis": "Brute force in Python: for w in {2,3,4,16} and l1 in {1,2,3,5,32,48,64}, every checksum pair C1,C2<=l1*(w-1) verified C-digitsum_w(C)=(w-1)*sum floor(C/w^k) and equality of step counts iff floor(C1/w)=floor(C2/w); exhaustive digit vectors for (w,l1,l2) in {(2,3,2),(3,3,2),(4,2,2),(16,4,2)} (65536 vectors in the last) verified sign+verify=(l1+l2)*(w-1) and the vsteps formula. Formalized in core Lean via digit-sum/floor-sum identity C-ds=(w-1)*g(C), strict monotonicity of q+g(q) in the block index q=floor(C/w), and chain-sum bookkeeping.",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.205",
+        "title": "FIPS 205: Stateless Hash-Based Digital Signature Standard",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "Defines SLH-DSA with WOTS+ one-time keys (w=16, len1/len2 checksum digits) instantiated in the claim at n=16/24/32.",
+        "priority_evidence": "FIPS 205 specifies WOTS+ signing/verification chain iteration counts implicitly through digit values but states no timing-leakage characterization or fiber law."
+      },
+      {
+        "reference": "https://www.rfc-editor.org/rfc/rfc8391",
+        "title": "RFC 8391: XMSS: eXtended Merkle Signature Scheme",
+        "authors": [
+          "Andreas Huelsing",
+          "Denis Butin",
+          "Stefan-Lukas Gazdag",
+          "Joost Rijneveld",
+          "Aziz Mohaisen"
+        ],
+        "relationship": "Defines XMSS over WOTS+ one-time keys, the n=32, w=16, l1=64, l2=3 instance in the claim.",
+        "priority_evidence": "RFC 8391 specifies WOTS+ chain signing and checksum digits but no total-step timing leakage analysis."
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/wots-plus-verification-timing-leakage-law.json",
+    "reproduce": "pnp check research/submissions/wots-plus-verification-timing-leakage-law.json --lean under Policy v7; locally the artifact source compiles with Lean 4.36.0 --trust=0 -DwarningAsError=true taskset -c 0 in about 2s, zero sorry, axioms exactly propext/Classical.choice/Quot.sound, imports []. Python brute force over all checksum pairs at w in {2,3,4,16} and exhaustive small digit vectors confirms the constant sign+verify total, the step formula, and the floor(C/w) fiber iff."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7fC7Ff50Eed40d1Ad72Bd8CEC573cdF77281c371",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: exact WOTS+ timing-leakage fiber law, Python brute-force discovery, core-Lean formalization, and duplicate check against all track PRs and the research tree."
+  },
+  "limitations": "Total step count only: per-chain timing, cache/memory access patterns, power/EM leakage, and early-abort position are out of scope and can leak strictly more (per-chain completion times reveal individual digits). Each hash-chain iteration is modeled as one unit step; tweak/address computation, L-tree and authentication-path hashing (constant per signature), and digest computation are not counted, so the leak characterized is exactly the digit-dependent part. The fiber law is over checksum values reachable from digit vectors; it does not by itself give an attack, a forgery, or a security reduction, and padding cost is stated as a step bound, not a constant-time implementation claim."
+}

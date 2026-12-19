@@ -1,0 +1,42 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "leanSPHINCS hash-input framing is injective and domain separated: framedMessage, keyDerivationInput and the PRF_msg input (framedMessage, keyDerivationInput)",
+  "claim": "Over the pinned leanVM@b813e679 Statement.LeanSphincs definitions: framedMessage m is exactly 45 bytes, its first 13 bytes are 0x00, 11 and the leanSPHINCS seedTag, and dropping them recovers the 32 message bytes, so framedMessage is injective and a byte string is a framed message iff it has length 45 and that 13 byte prefix. keyDerivationInput sk d is exactly 44 bytes headed by the 11 byte seedTag, bytes 11 to 42 are the secret seed and the last byte is the domain, so it is injective in the pair (sk, d), a byte string is a key derivation input iff it has length 44 and the seedTag prefix, and the domain 0 input deriving PK.seed never equals the domain 1 input deriving SK.prf. The exact input prfMessage hashes, LE32(SK.prf) concatenated with LE16(opt_rand) concatenated with framedMessage m, is 93 bytes with the framed message as its last 45 bytes. The three families are pairwise disjoint: no framed message is a key derivation input and no PRF_msg input is either, so these hash inputs cannot be confused across domains.",
+  "novelty": "Checked 2026-12-14 against bricks.json generated 2026-12-13 (1970 bricks, 483 post-quantum-signatures), the 600 newest open and closed PRs (newest #1242), and the canonical research tree (1143 entries): framedMessage, contextString, keyDerivationInput and prfMessage each have zero mentions in credited bricks and in those PRs. Credited leanSPHINCS results characterize the WOTS+C decoder, H_msg digest parsing and whole signer or verifier equivalence, never the injectivity, exact characterization or cross-domain disjointness of these hash-input framings.",
+  "prior_art": [
+    {
+      "reference": "Author's credited WOTS+C decoder pr-1078 and H_msg parsing pr-1128 on this track, and credited leanSPHINCS signer and verifier equivalence results",
+      "relationship": "Those results parse the encoding digest and the message digest and prove whole-scheme equivalence with hash inputs as black boxes; none states that framedMessage or keyDerivationInput is injective, characterizes their images, separates the PK.seed and SK.prf derivation domains, or shows the PRF_msg input family disjoint from both."
+    }
+  ],
+  "research_direction": "leanSPHINCS hash-input framing injectivity, image characterization and domain separation over pinned Statement.LeanSphincs definitions",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/tree/b813e679/formal/Statement",
+        "title": "leanVM Statement formalization at b813e679",
+        "relationship": "Pinned source of every definition in the statement; LeanSphincs.lean defines seedTag, contextString, framedMessage, keyDerivationInput and prfMessage, and HashSignatures.lean defines Message, Digest, HashOutput and littleEndianBytes.",
+        "priority_evidence": "LeanSphincs.lean defines framedMessage as the pure SLH-DSA framing hashed only by PRF_msg and keyDerivationInput as leanSPHINCS, SK.seed, domain with domain 0 for PK.seed and 1 for SK.prf in expandKey, with no theorem about either in the file. No credited brick or recent PR mentions framedMessage, contextString, keyDerivationInput or prfMessage.",
+        "authors": [
+          "leanEthereum contributors"
+        ]
+      }
+    ],
+    "discovery_basis": "Extracted 167 definition names from the pinned LeanSphincs, LeanXmss and HashSignatures files and checked mentions against all 483 credited post-quantum-signatures bricks, the 600 newest open and closed PRs, and canonical tree filenames; 21 names had zero mentions, including framedMessage, contextString, keyDerivationInput and prfMessage, which together form the scheme's non-addressed hash-input framing layer."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/sphincs-hash-input-framing.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/sphincs-hash-input-framing.json --lean, or comment Open-Mathematics-Check on the PR for the hosted 6-checker preflight."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x0ba253bf816310c5c5b633f38a59dfb6469b1cd4",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the target from the credited and open-PR maps, wrote the Lean proof (framing lengths, prefix and suffix recovery, injectivity, iff image characterizations, domain 0 versus 1 separation, PRF_msg input length and cross-family disjointness), and verified the identical proof script compiles over a generic replica locally. No credited dependency is reused."
+  },
+  "limitations": "This characterizes the pinned hash-input framings only: it does not prove anything about Keccak collision resistance, signer or verifier correctness, or forgery resistance, and the PRF_msg input is stated as the exact byte string prfMessage hashes rather than through the monadic hash call itself."
+}

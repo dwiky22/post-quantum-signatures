@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact fiber of the pinned EthLib Merkle multiproof verifier: cut iff, dichotomy, dead tails, ancestor shadow, duplicate-dead census (0 hypotheses)",
+  "claim": "Contribution.multiproof_verify_exact_fiber, over the pinned EthLib@7e6e4b91 EthLib.Cryptography.Merkle.Multiproof verifier (the auth-path opening verifier used by XMSS/FORS-style hash-based signatures), at m = Id for every pure hash, every height, and every opened/values/helperValues input with 0 hypotheses. With the single new definition CutKeys (a key set cuts a node iff it holds the node or cuts both children): (1) exact cut iff: rebuild.go succeeds iff the given keys cut the node, and verify succeeds iff the zip-truncated opened keys plus zip-truncated helper keys cut the root; success depends only on the set of keys, never on values, order, duplicates, or stray keys. (2) Exact dichotomy: when values and helperValues are long enough, verify succeeds iff some opened node is covered by the root. (3) Dead tails: values/helperValues past the opened/helper lists are dropped by zip and cannot change success. (4) Empty opened list and empty rebuild are none. (5) Root/ancestor shadow: keys strictly above the root never determine it; a single ancestor generates no helpers and verifies to none. (6) Duplicate-dead: repeating a node changes nothing; duplicate leaves do not substitute for the missing sibling. (7) h = 0 census: no helpers exist and success holds iff the root leaf survives opened.zip values. This is the complete some/none input taxonomy of the pinned verifier: exactly which opened/helper bytes a node accepts, which input positions are dead, and the first-failure precedence (zip truncation, then ancestor lookup, then left child before right child, opened entries before helper entries, first occurrence before duplicates).",
+  "novelty": "Upstream EthLib proves completeness in the well-formed regime (verify_isSome under equal lengths/nonempty/inside, verify_complete, verify_singleton). It does not characterize the verifier on arbitrary inputs. The new step is the bidirectional exact fiber: a cut iff for rebuild.go and verify with no length or coverage hypotheses, plus the exists-covered dichotomy, dead-tail, ancestor-shadow, duplicate-dead and h = 0 boundary census in one conjunction. Open multiproof work on this track counts union sizes/moments and ordered capacity; none states which inputs verify accepts. No theorem of another record is used.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Proofs/Merkle/Multiproof/Basic.lean",
+      "relationship": "Upstream completeness results (verify_isSome, verify_complete, verify_singleton) for well-formed equal-length inside inputs. This submission is the converse-complete taxonomy on arbitrary inputs; it does not restate or use those theorems."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1531",
+      "relationship": "Open PR on covers as ancestor partial order, helperBefore preorder, and climb reconstruction. It does not touch the verify/rebuild input fiber; no overlap in statement."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1544",
+      "relationship": "Open PR on XMSS multiproof union-size moments for distinct leaves. Counting helpers is a different question from which opened/helper inputs the verifier accepts; no theorem is used."
+    }
+  ],
+  "research_direction": "Merkle/hypertree geometry and proof-friendly verification for hash-based signatures: exact acceptance fiber of the pinned multiproof verifier.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Merkle",
+        "title": "EthLib Merkle tree and multiproof verifier (pinned)",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "The pinned definitions Position/covers/helpers/rebuild/verify are imported unchanged; the cut predicate, fiber characterization and proof are new.",
+        "priority_evidence": "Pinned EthLib commit 7e6e4b91 in the track Policy v7 predates this submission; upstream Basic.lean contains only the completeness direction."
+      }
+    ],
+    "discovery_basis": "Audited the pinned Multiproof.lean verifier and upstream Proofs/Merkle/Multiproof/Basic.lean, and scanned all open PR titles plus multiproof/rebuild/CutKeys body search on this track; the verify/rebuild input fiber is unoccupied. The cut predicate is the standard subtree-determination recursion; the exact fiber proof is this work."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/merkle-multiproof-verify-exact-fiber.json",
+    "reproduce": "Run the Policy v7 Lean 4.36.0 verifier on the artifact bundle (imports: EthLib.Cryptography.Merkle.Multiproof) and audit Contribution.multiproof_verify_exact_fiber; axioms are exactly propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x424f1e9f681E35E3CaC06595013C16edCe6CD360",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "AI-assisted formalization: cut predicate, exact-fiber proof and boundary census over the pinned EthLib multiproof verifier; no theorem of another record is used.",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    }
+  },
+  "limitations": "Stated at m = Id for pure hashes (the pinned oracle instantiation); the effectful-hash fiber, value correctness of a successful rebuild against the tree root, helper ordering/minimality, and hash-call counting are outside the theorem. No signature parameter set is proposed, so no (sig_bytes, verifier_hashes, eip7623_total_gas, signing_hashes, q_s) 5-tuple or FORS predicate applies; the result holds at every height and for every input length, which is exactly the acceptance boundary such tuples must respect."
+}

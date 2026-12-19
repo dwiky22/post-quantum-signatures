@@ -1,0 +1,36 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "OptimalOTS chain cuts: exact signature and verification budgets with heterogeneous caps and gaps in allowed work",
+  "claim": "For n chains of arbitrary lengths c_i, encode each cut by its remaining steps x_i. Let D=sum c_i and L(r) count vectors of sum r. For a finite work menu containing a valid t maximizing min(t,D-t), a single map sends allowed vectors to comparable rank-t vectors and identifies only comparable inputs. Thus Dag.numCuts incomparable cuts fit iff L(t) >= numCuts. For every positive M and budgets B,H, an incomparable code fits iff nonceBits+n*hashBits <= B and some allowed r has idxCost+r*blockCost(hashBits) <= H and L(r) >= M. Enumerating that layer and taking the first M entries attains the bound.",
+  "novelty": "The projection works simultaneously for all codebooks, even if work levels are missing on both sides of the midpoint. The budget converse selects a rank actually used by the code, so replacing mixed work by a single layer never increases worst-case work or signature size. No equal-length or profile-mass hypothesis is needed.",
+  "prior_art": [
+    {
+      "reference": "Classical symmetric chain decomposition of products of chains",
+      "relationship": "The proof builds the classical rectangle decomposition recursively in Lean and uses its chain labels for budget-preserving projection."
+    },
+    {
+      "reference": "post-quantum-signatures #881",
+      "relationship": "That conditional compression bound uses 42 chains and tier assumptions. This concerns incomparable encoding capacity rather than forgery weights."
+    }
+  ],
+  "research_direction": "III-E OptimalOTS incomparable cut capacity and hash budgets",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Derived the work-menu projection and exact budget test from the rectangle label min(head, remaining tail height), proving the chain invariant directly."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ots-mixed-cut-frontier.json",
+    "reproduce": "Replay Frontier.exactCuts in the pinned Lean 4.36 policy v7 checker."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xFb5f4cbA651E91BA0C856a12E2692fb1BD290Fa2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "AI-assisted theorem design, Lean proof and checker replay."
+  },
+  "limitations": "One hash word per chain plus nonce; counts index and chain hashes only. No root aggregation, efficient unranking, DAG realization or security claim."
+}

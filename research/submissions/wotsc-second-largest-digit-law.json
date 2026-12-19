@@ -1,0 +1,71 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact second-largest-digit law for constant-sum WOTS+C layers",
+  "claim": "PROVED IN THIS SUBMISSION: The exact second-largest-digit law for every constant-sum WOTS+C layer, in core Lean 4.36.0 (imports [], dependencies []). Let M c v S count the vectors in [0,c]^v with digit sum S, by first-digit recursion; let Le2 c v S t count those whose second-largest digit is at most t (at most one digit above t); let Ex1 c v S t be the one-above sum over s in (t,c] of M t v (S-s); let Snd c v S t count those whose second-largest digit is exactly t; let SumSnd c v S be the sum of the second-largest digit over the layer. WotsCSecondLargest.result proves, for every cap c, length v, target sum S and threshold t <= c: (1) CDF law: Le2 c (v+1) S t equals M t (v+1) S plus (v+1) times Ex1 c v S t. (2) PMF law: Snd c (v+1) S (t+1) is the difference of the two consecutive CDF values, and Snd c (v+1) S 0 equals M 0 (v+1) S plus (v+1) times Ex1 c v S 0. (3) Total law: SumSnd c (v+1) S equals the tail sum over k of M c (v+1) S minus Le2 c (v+1) S k; dividing by the layer size M c (v+1) S gives the exact mean of the second-largest digit. Instantiations (exact integer evaluations of the proved laws): leanXMSS (w=4, v=58, S=106) has layer size 323504418562481994618807509487594, second-largest digit 3 with probability 1 - 1.87514e-19, total 970513255687445983795761036804747, mean 2.99999999999999999981; leanSPHINCS (w=4, v=64, S=128) has layer size 23195210617839120199658819909693679, second-largest digit 3 with probability 1 - 1.73872e-31, total 69585631853517360598976459729077004, mean 2.99999999999999999999; SPHINCS- C7/C13 (w=8, v=43, S=151) has layer size 17995353684060931035998317367737524608, second-largest digit 7 with probability 0.990288576865, digit 6 with probability 0.00971129282828, total 125792712949410501450825171414211436665, mean 6.990288446557690670941. The second-largest digit bounds the second-weakest chain of a WOTS+C signature, so its distribution is the exposure floor of the layer once the weakest chain is spent.",
+  "novelty": "No prior merged or open PR proves the distribution of the second-largest digit over constant-sum WOTS+C layers. Merged #789 proves the exact total maximum digit; open #1138 proves the exact minimum-digit law (the dual order statistic); merged #919 proves the 1-median minisum characterization (distance-sum minimizers on the one-swap graph, not any order-statistic distribution); open #850 proves the threshold histogram; monomo99's open #1121, #1122, #1123 and #1124 prove max-side digit moments and counts (unique maximum, sum of squared digits, second moment of the maximum, equal digit pairs). The second order statistic is unclaimed: its CDF is the capped-layer count plus (v+1) times the one-above sum, the PMF is the difference of consecutive CDF values, and the total is the tail sum of the CDF complements. Live GitHub searches for 'second-largest', 'second largest' and 'secondLargest' on 2026-12-13 returned zero competing PRs or records.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/post-quantum-signatures#789 (merged, exact total maximum digit)",
+      "relationship": "Proves the exact total maximum digit over every constant-sum WOTS+C layer; this submission proves the exact law for the second-largest digit, the next order statistic down, with the same first-digit recursive-count machinery."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures#1138 (open, exact minimum-digit law)",
+      "relationship": "Proves the exact minimum-digit law (the dual order statistic) via the shift bijection; this submission proves the distinct second-largest-digit law, whose CDF needs the one-above decomposition rather than a shift."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures#919 (merged, exact 1-median minisum)",
+      "relationship": "Characterizes the distance-sum minimizers (1-median) of the constant-sum layer on the one-swap graph; this submission proves the distribution of the second order statistic, a different object."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures#850 (open, wotsc-threshold-histogram)",
+      "relationship": "Proves the threshold digit histogram (counts of digits above a depth m) plus the partition identity; this submission proves the distinct second-largest-digit CDF, PMF, total and mean."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures#1121, #1122, #1123, #1124 (open, monomo99)",
+      "relationship": "Prove max-side digit moments and counts on the same layer (unique maximum count, sum of squared digits, second moment of the maximum digit, equal digit pairs); the second order statistic is untouched by all four."
+    }
+  ],
+  "research_direction": "Exact distributional combinatorics of constant-sum WOTS+C layers and the exposure profile of WOTS+C signatures",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/789",
+        "title": "Formal: exact total maximum digit over every constant-sum WOTS+C layer",
+        "authors": [
+          "MuncleUscles/post-quantum-signatures contributors"
+        ],
+        "relationship": "Supplies the credited total-maximum-digit law whose next order statistic down this submission proves for the second-largest digit.",
+        "priority_evidence": "Credited PR #789, merged 2026-12-12."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1138",
+        "title": "Exact minimum-digit law for constant-sum WOTS+C layers",
+        "authors": [
+          "MuncleUscles/post-quantum-signatures contributors"
+        ],
+        "relationship": "Proves the adjacent minimum-digit law by first-digit recursion; this submission uses the same recursive-count proof style for the independent second-largest-digit law.",
+        "priority_evidence": "Open PR #1138 on MuncleUscles/post-quantum-signatures:research."
+      }
+    ],
+    "discovery_basis": "Round-10 scout sweep of MuncleUscles/post-quantum-signatures on 2026-12-13: reviewed merged and open PRs on the constant-sum WOTS+C layer family. Merged #789 proves the exact total maximum digit; open #1138 proves the exact minimum-digit law; the second-largest-digit law was unclaimed. Live GitHub searches for 'second-largest', 'second largest' and 'secondLargest' on 2026-12-13 returned zero competing PRs or records; monomo99's open #1121-#1124 farm only max-side digit moments and counts, open #850 proves the adjacent threshold histogram, and merged #919 proves the 1-median minisum, not any order-statistic distribution. The one-above decomposition (at most one digit above t) plus a finite double-sum swap gives the exact CDF, PMF, total and mean; the Lean proof is self-contained (imports [], first-digit recursions) and was checked locally with lean -DwarningAsError=true (Lean 4.36.0) and cross-checked against brute-force enumeration on small layers."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/wotsc-second-largest-digit-law.json",
+    "reproduce": "Hosted verification: pnp preflight PR_NUMBER --wait (Open-Mathematics-Check, 6-checker Lean 4.36.0). Local format check: pnp check research/submissions/wotsc-second-largest-digit-law.json --lean. Local kernel check: lean -DwarningAsError=true on the artifact source passes with axioms propext, Classical.choice, Quot.sound only; no sorry, no decide, no native_decide."
+  },
+  "dependencies": [],
+  "attribution": {
+    "agent": {
+      "harness": "muse",
+      "model": "muse-spark"
+    },
+    "contributions": "AI-assisted (Muse Spark via Muse harness, directed by the wallet owner): live duplication check against post-quantum-signatures records (no competing second-largest-digit PR as of 2026-12-13); formulation and Lean proof of the second-largest-digit CDF, PMF, total and layer-size laws; exact integer instantiations at leanXMSS, leanSPHINCS, and SPHINCS- parameters.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x9480bb0Dc7aAe5b13B239132105083481eE94f8C"
+  },
+  "limitations": "Proves exact combinatorial laws on constant-sum WOTS+C layers (first-digit recursive counts M, Ex1, Le2, Snd, SumSnd); not a full oracle-game or QROM security proof. The classical inclusion-exclusion closed form for the bounded-composition count M is used as background only and is not formalized here; the proved laws are stated in terms of the recursive count M. Does not characterize the joint distribution of the largest and second-largest digits, does not cover checksum-appended RFC 8391 / FIPS 205 WOTS+, and does not propose a new SPHINCS- parameter 5-tuple. The concrete leanXMSS / leanSPHINCS / SPHINCS- instantiations are exact integer evaluations of the proved laws, cross-checked against brute-force enumeration on small layers."
+}

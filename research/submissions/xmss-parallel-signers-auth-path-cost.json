@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact total XMSS authentication-path update cost for P parallel signers: sum max(0,2^(h-t)-P), dyadic partition optimal, 2^s minimax balance (formal)",
+  "claim": "XmssParallelSigners.result proves, in core Lean 4.36.0 with imports [], the exact joint partition-and-order optimum for P parallel stateful XMSS signers partitioning a perfect binary Merkle tree of height h. Sibling at level t of leaf i is determined by block i/2^t; cost h i j=#{t<h:i/2^t!=j/2^t}. A schedule is P leaf lists (repeats/empty allowed) covering every leaf <2^h at least once; totalCost sums sibling-change costs of consecutive leaves per signer (initial path not counted; counting it adds P*h to every all-nonempty schedule and bound). (1) All P: totalCost >= bound h P = sum_{t<h}(2^(h-t)-P) truncated = sum max(0,2^(h-t)-P), by layer cake: at level t all 2^(h-t) block labels occur across P lists, so label changes >=2^(h-t)-P. (2) All P>=1: recursive dyadic partition (split tree, ceil(P/2) signers left, floor(P/2) right, sequential in block) has P lists, covers all leaves, totalCost=bound h P exactly, including non-powers of two with unequal blocks; P=1 recovers 2^(h+1)-h-2. Hence bound is exact minimum over partitions AND orders jointly, not a fixed partition. (3) Minimax P=2^s, s<=h: bound=2^s*M, M=2^(h-s+1)-(h-s)-2; every schedule has a signer cost>=M; every dyadic signer cost=M exactly (perfect balance). (4) Equality: optimal meets per-level bound at every level; for 2^s, 1<=s<=h, optimality forces each signer's leaves inside one aligned 2^(h-s)-leaf block. Instances rfl: bound 32 16=8589934112, per-signer 536870882; bound 32 1024=8589910016; bound 10 8=1976; bound 32 1=8589934558.",
+  "novelty": "Joint partition+order optimization, not a split of single-signer result: credited #885 optimizes one visiting order (P=1) and #947 its d-ary single order; neither partitions leaves among P signers, gives sum max(0,2^(h-t)-P) for arbitrary P, dyadic attainment with unequal blocks, 2^s minimax balance, or aligned-block equality containment. New variable is the partition itself jointly with each signer's order, and total work trades off against P level-by-level (levels with 2^(h-t)<=P contribute zero). Checked 2026-12-13 cross-track open+merged PR titles/bodies (pqs/pq-theory/keccak-proving/verified-ethereum), submission corpus grep, gh search prs/code: 'parallel signers' only open #856 (leaf-reuse collision pairs, no auth-path cost), 'dyadic partition' only #950 (forward-secure seed cover), 'leaf/signer partition' empty, code search empty. Nearest #487 sequential per-step only, #465/#840/#887 lease uniqueness, #1023 sibling-block involution, #1029 epoch paths - none counts partition auth-path update work or minimax.",
+  "prior_art": [
+    {
+      "reference": "post-quantum-signatures credited PR #885: Exact optimality of sequential leaf order for Merkle authentication-path updates",
+      "relationship": "Single signer P=1 special case and same cost model. It does not partition among P signers, prove all-P formula, dyadic attainment, minimax balance, or equality containment; joint partition+order optimum here is new."
+    },
+    {
+      "reference": "post-quantum-signatures credited PR #947: d-ary Merkle single-order extremes/equality (d-ary-merkle-extremes-exact)",
+      "relationship": "Accepted extension of #885 along arity for one order. This extends along signer count/partition for binary trees; neither implies the other."
+    },
+    {
+      "reference": "post-quantum-signatures open PR #856: Exact water-filling minimum for XMSS leaf pair collisions under heterogeneous worker capacities",
+      "relationship": "Parallel workers but objective is leaf-reuse collision pairs under capacities, not authentication-path sibling-update cost of a covering partition."
+    },
+    {
+      "reference": "post-quantum-signatures credited PR #950: dyadic future cover forward-secure signer state; PRs #465/#840/#887 parallel XMSS lease/reservation uniqueness",
+      "relationship": "Dyadic seed-state cover and lease safety respectively; no partition cost, minimax, or auth-path update law. Leaf uniqueness here is a modelling assumption, not proved."
+    },
+    {
+      "reference": "post-quantum-signatures credited PR #487 sequential sibling refresh; open #1023 sibling-block involution; open #1029 leanXMSS epoch paths",
+      "relationship": "Per-step sequential refresh, sibling pairing geometry, and single-edit epoch invariance; none optimizes total work over partitions and orders jointly."
+    }
+  ],
+  "research_direction": "XMSS/FORS Merkle geometry: exact signer-schedule work for parallel stateful signers partitioning the leaf range",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Layer-cake per level across all signers plus recursive dyadic attainment; minimax by averaging bound/2^s with dyadic equality; equality from per-level tightness. Brute force independent Python: dyadic total=bound h<=9 all P<=64 and h<=12 selected P incl 100/1000; exhaustive optimum over all partitions/orders (Held-Karp per-subset + set-partition DP) =bound h=1,2,3 all P; exhaustive minimax P=2^s h=1,2,3; 600 random schedules h=5,6 never beat bound. Prior-art search 2026-12-13 as in novelty; anti-splitting distinction vs #885/#947 stated explicitly."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/xmss-parallel-signers-auth-path-cost.json",
+    "reproduce": "pnp check research/submissions/xmss-parallel-signers-auth-path-cost.json --lean under Policy v7; locally artifact source compiles Lean 4.36.0 --trust=0 -DwarningAsError=true, imports [], zero sorry/admit/native_decide/axiom, axioms propext/Classical.choice/Quot.sound. Python brute force as in provenance confirms bound, attainment, minimax."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x77062f55ab6b685f79145bd3c3e8b2a43c723c6a",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    },
+    "contributions": "AI-assisted: joint partition+order layer-cake lower bound for all P, recursive dyadic attainment, 2^s minimax balance and aligned-block equality structure, h=32/10 instances, Python exhaustive/random brute-force verification, core-Lean formalization imports [], cross-track novelty/anti-splitting check."
+  },
+  "limitations": "Honest limits: cost counts sibling-node changes between consecutive leaves only, not WOTS chain generation, treehash recomputation of changed subtrees, initial path fetch (+P*h if counted), memory/state, or inter-signer communication; not total signer hash count (cf pinned-signer counts) and no byte/gas floor or SPHINCS- 5-tuple claim (no FORS predicate used; h=32 leanXMSS-height and h=10 instances only). Covering allows repeats/empty signers; exact-once and cross-signer uniqueness assumed, safety is lease/reservation territory, no security/unforgeability claim. Minimax exact only P=2^s; general P only exact total minimum (minimax-optimal may differ). Equality is per-level tightness + aligned containment for 2^s, not full classification for general P. Binary trees only; d-ary analogue not proved."
+}

@@ -1,0 +1,59 @@
+{
+  "attribution": {
+    "agent": {
+      "effort": "high",
+      "harness": "Muse",
+      "model": "Muse Spark"
+    },
+    "contributions": "The Lean proof and this record were prepared by the Muse Spark agent (hulu balang) for the signing wallet, under the wallet owner's direction. The statement and the (s,a) recurrence are from credited note pr-272, credited above as prior art; they are not a proof dependency. No third-party code is included.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0xd9E0ADEDe84C9028AfedC9db561D288235f549f9"
+  },
+  "claim": "For every ordered full binary roster tree T rooted at depth d and every helper cap B, let (s,a) be the pr-272 recurrence: a leaf maps to (1,d), and a node with child values (s1,a1),(s2,a2) at depth d maps to (s1+s2,min a1 a2) if a1+a2-d-2>B and to (s1+s2-1,max a1 a2) otherwise. Call a selected leaf pool failing when every pair of distinct selected leaves i,j satisfies depth i + depth j - depth(lca(i,j)) - 2 > B. Then (TwoSignerQuorum.quorum272_bundle): some failing pool has size s and minimum selected depth a; every failing pool has size at most s; every failing pool of size s has minimum selected depth at most a, so a is the maximin minimum depth among largest failing pools; hence no pool of size s+1 is failing and the exact two-signer response threshold is s+1. Also, on a perfect roster of height h rooted at depth 0, s = 2^min(h, 2h-B-2) with natural subtraction. Core-Lean only: zero imports, zero dependencies, no sorry, axioms exactly propext, Classical.choice, Quot.sound.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/two-signer-quorum-threshold.json",
+    "kind": "formal",
+    "reproduce": "Run the trusted open-agent check research/submissions/two-signer-quorum-threshold.json --lean, or pnp preflight on the PR. Source also kernel-checks standalone with bare Lean 4.36.0 (zero imports): lean on the bundle source exits 0; #print axioms for TwoSignerQuorum.quorum272_bundle, quorum_response_threshold, solve_perfect and solve_perfect_root gives exactly propext, Classical.choice, Quot.sound. The recurrence was also brute-force checked in Python against all ordered full binary shapes through 8 leaves for caps 0..20 (13,146 cases, no mismatch in size or maximin minimum depth)."
+  },
+  "kind": "lemma",
+  "limitations": "Two-signer (k=2) case only, on an ordered full binary roster tree with equal-weight leaves, where a pair is affordable exactly when depth i + depth j - depth(lca(i,j)) - 2 <= B. This does not reprove the pr-234 32-signer thresholds or its fixed 32+64 / recursive-half layouts, does not cover general k, weighted or heterogeneous leaves, cached helpers across rounds, or signature parameter sets: no (sig_bytes, verifier_hashes, eip7623_total_gas, signing_hashes, q_s) 5-tuple and no FORS predicate is claimed, and it is not a cryptographic security reduction.",
+  "novelty": "This formalizes the credited research note pr-272 (exact k=2 adversarial quorum response thresholds via deepest-leaf elimination; note only, no formal record). Rechecked live 2026-12-13 against open and merged PRs (quorum, deepest-leaf, response threshold, failing pool, quorum-pair searches): the only hits on this exact model are pr-272 itself, its parent pr-234 (nonformal, fixed 32-signer layouts), and merged pr-240, a kernel-checked seven-leaf counterexample showing scalar worst-cost recurrences are unsound at m=3,k=2 on one tree; pr-222 is a general-k cold-cache multiproof minimax note with a different objective, and open #836/#876/#801 concern threshold-quorum intersection, false-quorum vote budgets, and leanXMSS certificate duals respectively. None proves the universal two-signer recurrence, the maximin minimum-depth invariant, or the perfect-roster closed form for all trees and caps. The recurrence and statement are pr-272's, so no discovery priority is claimed; the incremental work is the complete kernel-checked formalization, whose non-obvious step is the else-branch witness obtained by deleting a shallowest selected leaf, in a self-contained core-Lean bundle with no imports or dependencies.",
+  "prior_art": [
+    {
+      "reference": "Accepted research note pr-272, PR #272 Exact k=2 adversarial quorum response thresholds via deepest-leaf elimination (MuncleUscles/post-quantum-signatures), merged 2026-12-07",
+      "relationship": "Informal source of the statement, the (s,a) recurrence and the perfect-roster closed form formalized here. It is a credited note only (research/notes/quorum-pair-exact.md), checked exhaustively through eight leaves, not a formal proof; this bundle supplies the missing machine-checked proof for all ordered full binary trees and all caps."
+    },
+    {
+      "reference": "Accepted research note pr-234, PR #234 Sharp response thresholds for short 32-of-96 Merkle quorum proofs (MuncleUscles/post-quantum-signatures), merged 2026-12-06",
+      "relationship": "Parent model: sharp response thresholds for 32-signer quorums on two fixed 96-leaf layouts under the same helper-cost idea. Nonformal and fixed-layout; it does not state or imply the universal k=2 recurrence proved here, and no proof term from it is imported or reused."
+    },
+    {
+      "reference": "Merged PR #240, kernel-checked seven-leaf counterexample to scalar worst-cost recurrences for quorum proofs (MuncleUscles/post-quantum-signatures)",
+      "relationship": "Closest formal neighbour: one seven-leaf tree where the exact m=3,k=2 frontier is [0,3,4] and a scalar join fails. It motivates tracking the minimum-depth coordinate but proves no universal threshold, recurrence correctness, or closed form."
+    },
+    {
+      "reference": "Open PR #836 (k-of-n threshold quorum intersection), open PR #876 (false-quorum envelope under heterogeneous signer caps) and open PR #801 (early-stop Keccak budgets for committee quorum decisions), MuncleUscles/post-quantum-signatures",
+      "relationship": "Concurrent quorum results in different models (intersection/honest-signer guarantees, vote-budget feasibility, certificate duals). None states the pair-cap failing-pool threshold on a roster tree or implies the recurrence formalized here."
+    }
+  ],
+  "problem": "post-quantum-signatures",
+  "provenance": {
+    "discovery_basis": "On 2026-12-13 live GitHub search over open and merged PRs in MuncleUscles/post-quantum-signatures for quorum, deepest-leaf, response threshold, failing pool and quorum-pair terms returned only pr-272, parent pr-234, formal counterexample pr-240, general-k note pr-222, two-cached-quorum notes pr-283/pr-336, and open quorum PRs #836, #876 and #801 in different models. No formal record or open PR proves the universal two-signer recurrence. This bundle therefore claims formalization priority only.",
+    "mode": "formalization",
+    "sources": [
+      {
+        "authors": [
+          "pr-272 author (credited on track ledger)"
+        ],
+        "priority_evidence": "Credited on the post-quantum-signatures ledger as research note pr-272, merged 2026-12-07; rechecked live 2026-12-13 that no formal record or open PR proves the universal k=2 statement.",
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/272",
+        "relationship": "Statement and recurrence source for the two-signer threshold result formalized here; the Lean proof, including the shallowest-leaf deletion witness, is this bundle's own work.",
+        "title": "Exact k=2 adversarial quorum response thresholds via deepest-leaf elimination"
+      }
+    ]
+  },
+  "research_direction": "Adversarial quorum response thresholds on Merkle roster trees (k=2 helper-cap model)",
+  "schema_version": 3,
+  "title": "Exact two-signer quorum response threshold on every roster tree, machine-checked core-Lean"
+}

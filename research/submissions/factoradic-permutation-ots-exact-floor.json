@@ -1,0 +1,40 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Factoradic permutation OTS exact floor: 35 chains, 35! codewords, 595 verifier hashes, antichain",
+  "claim": "Exact size floor for the factoradic permutation one-time signature encoding, whose codewords are the permutations of {0,...,l-1} used as Winternitz chain digits (all digits distinct): the codewords are exactly the permutations of range l, enumerated without duplication with exact count l!; every codeword has length l, distinct digits below l, digit sum l(l-1)/2 and verifier chain work l(l-1)/2; the code is an antichain under pointwise order, so one revealed signature componentwise dominates no second codeword; 2^128 <= l! iff 35 <= l, so l=35 is the exact minimum chain count reaching 128-bit codebook size, with 35 signature hashes (560 bytes at n=16), digit sum and verifier work exactly 595, and the first 2^128 enumerated codewords pairwise distinct, giving a direct rank (factoradic) encoding of a 128-bit digest with no grinding or rejection. Signature 5-tuple in this OTS model: (560 bytes at n=16, 595 verifier hashes, EIP-7623 gas not modelled for the standalone OTS, 595 signer chain hashes, q_s=1 one-time); no FORS predicate applies. Anchored to the pinned OptimalOTS model constants: maxSignatureBits = 35*pkBits+1024, securityBits+1 = 128 and hashBits = 2*pkBits, so the 35-chain floor is stated against the pinned 128-bit security level and 5504-bit signature cap.",
+  "novelty": "New structure family: bricks queries for factoradic, Lehmer and distinct digits return zero matches on this track, no credited slug or open PR title (re-scanned 2026-12-15) covers permutation/distinct-digit chain codewords. Unlike WOTS+C constant-sum codes, digits are a permutation (all distinct), the codebook count is exactly factorial, and a 128-bit digest is encoded directly by rank among the first 2^128 codewords with no counter grinding; unlike checksum WOTS+, there are no checksum chains and verifier work is the exact constant 595 at the 128-bit floor.",
+  "prior_art": [
+    {
+      "reference": "Credited WOTS+C constant-sum codeword results on this ledger (e.g. constant-sum-count-and-sharp-completion, wotsc-constant-sum-exposure)",
+      "relationship": "Constant-sum digit vectors with repetitions allowed and grinding to the target sum; this result restricts to permutation digit vectors, proves the exact factorial count and 35-chain floor, and needs no grinding."
+    },
+    {
+      "reference": "Credited one-swap / swap-pair WOTS+C layer combinatorics (e.g. universal-swap-minimum, wots-c-one-swap-graph-diameter)",
+      "relationship": "Graph structure of the constant-sum layer under swaps; disjoint from the permutation codebook count, antichain and size floor proved here."
+    },
+    {
+      "reference": "OptimalOTS / WOTS+C parameter floors credited on this ledger (e.g. all-radix-signature-size-floors, pow2-radix-signature-size-floor)",
+      "relationship": "Radix-parameter signature size floors for existing encodings; the permutation encoding family and its factorial floor are not covered."
+    }
+  ],
+  "research_direction": "Hash-chain one-time signature encodings: exact codebook counts, antichain security combinatorics and signature/verifier size floors.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Scanned credited research-branch slugs, bricks index (factoradic/Lehmer/distinct digits: 0 matches) and open PR titles on 2026-12-14, re-scanned 2026-12-15; permutation chain encoding was unclaimed. Proved the enumeration, count, antichain and floor directly, anchored to pinned OptimalOTS.Model constants."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/factoradic-permutation-ots-exact-floor.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 and imports [OptimalOTS.Model]; exit code 0, zero compiler output, and #print axioms Contribution.result lists only propext, Classical.choice, Quot.sound. Or run pnp check research/submissions/factoradic-permutation-ots-exact-floor.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x5865a35F12D555d6C9857d8dA097FECE2384bE6E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the unclaimed target from the credited ledger, bricks index and open PR scan, stated the exact result, and wrote and locally verified the Lean proof."
+  },
+  "limitations": "Combinatorial encoding result only: it does not prove hash-function security, L-tree public-key compression, or a full EUF-CMA reduction; verifier work 595 hashes is higher than WOTS+C at comparable signature size, trading work for grinding-free direct rank encoding and 35-hash signatures. Gas and multi-time reuse are not modelled."
+}

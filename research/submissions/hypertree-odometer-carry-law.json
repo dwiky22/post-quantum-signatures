@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Hypertree signer odometer law: exact lifetime digit-change total sum_j (N/Q_j - 1) for mixed-radix layer capacities",
+  "claim": "For a mixed-radix signer index with layer capacities m j >= 2 (a hypertree whose layer j has m j leaves), place values Q j = prod_{i<j} m i and lifetime N = Q d signatures, the artifact proves three exact facts: (1) digit position j changes on the increment n -> n+1 iff Q j divides n+1 (the carry characterisation); (2) the total number of digit-position changes over all N-1 lifetime increments is exactly sum_{j<d} (N / Q j - 1); (3) no single increment changes more than d positions. This pins the exact total signer state-update work over a hypertree lifetime, versus the naive d positions per signature.",
+  "novelty": "Prior track work covers hypertree index geometry, layer-counter reconstruction and signer-state size, and WOTS+C layer combinatorics, but I found no credited or open result giving the exact lifetime total of digit-position changes (odometer carry work) for general mixed-radix layer capacities, nor the carry iff characterisation packaged with it. The counting argument (swap summation, count carries per position as multiples) is elementary but, to my search, unrecorded on this track.",
+  "prior_art": [
+    {
+      "reference": "Open PR #1295 Sequential SPHINCS hypertree index geometry: exact layer digits, distinct layer keypairs, capacity and wrap reuse",
+      "relationship": "Closest open work: it treats layer-digit geometry and capacity, not the lifetime total of digit changes or carry counting proved here."
+    },
+    {
+      "reference": "Open PR #879 XMSS hypertree crash recovery from the global signature index: exact layer-counter reconstruction",
+      "relationship": "Reconstructs layer counters from the global index; it does not count total digit changes over the lifetime."
+    },
+    {
+      "reference": "Credited xmss-hypertree-signer-state-law and xmss-minimum-persistent-signer-state-law",
+      "relationship": "Signer-state size laws; complementary to this update-work total, which measures how often state positions change, not how many bits are stored."
+    }
+  ],
+  "research_direction": "Exact signer state-update work accounting for hash-based hypertree signers (XMSS/SPHINCS- style mixed-radix indices).",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://en.wikipedia.org/wiki/Mixed_radix",
+        "title": "Mixed-radix odometer carry counting",
+        "authors": [
+          "Classical folklore"
+        ],
+        "priority_evidence": "Standard place-value counting: position j carries exactly on multiples of its place value.",
+        "relationship": "Source of the counting idea; the Lean formalisation, carry iff characterisation and lifetime total for general capacities are the contribution here."
+      }
+    ],
+    "discovery_basis": "Searched all 441 open PR titles and 671 credited submission slugs on MuncleUscles/post-quantum-signatures on 2026-12-14 for odometer/carry/lifetime-update terms; no match. The underlying counting is classical, so provenance is formalization, not discovery of new mathematics."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/hypertree-odometer-carry-law.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/hypertree-odometer-carry-law.json --lean. Locally verified with Lean 4.36.0 and pinned Mathlib: proof compiles, axioms exactly propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xc4fbda257e8c5098be9c816385e3a9a3da79f75d",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "I chose the target after dedup search, wrote the Lean formalisation and proof, and verified it locally with the pinned toolchain. AI assistance was used throughout."
+  },
+  "limitations": "This is an abstract mixed-radix counting law: it does not model a specific XMSS/SPHINCS- implementation, BDS traversal caching, or the hash cost of regenerating a subtree when a digit changes; it counts digit-position changes, which upper-bounds layer-state rewrites. It proves no security statement. The mathematics is classical; the contribution is the exact formalisation for hypertree signer accounting."
+}

@@ -1,0 +1,61 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Rerandomizable signatures: byte-level SUF-CMA is impossible, quotient SUF-CMA at no loss (formal)",
+  "claim": "Proves Rerand.result in Lean 4.36.0 (import Statement.HashSignatures; dependency pr-532) over leanVM@b813e679's random-permutation SUF-CMA game. Rerand.rrScheme A is the rerandomizable scheme over a base scheme A whose forgery is a request-response pair: signing returns (resp,false), a forgery is ((req,resp),tag), verification ignores the tag, and the winning condition is A's on the projected transcript (baseLog) — unforgeability modulo the rerandomization equivalence class. rerandomize flips the tag; naiveWin is the byte-level freshness witness that the tag differs from every transcript tag, hence the exact pair was never returned. (1) If A's key generation and signer make at most K and S permutation calls on every path and A is strongly unforgeable up to Qs signings, every adversary with q own calls and Qs signing requests wins the quotient game with probability at most (q+K+QsS+slack)*2^-bits: no loss factor. The quotient game and the reduction's one-key game share the same prelude after projecting the transcript and verification is identical, so the bound is the credited multi-key bound pr-532 at one key applied directly. (2) Rerandomization is an involution changing every forgery, and verification and quotient winning are exactly invariant under it. (3) Frontier: on an honest transcript (every tag false) every flipped forgery satisfies naiveWin deterministically — one signing query and one rerandomization break byte-level SUF-CMA — while its quotient winning is exactly A's winning on the projected transcript, so quotienting by the class is necessary and sufficient.",
+  "novelty": "First rerandomizable / equivalence-class signature result in the track. Collision searches 2026-12-14 over open+closed+merged PRs: rerandomizable, rerandom, structure-preserving, SPS-EQ, signcryption, transitive, homomorphic, deniable, message recovery, proxy re-sign and sequential aggregate return no hits. Nearest neighbours distinguished at statement level: blind signatures (open; unlinkability fibers and one-more capacity, combinatorial core with no SUF-CMA reduction; here the rerandomization class quotient and a no-loss bound), group signatures (open; anonymity and manager-opening accountability in core Lean; here no anonymity or opening, the class quotient in the pinned game), adaptor pre-signatures (merged; WOTS+C extraction versus malleability at the encoding layer; here scheme-level class quotient for every base scheme), leanSig SSZ aliasing (merged; non-canonical encodings break byte-level SUF-CMA and a canonical check restores it; here rerandomization is the intended feature with no canonical representative, so the quotient winning condition is the repair), sanitizable signatures (a sanitizer rewrites a designated mutable part; here anyone rerandomizes within the class and nothing about the signed request changes), designated confirmer signatures (confirmation authority; here no designated party), certificateless signatures (escrow split; here no authority split). The new content is the exact necessity-and-sufficiency frontier for the quotient winning condition in the pinned game, at no security loss.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures (credited pr-532, multi-key SUF-CMA)",
+      "relationship": "One-key game and bound; snapped dependency applied with the reduction projecting the transcript to the base component."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/SufCma.lean",
+      "relationship": "The SUF-CMA game, StronglyUnforgeable and query costs, used unchanged; the quotient is encoded in the scheme's winning condition."
+    }
+  ],
+  "research_direction": "Rerandomizable and equivalence-class signatures in the pinned random-permutation SUF-CMA game",
+  "provenance": {
+    "mode": "formalization",
+    "discovery_basis": "Prior-art search before writing on 2026-12-14: gh search over open+closed+merged PRs for rerandomizable, rerandom, structure-preserving, SPS-EQ, signcryption, transitive, homomorphic, deniable, message recovery, proxy re-sign, sequential aggregate, blind, group, linkable, ring, adaptor, malleable and aliasing, plus rejection-lessons check for prior merit rejections; neighbours blind, group, adaptor and aliasing read at statement level. The construction encodes the rerandomization class as a tag verification ignores and base freshness in the winning condition (baseLog projection) so the pinned one-key game states both the byte-level impossibility and the quotient bound unchanged. Limits: search covers this track's PRs at writing time; concurrent unmerged work under different terminology could exist.",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures (credited pr-532)",
+        "title": "Multi-key SUF-CMA from leanVM's one-key game (pr-532)",
+        "authors": [
+          "MuncleUscles contributors"
+        ],
+        "relationship": "Snapped dependency: multiScheme, keyLog, implWM, genKeys, gen1, liftL, qca lemmas and result, referenced directly in the main proof.",
+        "priority_evidence": "Credited record pr-532-d943fbe24b94-22d4e1c1d832 on the research branch."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/SufCma.lean",
+        "title": "leanVM formal statements (b813e679)",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The pinned SUF-CMA game the result is stated over.",
+        "priority_evidence": "Track policy pin leanEthereum/leanVM@b813e679."
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/rerandomizable-signatures-quotient-suf-cma.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/rerandomizable-signatures-quotient-suf-cma.json --lean."
+  },
+  "dependencies": [
+    {
+      "id": "pr-532-d943fbe24b94-22d4e1c1d832",
+      "use": "MultiKey.multiScheme, keyLog, implWM, genKeys, gen1, liftL, qca lemmas and result (multi-key bound at one key), referenced directly in the main proof",
+      "importance": "Provides the one-key game and bound the quotient reduction reduces to"
+    }
+  ],
+  "attribution": {
+    "wallet": "0x2161258CDde4065182C83A6e792b6e5841cCB7B5",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Defined the rerandomizable scheme and byte-level naiveWin in the pinned game, the transcript-projection coupling to the one-key game, the query-cost accounting, and the exact necessity-and-sufficiency frontier for the quotient winning condition. Written with AI assistance (Muse) under the contributor's direction."
+  },
+  "limitations": "The rerandomization class is modelled by a two-element tag verification ignores, the minimal nontrivial class; larger classes, rerandomization of the signed message within an equivalence class (full SPS-EQ), and unlinkability of rerandomized signatures are not covered. The byte-level break is stated as deterministic naiveWin satisfaction on an honest transcript together with exact verification invariance, not as a separate probability-one adversary, since base-scheme correctness is not a hypothesis. No concrete leanXMSS/leanSPHINCS instantiation or numeric bound is stated, since the base key-generation and signing costs K and S are hypotheses."
+}

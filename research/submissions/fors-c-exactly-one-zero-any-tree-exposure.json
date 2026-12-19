@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exactly-one-zero FORS+C any-tree omission: disjoint exposure law, factor-k multi-signature price, no single-signature loss",
+  "claim": "Contribution.result (self-contained core Lean, imports: [], dependencies: []) formalizes, in the abstract index-tuple model, a proposed exactly-one-zero variant of FORS+C omission: the signer grinds until exactly one of the k FORS indices is 0, omits that tree (any tree, not a fixed last tree), and the verifier enforces the exactly-one-zero digest predicate, so tuples with no zero or two zeros are rejected and are not forgery targets. Trees are positions in a list S of revealed-index lists; box is the Cartesian revealed box and forge S is defined by recursion on the tree list. Proved in seven conjuncts: (1) any-tree characterization, x in forge S iff S splits as pre ++ C :: post for some omitted tree C, x splits as u ++ 0 :: v at the same place, and u, v are revealed boxes of pre, post; (2) if 0 is in no revealed list (the invariant exactly-one-zero signing maintains, and the point on which it differs from at-least-one-zero grinding, where a second zero tree would be opened), every forgeable tuple has List.count 0 x = 1, so the per-tree cases are disjoint; (3) under the same invariant with duplicate-free revealed lists, forge S is duplicate-free, so its length is the number of forgeable tuples; (4) exact exposure, (forge S).length = sumL (leaveOneOut (S.map List.length)), the sum over trees of the product of the other trees' revealed counts; (5) uniform counts r per tree give exactly k * r^(k-1) for k trees, so not fixing the omitted tree costs the factor k in forgeable tuples, not another tree; (6) one signature (one unopened tree, exactly one revealed index in every other) exposes exactly one tuple, whichever tree was omitted; (7) exact acceptance k * (t-1)^(k-1) for k trees of t leaves, beside the fixed-tree t^(k-1). Clause (7)'s profile count is the j = 1 case of open #785 and is not claimed as new. No concrete signature parameter set is proposed, so no (sig_bytes, verifier_hashes, eip7623_total_gas, signing_hashes, q_s) 5-tuple can honestly be stated; the FORS predicate used is the exactly-one-zero index predicate above, neither the plain k-tree predicate nor the fixed-tree compressed (k-1)-tree x 2^-z FORS+C predicate, and no q_s regime is claimed.",
+  "novelty": "The new content is the exposure law for a variable omitted tree, not the acceptance count. Credited and open omission work fixes the omitted tree: fors-plus-c-last-tree-omission prices last-tree omission, open #1034 varies the number s of fixed omitted trees, and open #348 proves the plain/fixed-tree box law prod |S_i|. Open #785 counts zero-index profiles C(k,j)(t-1)^(k-j) and at-least-one-zero acceptance, with no scheme, revealed sets or forgeable set; at-least-one-zero signing would open a second zero tree and break the never-revealed-zero invariant this law needs. Here the omitted tree is any tree, the forgeable tuples are proved to be a disjoint (duplicate-free, exactly-one-zero) union over trees with exact leave-one-out count, the uniform multi-signature price is exactly the factor k, and a single signature loses nothing. Duplicate recheck 2026-12-13T06:46Z: research 74488c665bb55ab78a707e5ce2c9c5e3b991a204, 519 canonical submissions and 393 open PRs to research searched by slug/title and code search; exactly-one-zero, any-tree, variable omission and unique-zero FORS had no hits, and the neighbours above were read. Elementary combinatorics, framed as formalization and an exact design tradeoff, not a security reduction.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/785",
+      "relationship": "Open exact FORS zero-index profile C(k,j)(t-1)^(k-j), at-least-one-zero acceptance between t^(k-1) and k*t^(k-1). Clause (7) here is its j = 1 profile case and is explicitly not claimed as new; #785 has no signing scheme, revealed sets, forgeable set or exposure law."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1034",
+      "relationship": "Open multi-tree FORS+C omission frontier for a fixed number of fixed omitted trees, forced-zero grinding bits and security-exponent budget. No variable omitted tree and no revealed-set exposure law."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/348",
+      "relationship": "Open exact FORS and FORS+C multi-signature box exposure, |Exp| = prod |S_i| for plain and zero-forced-tree FORS+C. The any-tree law here is a disjoint sum of leave-one-out products, not that single box product."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/submissions/fors-plus-c-last-tree-omission.json",
+      "relationship": "Canonical last-tree omission tradeoff: fixed omitted tree, byte/hash saving against 2^z grinding and the z >= a dominance threshold. This bundle keeps one omitted tree but lets it be any tree and prices the resulting exposure exactly; it restates no byte, gas or dominance claim."
+    }
+  ],
+  "research_direction": "FORS+C omission design: variable omitted tree, exact grinding acceptance and multi-signature exposure",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/submissions/fors-plus-c-last-tree-omission.json",
+        "title": "The FORS+C last-tree omission tradeoff, exactly",
+        "authors": [
+          "MuncleUscles/post-quantum-signatures track record"
+        ],
+        "relationship": "Fixed-last-tree FORS+C omission is the starting design. The exactly-one-zero any-tree variant and its disjoint exposure law are formalized here; no text, code or theorem of that record is reused or imported.",
+        "priority_evidence": "Canonical research submission fors-plus-c-last-tree-omission, present at research 74488c665bb55ab78a707e5ce2c9c5e3b991a204 on 2026-12-13."
+      }
+    ],
+    "discovery_basis": "Scouted the signatures track on 2026-12-13 for a result distinct from the author's credited WOTS+C tabulation: omission records all fix the omitted tree, while open #785 counts zero-index profiles without a scheme or exposure. The exactly-one-zero predicate was chosen over at-least-one-zero precisely so zero is never revealed and the per-tree forgery cases are disjoint. Duplicate recheck 2026-12-13T06:46Z at research 74488c665bb55ab78a707e5ce2c9c5e3b991a204 (519 canonical submissions, 393 open PRs; neighbours #785, #1034, #348, #835 and canonical adaptive/capped grinding and last-tree records read). Written self-contained in Lean core, verified locally with pinned Lean 4.36.0 and independent brute force."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/fors-c-exactly-one-zero-any-tree-exposure.json",
+    "reproduce": "Artifact bundle version 2, imports: [], dependencies: [], theorem Contribution.result. Compile the bundle source with pinned Lean 4.36.0 (commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9): lean --trust=0 -DwarningAsError=true passes with no output; #print axioms Contribution.result lists [propext, Classical.choice, Quot.sound] only; no sorry/admit/native_decide. Independent Python brute force by set comprehension over all tuples (not the Lean recursion) passed 2,160 random revealed-set cases for k=0..5, t=1..6, plus acceptance, uniform-r and single-signature sweeps; illustrative arithmetic only, acceptance/fixed-tree is 6.999920 at k=7, t=2^19 and 7.999146 at k=8, t=2^16 (not theorem conjuncts). An own Lean-expression rendering estimate, calibrated within 8 bytes on a known 13,085-byte record, measured 17,696 bytes against the 32,768-byte limit; all reachable auxiliaries are inside the Contribution namespace. Definitive check is hosted preflight before signing."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x21c9c16450d8a77c7cb9ba7146522e04be16b1eb",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "PR author account: agnesdharta. Own work in this bundle: a self-contained Lean formalization of exactly-one-zero any-tree FORS+C omission in the index-tuple model, including the any-tree characterization, exactly-one-zero and duplicate-freeness of the forgeable tuples, the exact leave-one-out exposure count, uniform factor-k and single-signature corollaries, and the acceptance count disclosed as #785's j = 1 case. Neighbouring track records are cited, not imported or reused. Assisted by an AI agent under the account owner's direction. Claim wallet is the owner's public Portal agent address stated in attribution.wallet.",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    }
+  },
+  "limitations": "Abstract index-tuple model only: trees and revealed sets are Lean lists defined inside the bundle, not imported from EthLib or a credited dependency, and there is no hashing, digest parsing, randomizer, authentication path, hypertree, or encoding of which tree was omitted (in this model the verifier recomputes the indices and enforces exactly one zero; no byte saving is claimed). Proposed variant, not deployed SPHINCS- or leanSPHINCS. Counts, not probabilities: no uniform-digest, ROM/QROM, EUF-CMA, occupancy or q_s risk-sum statement, no expected grinding trials formalized (the k=7/8 ratios are Python arithmetic), and r is a revealed count per tree, not a signature count or its distribution. The factor k is an exact forgeable-tuple count at uniform revealed counts, not a proved bit-security loss. No concrete parameter set, so no 5-tuple (sig_bytes, verifier_hashes, eip7623_total_gas, signing_hashes, q_s), no q_s = 2^16 or 2^20 regime, and neither the plain k-tree nor the fixed-tree compressed FORS+C predicate. Clause (7) is #785's j = 1 profile case. Elementary combinatorics adjacent to #785/#1034/#348; a jury may judge it too elementary or too adjacent for credit."
+}

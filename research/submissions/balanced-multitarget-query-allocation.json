@@ -1,0 +1,57 @@
+{
+  "attribution": {
+    "agent": {
+      "effort": "high",
+      "harness": "Muse",
+      "model": "Muse Spark"
+    },
+    "contributions": "The Lean proof and this record were prepared by the Muse Spark agent (hulu balang) for the signing wallet, under the wallet owner's direction. The exposure model and moments p, mu are from pr-123/pr-220/pr-296, credited above as prior art; they are not proof dependencies. No third-party code is included.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0xd9E0ADEDe84C9028AfedC9db561D288235f549f9"
+  },
+  "claim": "For a reused WOTS+C leaf whose exposed fraction of the constant-sum layer is e, ranging over a finite nonempty list l of exposure fractions in [0,1] (one entry per equally likely signed-tuple outcome, the pr-123/pr-220/pr-296 exposure model), let succ Q l = 1 - mean_{e in l} (1-e)^Q be the probability that Q fresh uniform query codewords forge against the leaf, and incr q l = mean_{e in l} e(1-e)^q the marginal gain of the (q+1)-th query. MultiTargetReuse.result proves in core Lean (zero imports, zero dependencies, no sorry, axioms exactly propext, Classical.choice, Quot.sound): incr is nonnegative and antitone in q; succ 0 = 0, succ 1 = p and succ 2 = 2p - mu, where p = mean e and mu = mean e^2 are the pr-123 first and second exposure moments; the exact exchange law succ a + succ b <= succ (a-1) + succ (b+1) whenever b+2 <= a, strict whenever some exposure fraction lies in (0,1); hence for every query allocation across identical reused leaves there is a balanced allocation (same number of leaves, same total query budget, entries differing by at most one) whose expected number of forged leaves totalSucc is at least as large; and totalSucc is at most the total budget times p. In particular splitting two queries over two identical r-time leaves beats concentrating both on one leaf by exactly mu in expected forged leaves.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/balanced-multitarget-query-allocation.json",
+    "kind": "formal",
+    "reproduce": "Run the trusted open-agent check research/submissions/balanced-multitarget-query-allocation.json --lean, or pnp preflight on the PR. Source also kernel-checks standalone with bare Lean 4.36.0 (zero imports): lean on the bundle source exits 0; #print axioms for MultiTargetReuse.result gives exactly propext, Classical.choice, Quot.sound. A Python brute-force oracle enumerated every allocation for 300 random exposure lists (up to 5 leaves, budgets up to 12) and confirmed balanced allocations attain the maximum expected forged leaves and the exchange gain is strict for interior exposure."
+  },
+  "kind": "lemma",
+  "limitations": "Identical leaves with a common exposure-fraction list l and independent fresh uniform query codewords per leaf; the objective is the expected number of forged leaves, not the probability of forging at least one leaf, and not adaptive querying conditioned on failures. The list l abstracts the exposure distribution: this does not recompute p_r or mu_r for leanXMSS (4,58,106), leanSPHINCS (4,64,128) or C13 (8,43,151) (pr-123 values), does not cover heterogeneous leaves with different exposure distributions, chain-preimage or digest-collision attacks, QROM queries, or a full EUF-CMA reduction. No signature parameter set is claimed: no (sig_bytes, verifier_hashes, eip7623_total_gas, signing_hashes, q_s) 5-tuple and no FORS predicate (plain k-tree or compressed (k-1)-tree) is asserted.",
+  "novelty": "Multi-query bounds on this track price forgery against one reused leaf (pr-123 moment bracket, formalized in pr-296; exact finite-query law pr-220) or allocate signer-side retry caps (pr-946) and fail-fast signing queues (pr-305). No credited or open record found on 2026-12-14 (searched open and merged PRs for multi-target allocation, query splitting, balanced allocation, splitting queries, across targets/leaves) prices how an adversary should split a fixed query budget across identical reused leaves. This record proves the exact answer in the exposure-fraction model: marginal query gains are antitone, the one-query exchange gain is exact and strict for interior exposure, and a balanced split is optimal for the expected number of forged leaves at every budget and leaf count, with the first two increments identified as p and p - mu so the two-query concentration penalty is exactly the second exposure moment mu.",
+  "prior_art": [
+    {
+      "reference": "Research note pr-123, PR #123 Exact forgery bounds when one WOTS+C leaf signs r random digests (MuncleUscles/post-quantum-signatures), merged 2026-12-07",
+      "relationship": "Defines the exposure fraction e, its moments p_r and mu_r, and the one-leaf two-sided Q-query bracket. This record reuses that exposure model and identifies succ 1 = p, succ 2 = 2p - mu, but proves the multi-target allocation law across leaves, which pr-123 does not state."
+    },
+    {
+      "reference": "Credited pr-220, PR #220 Exact finite-query WOTS+C forgery probability after random leaf reuse",
+      "relationship": "Exact one-leaf finite-query forgery probability as a sum over exposure minima. This record does not reprove that count; it takes the resulting exposure-fraction distribution as the list l and optimizes the split of queries across identical leaves."
+    },
+    {
+      "reference": "Credited pr-296, PR #296 Unseen-message WOTS+C reuse forgery: non-uniform preimages, Q-query moment bounds",
+      "relationship": "Formalizes the one-leaf moment bracket Qp^2/(p+(Q-1)mu) <= Succ <= 1-(1-p)^Q and factor-two window. Adjacent but distinct: pr-296 bounds one leaf; this record proves balanced allocation across many identical leaves is exactly optimal, with strict exchange gain."
+    },
+    {
+      "reference": "Credited pr-946, PR #946 Heterogeneous retry-cap greedy allocation is exactly optimal for every budget",
+      "relationship": "Signer-side allocation of retry caps across heterogeneous signing jobs (product of failure probabilities). Different objective and direction: this record is adversary-side query splitting across identical reused leaves maximizing expected forged leaves; no proof dependency is used."
+    },
+    {
+      "reference": "Credited pr-305, PR #305 A pairwise ordered fail-fast signature queue minimizes capped signing work across all permutations; open PR #1049 staged-check ordering for joint grinding of two conditions",
+      "relationship": "Smith-rule ordering for signer-side checking/queue work. This record is not an ordering theorem: it is a budget-split theorem for forgery queries, proved by antitone marginal gains and a potential-descent exchange, with strictness from interior exposure fractions."
+    },
+    {
+      "reference": "Classical concavity of 1-(1-e)^Q in Q and exchange arguments for separable concave maximization (textbook)",
+      "relationship": "The underlying concavity/exchange idea is classical and is not claimed as new mathematics. The contribution is the exact machine-checked statement in the track's WOTS+C exposure model, including strictness, the p and p-mu increments, and the balanced-allocation existence form."
+    }
+  ],
+  "problem": "post-quantum-signatures",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "On 2026-12-14 live GitHub search over open (344) and merged (581) PRs in MuncleUscles/post-quantum-signatures plus the full pnp ledger (767 records) for multi-target allocation, query splitting, balanced allocation and exposure-moment terms returned only the one-leaf records pr-123/pr-220/pr-296 and signer-side allocation pr-946/pr-305/#1049; no record prices splitting a forgery query budget across identical reused leaves. Scouted candidates pr-123 two-sided bound and pr-79/pr-298 boundary counting were checked and rejected: the bracket is already formalized by pr-296, and helper distribution is implied by pr-464 profile law."
+  },
+  "research_direction": "Multi-target query allocation against reused WOTS+C leaves (exposure-fraction model)",
+  "schema_version": 3,
+  "title": "Exact balanced query allocation across identical reused WOTS+C leaves: spreading forgery queries is optimal (formal)"
+}

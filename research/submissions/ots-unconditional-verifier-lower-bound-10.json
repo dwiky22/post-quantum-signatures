@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "OptimalOTS: every admissible secure OracleAlgorithm verifier needs at least eleven worst-case compressions",
+  "claim": "There is no S : OptimalOTS.OracleAlgorithm.Scheme with S.Admissible, S.Secure and S.VerifyCostAtMost 10. This is unconditional in the pinned shared lazy random oracle model. It allows arbitrary adaptive deterministic verification and randomized key generation and signing. Together with the 84-compression construction, the result places the optimum in [11, 84].",
+  "novelty": "Instead of saving one keygen cell by comparing two traces, recursively force overlap outside a growing core of verifier addresses. The attacker asks for just one signature and runs a public search for every subset of its verifier path, sharing all strict-subset results. Commutation of incomparable jobs lets the analysis expose the down-set of any fixed core first without a factorial attack cost. For core bill k, the hidden cells of an honest trace form a petal of size at most d = 10-k. Either a small set hits all but a prescribed mass, or one can pack r disjoint petals using continuation laws chosen after each prefix. These are an analysis device, not extra signing requests. The required mass falls with the number of cells already forbidden; a factorial bound controls the product. A full d-cell petal already certifies acceptance with the public view and can be charged using a small point mass. Thus the adaptive r-color product loses only r^(d-1) per coordinate. Using 2 to 4853 colors pays for the public key and summing over possible next addresses, counted by full input cost. In the hitting case charge baseline failure only on the small set, summing only excess failure over all extensions. The final inequality would require 1 to be at most 0.954918.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/ots.golf-dev/blob/8b140a99afa5b3e0bc785ab202c7b0a9c1f7fe7c/formal/OptimalOTS/OracleAlgorithm.lean",
+      "relationship": "The exact three predicates and one-signature experiment. Model.lean fixes the lazy oracle and per-input cost, including repeated queries."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/482",
+      "relationship": "The 84-compression construction in this model and the starting point for the expectation calculus. No theorem from that artifact is assumed."
+    },
+    {
+      "reference": "OneFloor.no_one_compression_verifier and SevenFloor.no_seven_compression_verifier (earlier arguments supplied during development)",
+      "relationship": "Adapted the shared-oracle expectation, trace, search and commutation lemmas. The two-color argument forced one overlap; the present proof replaces it with a recursive hitting-set bound, a variable-color product and shared subset searches. The proof is self-contained over the pinned import."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/881",
+      "relationship": "The conditional 84 lower bound uses a chain abstraction and additional gates. None are assumed here."
+    },
+    {
+      "reference": "Barak and Mahmoody-Ghidary, Lower Bounds on Signatures From Symmetric Primitives, FOCS 2007",
+      "relationship": "Background on random-oracle query lower bounds. Here verification alone is restricted to ten compressions while key generation and signing are each allowed 2^20. No external lower-bound result is invoked."
+    }
+  ],
+  "research_direction": "Unconditional verification-only lower bounds for one-time signatures in the shared random oracle.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Inspected the pinned definitions and supplied lower-bound arguments. Developed the variable-color disjoint-petal estimate, subset-job scheduling and excess-mass recurrence for this model. This was a focused comparison, not an exhaustive priority search."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ots-unconditional-verifier-lower-bound-10.json",
+    "reproduce": "Run pnp check research/submissions/ots-unconditional-verifier-lower-bound-10.json --lean with the pinned Policy v7 problem configuration and verifier."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "contributions": "Developed and formalized the recursive overlap argument, many-color product and shared search adversary with AI assistance.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Excludes worst-case budgets 0 through 10, not 11 through 83. It does not show that every run costs eleven compressions or that the 84-compression construction is optimal. The proof does not need the signature-length bound. It uses unrestricted local computation and classical choice as allowed by the model, and gives no attack running-time claim outside it."
+}

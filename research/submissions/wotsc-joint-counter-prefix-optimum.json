@@ -1,0 +1,81 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Optimal six-byte joint fast path for three WOTS+C counters under a thirteen-byte ceiling",
+  "claim": "For three u32 WOTS+C counters, maximize probability of six-byte decoding among byte-prefix codes of lengths 6 and 13 covering all triples. K = 2^48 - 2^40 short values is sharp. Each unavailable six-byte prefix has at most 2^56 continuations. Rank (a,b,c) by C(s+2,3)+C(a+b+1,2)+a where s=a+b+c. Encode ranks below K as six big-endian bytes, otherwise use FF followed by the three original big-endian u32s. Reject long encodings of short triples. Lean proves the counting inequality, injectivity, initial coverage, exact boundary and mass optimality for arbitrary distinct rival rank lists satisfying the prefix capacity inequality and arbitrary natural masses decreasing weakly with total retries. With independent identical capped geometric retries, scale the masses to integers and extend by the sum law through sum 3*(2^32-1), then by zero. Every selected rank is inside the actual cube.",
+  "novelty": "The first byte doubles as a complete escape and leaves no marker overhead on the common path. The sharp prefix bound and optimal ordering hold simultaneously, including a partially filled boundary shell. Unlike three independent truncations, the codec lends unused retry space across layers without dropping any 32-bit tuple. The proof compares arbitrary competing short sets, not only other simplex cutoffs. For a wire revision it trades a one-byte worst-case increase for nearly six bytes saved on average under the specified model.",
+  "research_direction": "leanSPHINCS WOTS+C joint layer-counter serialization and finite retry distributions with bounded worst-case expansion.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e679/crates/lean_sphincs/src/scheme.rs",
+      "relationship": "Three separately serialized 32-bit counters are grouped here into a proposed joint field."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e679/crates/lean_sphincs/src/lib.rs",
+      "relationship": "Fixes LAYERS=3 and the 32-bit counter domain."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1043",
+      "relationship": "Optimizes one geometric counter within Rice codes. Here all triples must fit a hard 13-byte prefix limit and short coverage is optimized over arbitrary assignments."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/883",
+      "relationship": "Earlier work concerns digest aliases. This codec preserves each counter exactly and rejects alternate long encodings."
+    }
+  ],
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e679/crates/lean_sphincs/src/scheme.rs",
+        "title": "LeanSPHINCS serialization",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Three separately serialized 32-bit counters are grouped here into a proposed joint field.",
+        "priority_evidence": "Public pinned source or numbered GitHub PR predates this record."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e679/crates/lean_sphincs/src/lib.rs",
+        "title": "LeanSPHINCS parameters",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Fixes LAYERS=3 and the 32-bit counter domain.",
+        "priority_evidence": "Public pinned source or numbered GitHub PR predates this record."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1043",
+        "title": "Single-counter Rice optimum",
+        "authors": [
+          "ershanf60"
+        ],
+        "relationship": "Optimizes one geometric counter within Rice codes. Here all triples must fit a hard 13-byte prefix limit and short coverage is optimized over arbitrary assignments.",
+        "priority_evidence": "Public pinned source or numbered GitHub PR predates this record."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/883",
+        "title": "Finite-counter alias law",
+        "authors": [
+          "TJC-66"
+        ],
+        "relationship": "Earlier work concerns digest aliases. This codec preserves each counter exactly and rejects alternate long encodings.",
+        "priority_evidence": "Public pinned source or numbered GitHub PR predates this record."
+      }
+    ],
+    "discovery_basis": "Inspected the pinned layer serialization and constants, searched open and credited records for counter compression, joint counter, simplex and Rice encoding. Uses elementary stars and bars and prefix counting. Search not exhaustive."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/wotsc-joint-counter-prefix-optimum.json",
+    "reproduce": "Run pnp check with --lean. Joint.result proves unique ranks, coverage through the cutoff, the sharp capacity inequality and optimal short mass via sorting for arbitrary duplicate-free competitors."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xb8d8a2D3c37E6c30146bDcFa58E1a72D28A1bc77",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Codex derived the joint coding tradeoff, wrote the Lean proof, tested a reference codec and independently evaluated the shell mass sum."
+  },
+  "limitations": "Proposed versioned wire layout only. The algebraic theorem takes the prefix counting inequality and sum-dependent mass order as hypotheses. Byte parsing, Rust equivalence and numerical model estimates are outside Lean. No assertion of actual digest independence, total signature optimality, constant-time decoding or protocol adoption."
+}

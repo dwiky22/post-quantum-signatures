@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Epsilon-error salted few-time encodings in the two middle layers: exact comparable-pair price of exceeding Sperner capacity",
+  "claim": "EpsSalted.result machine-checks the epsilon-error capacity trade-off left open by the credited zero-error randomized few-time line, in the two middle layers of the Boolean lattice (codewords are subsets of a k-set of size r or r+1, k <= 2r+1, the two-position-chain case of hash-chain encodings). (a) Exact q-tolerant trade-off, formalised: for lower family A and upper family B, (r+1)(|A|+|B|) <= (r+1)C(k,r) + q(A,B), where q counts ordered comparable pairs A-subset-B; every codeword beyond Sperner capacity C(k,r) costs comparable pairs at this exact rate. (b) Sharpness: a full lower layer plus any upper family attains equality, q = (r+1)|B|. (c) Salted epsilon bound: a salted encoding chooses one of N deterministic codebooks by salt; if every ordered pair of distinct messages has at most E salts (forgery probability at most E/N) on which the revealed codeword lies below the target codeword, then N(r+1)M <= N(r+1)C(k,r) + (r+2)M(M-1)E for M messages. Exceeding capacity therefore forces a positive forgery budget, priced exactly by this inequality. (d) Zero-error corollary: E = 0 implies M <= C(k,r). The proof averages the potential (comparable pairs plus (r+1) times duplicate excess) over salts and applies the exact two-layer trade-off to the best salt. This is an encoding-layer capacity law; signature bytes, verifier hashes and gas are inherited from the underlying scheme and unchanged.",
+  "novelty": "The credited randomized few-time no-gain result is zero-error and support-level, and its limitations explicitly exclude encodings tolerating a small forgery probability and salted encodings; the credited below-certainty result covers forgery probability below 1 but gives no exact epsilon budget. The credited q-tolerant sharp bound is a written note, not Lean-checked, and states the deterministic trade-off without a randomized epsilon corollary. This bundle formalises the two-middle-layer q-tolerant trade-off with its equality case and derives the exact salted epsilon capacity inequality and zero-error corollary. Collision search on 2026-12-13 over 360 open PR titles found no epsilon/randomized-capacity contribution, and credited titles contain no epsilon budget law.",
+  "prior_art": [
+    {
+      "reference": "Accepted track contribution randomized-few-time-no-gain (zero-error randomized r-time capacity equals deterministic)",
+      "relationship": "Its limitations exclude small forgery probability and salted encodings; this bundle formalises the epsilon-error salted trade-off in the two middle layers."
+    },
+    {
+      "reference": "Accepted track contribution randomized-chain-encodings-below-certainty (forgery probability below 1 gains no capacity)",
+      "relationship": "Settles epsilon < 1 qualitatively; it gives no exact epsilon budget pricing messages beyond capacity, which part (c) supplies."
+    },
+    {
+      "reference": "Accepted track contribution q-tolerant-sharp-bound (written note: |F| <= C(n,n/2) + q(F)/(n/2+1))",
+      "relationship": "States the deterministic q-tolerant trade-off on paper without Lean checking; part (a) formalises the two-middle-layer case with equality case (b), and (c) is the randomized epsilon corollary."
+    },
+    {
+      "reference": "Accepted track contribution few-time-chain-encodings (deterministic cover-free families)",
+      "relationship": "Defines the deterministic few-time model whose two-position-chain, two-middle-layer case is priced here."
+    }
+  ],
+  "research_direction": "Exact epsilon-error capacity trade-off for salted few-time encodings beyond Sperner capacity",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures",
+        "title": "Randomized few-time hash-chain encodings gain nothing (zero-error)",
+        "authors": [
+          "track contributors"
+        ],
+        "relationship": "Credited zero-error result whose limitations exclude epsilon-error and salted encodings.",
+        "priority_evidence": "Credited merged contribution precedes this formalisation."
+      }
+    ],
+    "discovery_basis": "Gap stated in credited zero-error randomized few-time limitations (small forgery probability and salted encodings outside the theorem); credited q-tolerant sharp bound is an unformalised note. Collision search 2026-12-13 over open PR titles and credited titles found no epsilon capacity budget law."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/epsilon-salted-two-layer-tradeoff.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/epsilon-salted-two-layer-tradeoff.json (Mathlib imports listed in the artifact, no dependencies)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7b1EB8533B6a8a2FaE101a782C13984BD9cE4d75",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "The Lean statement, proofs and this record were prepared by an AI coding agent for the signing wallet. The two-middle-layer q-tolerant trade-off formalisation, equality case, salted epsilon averaging argument and zero-error corollary are the contribution here."
+  },
+  "limitations": "Two middle layers of the Boolean lattice only (two-position chains, codeword sizes r and r+1 with k <= 2r+1); longer chains and codewords outside the middle layers are not covered. The epsilon model is salted: one of N deterministic codebooks is chosen by salt and the forgery budget counts salts on which the revealed codeword lies below the target codeword; independently randomized per-message encodings are not modelled. The epsilon inequality is exact as stated but its constant (r+2) comes from duplicate-excess pricing and is not claimed tight; tightness is proved for the deterministic comparable-pair trade-off (full lower layer equality). Nothing is claimed about one-wayness, hash collisions, quantum attacks, or a full signature scheme; byte, gas and hash figures are inherited from the underlying encoding."
+}

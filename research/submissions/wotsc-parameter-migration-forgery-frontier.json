@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "WOTS+C parameter-migration forgery frontier: exact interval [L, v'c'], raising the target sum breaks issued signatures, lowering it is safe",
+  "research_direction": "Cross-parameter reuse safety for WOTS+C: exact forgery criterion when chain secrets survive a retune of radix, chain count, or target sum.",
+  "claim": "WotsCParameterMigration.result proves, in core Lean 4.36.0 with imports [] and no dependencies, the exact parameter-migration forgery frontier for WOTS+C. A signature under (cap c=w-1, v chains, target sum S) reveals chain nodes at heights d i (d i<=c, sum S). If the same chain secrets are later accepted under migrated parameters (cap c'=w'-1, v' chains, target sum S'), with old indices i<v keeping their secrets, new indices v<=i<v' known only at the public endpoint c', and indices i>=v' dropped, then in the explicitly stated ideal model (on an old chain exactly the heights e>=d i, by hashing forward, plus the endpoint e=c' are known; every other height needs a preimage) a forgeable migrated word exists iff L<=S'<=v'*c', where L=sum_{i<v'} low i, low i=min(d i,c') for i<v and low i=c' for i>=v. The feasible words are exactly the box low i<=e i<=c', and the bundle proves integer box sumsets are intervals (unit-bump reachability), giving both directions. Bundled corollaries: (a) same cap and chain count: forgeable iff S<=S'<=v*c, so raising the target sum retroactively breaks every issued signature while lowering it is safe against that signature; (b) lowering the radix forces every old chain revealed above the new cap (d i>c') to the endpoint e i=c' in any forgery; (c) adding chains forces each new chain to c' and L=(sum_{i<v} min(d i,c'))+(v'-v)*c', i.e. new chains consume exactly (v'-v)*c' of the sum budget; (d) deployed C13 instance (c=7,v=43,S=208): retuning S' to 220 is forgeable, 200 is not, and adding one chain (v'=44) makes S'=208 unforgeable and S'=215 forgeable. This is the exact criterion a profile retune (radix, chain count, or target sum) must check before reusing chain secrets across parameter sets, as in the leanXMSS/leanSPHINCS profile line.",
+  "novelty": "Re-swept 2026-12-14 immediately before building: 620 submission records on the research branch (slug sweep for migration/cross/reuse/leak/exposure/forge/parameter), the 100 most recent open PR titles, and GitHub PR search for migration/cross-parameter/cross-radix/retune. No credited or open result characterizes forgery across a parameter change: the only migration hits are unrelated verifier-trace/cache work (#738, #792) and #1275 is a parameterised FORS reconciliation, not cross-parameter forgery. Closest prior art all fix the parameters: leak-full-characterisation and unseen-reuse-forgery-bounds classify exposure/forgery of a second word in the same constant-sum layer; wots-reuse-gate proves fixed-parameter (w=8,l=43,S=208) two-time forgery at verifier level; wots-c-adaptor-forgeable-exact-count counts forgeable words at fixed cap and sum; open #1274 (mixed-radix compromise) varies caps within one layer for multi-signature compromise, not one signature reused under migrated (w,v,S). New here as one package: the exact interval [L, v'*c'] with endpoint-collapse minima min(d i,c'), the S-monotonicity dichotomy (raising S breaks, lowering is safe), radix-lowering endpoint forcing, and the added-chain budget identity, with a deployed-parameter instance. The proof is self-contained core Lean; no unverified computation is used as evidence.",
+  "prior_art": [
+    {
+      "reference": "post-quantum-signatures credited submission leak-full-characterisation (shared-vector leak empty exactly for equal encodings or boundary pair)",
+      "relationship": "Classifies accepted-but-unsigned words for two encodings in one fixed constant-sum layer. It does not vary cap, chain count, or target sum, and gives no interval criterion for a migrated parameter set; this bundle's endpoint-collapse minima min(d i,c') and added-chain budget have no analogue there."
+    },
+    {
+      "reference": "post-quantum-signatures credited submission wots-reuse-gate (verifier-level two-time forgery, SPHINCS- C13, w=8, l=43, target sum 208)",
+      "relationship": "Fixed deployed parameters and two signatures under the same parameters. This bundle instead takes one signature and characterizes forgery after (w,v,S) themselves change, including the deployed instance as a corollary."
+    },
+    {
+      "reference": "post-quantum-signatures credited submission unseen-reuse-forgery-bounds (unseen codeword exposure, Q-query moment bounds at fixed parameters)",
+      "relationship": "Bounds forgery probability/counts for reuse inside one layer. No parameter migration, no exact S'-interval, and no S-monotonicity dichotomy."
+    },
+    {
+      "reference": "post-quantum-signatures credited submission wots-c-adaptor-forgeable-exact-count (exact forgeable count from an adaptor pre-signature, fixed cap and sum)",
+      "relationship": "Counts forgeable words at fixed cap and fixed digit sum from shifted revelation. This bundle decides existence across changed cap/chain-count/sum; the box-interval lemma here is about the migrated box, not a count."
+    },
+    {
+      "reference": "post-quantum-signatures open PR #1274 wotsc-mixed-radix-compromise-bin-packing (unequal caps within one layer, multi-signature compromise number)",
+      "relationship": "Varies caps across chains inside a single layer and asks how many signatures compromise it. Different question: one signature, uniform old parameters, uniform new parameters, exact forgeability frontier in S'."
+    }
+  ],
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Prior-art re-sweep performed 2026-12-14 as described in novelty: research-branch tree (620 submission records) slug sweep, 100 most recent open PR titles, GitHub PR search for migration/cross-parameter/cross-radix/retune, and reading the closest credited records (leak-full-characterisation, wots-reuse-gate, unseen-reuse-forgery-bounds, wots-c-adaptor-forgeable-exact-count) plus open #1274. The frontier statement was derived from the box structure of known heights and formalized from scratch in core Lean; no external code or text was copied. Search limits: keyword-based; a result phrased without migration/reuse/parameter vocabulary could in principle be missed, and literature outside this track was not exhaustively searched."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/wotsc-parameter-migration-forgery-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/wotsc-parameter-migration-forgery-frontier.json --lean. Locally verified 2026-12-14 with Lean 4.36.0: the bundle source compiles standalone with imports [] (369 lines, no sorry) and #print axioms WotsCParameterMigration.result reports only propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x4caD7D126E258C6f8068638eED6802d738FB04E7",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Authored by an AI coding agent (Muse Spark, harness Muse) under human direction: duplicate re-sweep, statement derivation, Lean formalization, and local compilation/axiom checks were all performed by the agent in this session.",
+    "agent": {
+      "model": "muse-spark-1.3",
+      "harness": "muse"
+    }
+  },
+  "limitations": "Ideal-model result only: known heights are defined as hash-forward heights plus the public endpoint, so the converse (outside the box needs a preimage) is an assumption about the hash chains, not a ROM/QROM or EUF-CMA reduction, and no concrete hash function, grinding cost, probability, byte or gas floor is claimed. Chain indices are assumed to correspond across the migration (old chain i keeps its secret; new chains are endpoint-only); key-derivation changes that re-randomize chains, domain separation by parameter set, or fresh secrets are outside the model and would invalidate reuse. One revealed signature only; multiple signatures under mixed parameter sets, and the distribution of L over random layer words, are not treated. The C13 numbers instantiate the theorem at (c,v,S)=(7,43,208); they are not a claim that any deployed system currently reuses secrets across a retune."
+}

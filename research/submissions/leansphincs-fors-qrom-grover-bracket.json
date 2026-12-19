@@ -1,0 +1,90 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "leanSPHINCS FORS route in the QROM at the signature limit: Grover attack and (2q+1)^2 bound averaged over transcripts, within 1.6 bits of query count (formal)",
+  "claim": "ForsQrom.result (dependencies #552 and #859; #460's QromSearch model, #552's Grover attack and #551's View, Covered and exposure used by name) for leanSPHINCS as pinned in leanVM b813e67: 24 FORS trees of height 10, 26 index bits, signatureLimit N = 1,182,000,000. In the quantum random oracle model, averaged over the signing transcript at the signature limit, a forger who must hit an exposed FORS view succeeds with q oracle calls with probability at most (2q+1)^2 * 1.4726 * 2^-128, and Grover search over 2^256 fresh messages with 2k calls succeeds with probability at least (2k+1)^2 (1.4725 * 2^-128 - 2k(k+1)(1.201 * 2^-254 + 1.4726 * 2^-384)). So success 1/5 needs more than 3.39 * 10^18 = 2^61.56 calls, and 1.021 * 10^19 = 2^63.15 calls reach 0.2256: the quantum query cost of this route is pinned within 1.6 bits.\n\nModel. The message hash read through the deployed parse is a random oracle H onto views. The inputs are the N signed messages and a finite set M of fresh messages; H equals the transcript T on the signed messages and is uniform elsewhere. The adversary is any #460 adversary (pure states, steps that increase neither norms nor distances), may depend on T, and wins when the measured query input is fresh and its view is exposed by T (Covered: each leaf opened at that index by a returned signature, so the copied openings verify, #524).\n\nClauses. (a) For every N and T, with p = exposure T: success <= (2q+1)^2 p, and Grover over M succeeds with at least (2k+1)^2 (p - 2k(k+1)(p^2 + p/|M|)). (b) Averaged over the 2^(266 N) transcripts: at most (2q+1)^2 * 1.4726 * 2^-128, and below 1/5 for q <= 3.39 * 10^18. (c) For |M| >= 2^256, Grover's average is at least the bound above, and at least 0.2256 for k = 5.105 * 10^18. No other hypotheses.",
+  "novelty": "New here:\n1. A quantum attack on the pinned leanSPHINCS FORS route whose success is averaged over the signing transcript (clause (c)). #552 proves Grover for one fixed target density p; averaging its p^2 term needs the second moment of the exposure, which our #859 proved for a classical bound. No credited record gives a quantum lower bound for a FORS route.\n2. The two-sided bracket at the signature limit: reaching success 1/5 takes between 2^61.56 and 2^63.15 quantum calls. leanVM's LIMITATIONS.md says \"classical adversaries only, no quantum security\"; this is a matched quantum statement for one forgery route, not a QROM proof of the scheme.\n\nReused: #460's model and clause 1, #552's attack and clause 1, #551's model and first moment (clause (e)), #859's second moment. The upper half (b) is #475's clause (1) (the QROM bound over a random signing transcript for general FORS shapes) at leanSPHINCS's parameters, evaluated with #551 (e); it is proved again here from #460 in a few lines, not imported.",
+  "limitations": "The message hash is a random oracle onto views (#551 (a) shows that the parse of a uniform digest is uniform). Only the FORS-exposure route: inverting unopened leaves, WOTS+C and the hypertree are not covered, so (b) is not a QROM unforgeability bound for leanSPHINCS. Signing is non-adaptive: the N signed messages are fixed distinct inputs signed before the quantum queries. Pure states and #460's adversary class. The average is over uniform transcripts; for one transcript only clause (a) applies. Grover needs at least 2^256 fresh messages. The constants come from #551's bracket on the first moment and #859's upper bound on the second, so 0.2256 and 2^61.56 are not optimal. Pinned parameters only.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/LIMITATIONS.md",
+      "relationship": "Upstream's list of what leanVM's proofs do not cover; line 12: classical adversaries only, no quantum security. This record is a quantum statement for one forgery route of the pinned leanSPHINCS, both bounds."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/460",
+      "relationship": "using-system, credited: the QROM search model (QromSearch) and clause 1, the (2q+1)^2 p bound for a target density p. Used through #552; clause 1 gives the upper bounds here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/552",
+      "relationship": "misaka-eth, credited: Grover in #460's model and its lower bound (2k+1)^2 p (1 - 2k(k+1)(p + 1/M)) for one fixed density. Declared dependency; this record averages it over the transcript."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/551",
+      "relationship": "misaka-eth, credited: leanSPHINCS FORS through the deployed H_msg, the uniform parse and the first moment 1.4725-1.4726 * 2^-128 of the exposure at the signature limit. Used through #859."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/859",
+      "relationship": "Ours, credited: the second moment of the exposure (at most 1.201 * 2^-254) and a classical q-attempt lower bound. Declared dependency; the second moment is what makes the averaged Grover bound possible."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/475",
+      "relationship": "acastellana, credited: (2q+1)^2 times the exposure law for general FORS/FORS+C shapes over a random signing transcript, evaluated for SPHINCS- C7. Clause (b) here is its clause (1) at leanSPHINCS's parameters, proved again; it has no lower bound."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/524",
+      "relationship": "misaka-eth, credited: FORS recombination forgery on the pinned verifier. It is why an exposed view is a forgery; cited, not imported."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/603",
+      "relationship": "Lord-Bogdanoff, credited: a 2^63 quantum-query floor for nonce programming on the pinned leanSPHINCS verifier, another quantum statement on the scheme, about one oracle change rather than FORS exposure."
+    }
+  ],
+  "research_direction": "Exact quantum security of the deployed leanSPHINCS: matching QROM attacks and bounds for each forgery route at the signature limit",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/552",
+        "title": "Grover attains #460's QROM search bound",
+        "authors": [
+          "misaka-eth"
+        ],
+        "relationship": "Averages its fixed-density lower bound over leanSPHINCS signing transcripts.",
+        "priority_evidence": "Credited record pr-552-bb1acaab6432-9b4f0fe11a26, artifact fa9d673eed0413d65c2d8c2ddb50b64cd6cd7a99f7d0b15c6e85c9a72502683e."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/859",
+        "title": "leanSPHINCS FORS forgery over q messages is within 0.45 bits of the proved bound",
+        "authors": [
+          "pyggie"
+        ],
+        "relationship": "Its second moment of the exposure bounds the second-order term of the averaged Grover bound.",
+        "priority_evidence": "Credited record pr-859-d791f589c995-6fd9a01dd819, artifact 2995c6d11f035c4879268871a52fe30fc6bb067654a617bc1d7402fffe7bf1a9."
+      }
+    ],
+    "discovery_basis": "leanVM's LIMITATIONS.md lists quantum security as not covered, and #552's lower bound is quadratic in the target density, so its average over transcripts needs exactly the second moment proved in #859. The constants were computed in exact rational arithmetic before the Lean proof. Credited records and PR titles and bodies up to #1006 were searched on 2026-12-13 for QROM, Grover, quantum, FORS and leanSPHINCS."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leansphincs-fors-qrom-grover-bracket.json",
+    "reproduce": "Run pnp check research/submissions/leansphincs-fors-qrom-grover-bracket.json --lean on the pinned Policy v7 verifier. The selected theorem is ForsQrom.result; its parts are win_le, grover_ge, avg_up, tavg_up, tavg_lo, num_up and num_lo."
+  },
+  "dependencies": [
+    {
+      "id": "pr-552-bb1acaab6432-9b4f0fe11a26",
+      "use": "The statement is over #460's Amp, Adversary, nsq, avgSuccess and qBound and #552's groverU and groverStart. Clause 1 of GroverQrom.result gives the per-transcript Grover lower bound; clause 1 of #460's QromSearch.result the upper bound.",
+      "importance": "Essential: both bounds are about the same avgSuccess, for the attack and for every adversary."
+    },
+    {
+      "id": "pr-859-d791f589c995-6fd9a01dd819",
+      "use": "Its avg_sq_le (second moment at most 1.201 * 2^-254), avg_expo_ge and sum_expo_real, with #551's View, Covered, exposure and clause (e), give the moments of the exposure at the signature limit.",
+      "importance": "Essential: the averaged Grover bound needs the second moment."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xa61c1b753b6Fd9542790f8991fF8f8a93d56173b",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Model, statement, numerical checks and Lean proof made with Claude (Anthropic). The query model is using-system's #460, the attack misaka-eth's #552, the FORS model and first moment misaka-eth's #551."
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Cutting the WOTS+ checksum from three digits to two is a forgery at the FIPS 205 parameters: digit sum +256 keeps the truncated checksum and hashes forward",
+  "claim": "ChecksumTruncation.result, core-only, at the concrete FIPS 205 WOTS+ parameters w=16, len1=64 message digits, checksum sum(15-d_i) in 0..960 carried in len2=3 base-16 digits. Proved: (1) explicit forgery if len2 is cut to 2 -- the all-zero digit vector (checksum 960) and the digit vector with seventeen 15s and a 1 (digit sum 256, checksum 704) satisfy: every forged digit is at or above the signed digit, so every forged message-chain element is a forward hash of the signed element on the same chain, and 960 and 704 have identical first two base-16 digits (both congruent to 192 mod 256), so the two-digit truncated checksum chains are identical. One signature forges a second distinct digit vector. In general any digit-sum increase of exactly 256 with pointwise digit increase is invisible to a two-digit checksum. (2) Three digits are exactly enough: the three-digit encoding is injective on the attained checksum range 0..960 because 960 < 4096 = 16^3, and the boundary is exact: 16^2 = 256 <= 960 < 16^3, with the collision above attained by real digit vectors, not just abstract values. (3) Full-checksum incomparability: pointwise digit increase plus equal full checksum forces digit equality on all 64 chains -- the mechanism the truncation destroys. Saving one checksum chain (32 bytes at n=32) is therefore not a parameter tweak but a one-signature forgery.",
+  "novelty": "Credited checksum work proves mixed-radix checksum budgets and constant-sum WOTS+C layer laws; open work proves checksum encodings incomparable at the standard parameters. None exhibits the truncation attack: an explicit pair of digit vectors at w=16, len1=64 whose digit sums differ by exactly 256, making a two-digit checksum identical while every chain hashes forward, together with the exact 16^2 <= 960 < 16^3 boundary showing len2=3 is minimal for the attained range and full-checksum incomparability as the restored mechanism. No theorem of another record is used.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/978",
+      "relationship": "Credited WOTS chain overshoot period law: single-chain endpoint behaviour. This work is about the checksum digit count and a truncation forgery across all 64 chains. No theorem of #978 is used."
+    }
+  ],
+  "research_direction": "WOTS+ checksum parameter necessity: what one dropped checksum digit costs at the deployed FIPS 205 parameters, with an explicit forgery pair.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/978",
+        "title": "WOTS chain overshoot period law",
+        "authors": [
+          "Credited contributors"
+        ],
+        "relationship": "Hash-chain precedent; this work formalizes the checksum-truncation forgery and the exact len2 boundary at w=16, len1=64.",
+        "priority_evidence": "Credited contribution precedes this formalization."
+      }
+    ],
+    "discovery_basis": "Audited credited submission slugs and open PR titles for checksum, truncation and digit topics; mixed-radix checksum budgets and incomparability records are the nearest, and neither states the two-digit truncation forgery pair. WOTS+ checksum structure is standard (FIPS 205); the explicit +256 pair and exact boundary formalization are this work."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/wots-checksum-truncation-forgery-law.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 (core only, no imports) and audit ChecksumTruncation.result (axioms: propext, Quot.sound)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xCD9EF000DfB722CB541477c578F1E854F1d35a4E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Muse formalized the WOTS+ checksum truncation forgery law for halihalibt (core only, no imports); no theorem of another record is used."
+  },
+  "limitations": "Digit vectors are modeled as functions on 64 chains with digits bounded by 15; the message hash that produces the digit vector, address tweaks and bitmasks are outside the theorem, which isolates the checksum mechanism itself. The forgery is at digit-vector level: realizing the forged vector as a message digest is the usual second-preimage step, and the point proved here is that the truncated checksum adds no obstacle beyond it, whereas the full checksum makes the digit vectors incomparable. The FORS predicate / 5-tuple apparatus does not apply: this is a WOTS+ checksum law with no FORS trees in scope."
+}

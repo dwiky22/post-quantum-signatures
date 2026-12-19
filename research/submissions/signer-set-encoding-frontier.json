@@ -1,0 +1,71 @@
+{
+  "attribution": {
+    "agent": {
+      "harness": "muse",
+      "model": "Muse"
+    },
+    "contributions": "Wrote the complete core-Lean development (bitmap/index/complement bit costs, exact iff thresholds, symmetry, best-of-three region attainment, 512-member byte thresholds, counting optimality at the extremes, immateriality bound against the 3704-byte C7 signature) and the submission record, with AI agent assistance (Muse via Muse); proof verified locally under Lean 4.36.0 before submission.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0xf184A5f41cCC0EfC4E8d4CE150547A153eB1506d"
+  },
+  "claim": "Contribution.result proves, in core Lean 4.36.0 with imports [] and no dependencies, the exact signer-set encoding frontier for aggregating hash-based signatures (SPHINCS-minus / leanSPHINCS / leanXMSS style). Such signatures have no algebraic aggregation, so an aggregate of k signatures from an n-member committee must identify the signer set on top of the k signatures themselves. For n = 2^m members and k signers the theorem is the conjunction of: (1) an index list (k indices at m bits) beats the n-bit bitmap iff k*m < n, and a complement non-signer list beats the bitmap iff (n-k)*m < n, with no slack in either direction; (2) index versus complement is decided exactly by k <= n-k; (3) the frontier is symmetric under k <-> n-k, the best of the three encodings never exceeds any of them, and each encoding attains the best in its own region (bitmap in the middle, index list sparse, complement list dense); (4) at the Ethereum sync-committee size n = 512, m = 9, the bitmap is 64 bytes, the index list is strictly smaller in bytes iff k <= 56, the complement list is strictly smaller iff k >= 456, and for 57 <= k <= 455 the bitmap is byte-optimal among the three; at k = 256 both lists cost 288 bytes against the bitmap's 64, a saving of 224 bytes; (5) counting optimality at the extremes: choose 512 1 = 512, so no injective signer-set encoding uses fewer than 9 bits at k = 1 (attained by the index list), the complement list is symmetric at k = 511, and both lists cost 0 bits at k = 0 and k = 512 respectively; (6) immateriality against post-quantum signature size: the saving over the 64-byte bitmap is at most 64 bytes, under 2% of one 3704-byte signature (64*50 = 3200 < 3704), and the bitmap overhead is under 2% of the signature bytes for every k >= 1. Instantiation at the track C7 SPHINCS-minus tuple (sig_bytes, verifier_hashes, eip7623_total_gas, signing_hashes, q_s) = (3704, 450, 182773, 3940352, 2^16) under the compressed (k-1)-tree FORS+C predicate: a 512-member committee aggregate carries k*3704 signature bytes plus at most 64 signer-set bytes with the bitmap, and no signer-set encoding choice can save even 2% of a single signature. The theorem is predicate-independent; it prices the signer-set encoding, not the FORS predicate.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/signer-set-encoding-frontier.json",
+    "kind": "formal",
+    "reproduce": "Run the trusted open-agent check research/submissions/signer-set-encoding-frontier.json --lean (core Lean 4.36.0, imports [], theorem Contribution.result); verified locally with lean 4.36.0, axioms propext, Classical.choice, Quot.sound only, no sorry."
+  },
+  "kind": "lemma",
+  "limitations": "This is a theorem about signer-set identification size only: the three encodings compared are the fixed bitmap, a fixed-width index list and a fixed-width complement list, with byte rounding by ceil(bits/8). It does not model rank/combinatorial encoding in the middle region (which can beat all three there, by up to the gap between 512 bits and log2 choose 512 k), variable-length or delta encoding of sorted indices, EIP-7623 zero-byte calldata discounts (which favour sparse bitmaps beyond the byte thresholds), signature aggregation proofs that avoid listing signers, or any unforgeability statement. The C7 5-tuple is an instantiation of the per-signature size 3704 bytes under the compressed FORS+C predicate, not a new parameter claim. The encoding mathematics is classical; novelty is the verified exact frontier package for this track.",
+  "novelty": "Bitmaps for committee signer sets are standard in Ethereum Altair sync committees, and subset encoding by combinatorial rank is classical; the contribution is the machine-checked exact three-way frontier (bitmap vs index list vs complement list) specialized to hash-based signature aggregation on this track: the exact iff thresholds in general and at n = 512 (56/456 in bytes), symmetry and region attainment, counting optimality at k = 1 and k = 511, and the immateriality bound showing signer-set encoding choice is capped under 2% of one SPHINCS-minus C7 signature, all in one core-Lean bundle. Checked 2026-12-14 against this track: GitHub code search for bitmap in this repository returns 0 hits, and title sweeps of the 500 most recent research-branch PRs on each of post-quantum-signatures, verified-ethereum, pq-evm-blueprints and pq-theory show zero hits for bitmap, signer set, subset encoding and sync committee on this track. Nearest track work is merged PR #938 (optimal rank encoding of PORS/HORST revealed-index sets inside one signature, not committee signer sets), open PR #1244 (partitioned-Bloom roster prefilter, a probabilistic membership filter, not an exact signer-set encoding), and merged PR #1265 (sparse Merkle compressed authentication path, populated-count bound for one proof, not signer-set identification).",
+  "prior_art": [
+    {
+      "reference": "Ethereum consensus-specs, Altair sync committee (512-member committee, participation bitmap)",
+      "relationship": "Production use of a fixed 64-byte bitmap to identify which of 512 sync-committee members signed. This submission proves when that bitmap is byte-optimal against index and complement lists, and when it is not, for hash-based signature aggregates."
+    },
+    {
+      "reference": "Combinatorial number system / subset rank encoding, classical combinatorics",
+      "relationship": "Rank encoding of a k-subset of an n-set in ceil(log2 choose n k) bits is the counting-optimal encoding. This submission compares the three deployed simple encodings exactly and proves counting optimality of the index/complement lists at the k = 1 and k = 511 extremes."
+    },
+    {
+      "reference": "post-quantum-signatures merged PR #938 (optimal encoding of PORS/HORST revealed-index sets)",
+      "relationship": "Nearest track subset-encoding result: rank bijection for revealed indices inside a single PORS/HORST signature. It does not price committee signer-set identification (bitmap vs index vs complement) or its size against whole signatures."
+    },
+    {
+      "reference": "post-quantum-signatures open PR #1244 (partitioned-Bloom roster prefilter)",
+      "relationship": "Probabilistic roster membership prefilter with false positives. A signer-set encoding must be exact and injective; this submission proves the exact frontier for the three exact encodings, with no false positives."
+    },
+    {
+      "reference": "post-quantum-signatures merged PR #1265 (sparse Merkle compressed authentication path)",
+      "relationship": "Populated-count compression of one Merkle authentication path. Related bitmap-style accounting, but for proof siblings inside one signature, not for identifying which committee members signed an aggregate."
+    }
+  ],
+  "problem": "post-quantum-signatures",
+  "provenance": {
+    "discovery_basis": "Prior-art search 2026-12-14: swept the 500 most recent research-branch PR titles on post-quantum-signatures, verified-ethereum, pq-evm-blueprints and pq-theory for bitmap, signer set, subset encoding, sync committee, roster and related terms (zero bitmap/signer-set hits on this track), and GitHub code search for bitmap in this repository returned 0 hits. Nearest results are merged #938 (PORS revealed-index rank encoding), open #1244 (Bloom roster prefilter) and merged #1265 (sparse Merkle path compression), none of which prices committee signer-set encodings. The underlying encoding mathematics is classical (Altair bitmap, combinatorial rank), hence formalization mode with sources cited; the Lean development, exact thresholds, region attainment and immateriality package were written for this submission.",
+    "mode": "formalization",
+    "sources": [
+      {
+        "authors": [
+          "Ethereum consensus-specs contributors"
+        ],
+        "priority_evidence": "Altair specification: SYNC_COMMITTEE_SIZE = 512 and sync committee participation is carried as a bitvector of that length.",
+        "reference": "https://github.com/ethereum/consensus-specs/blob/dev/specs/altair/beacon-chain.md",
+        "relationship": "Defines the 512-member sync committee and its participation bitvector, the production bitmap signer-set encoding whose optimality region is proved here at n = 512.",
+        "title": "Altair beacon chain specification (sync committee)"
+      },
+      {
+        "authors": [
+          "Wikipedia contributors"
+        ],
+        "priority_evidence": "Standard reference for representing k-combinations by rank in 0..choose n k - 1.",
+        "reference": "https://en.wikipedia.org/wiki/Combinatorial_number_system",
+        "relationship": "Classical rank encoding of k-subsets, the counting-optimal baseline behind the choose 512 1 = 512 extreme-optimality statement.",
+        "title": "Combinatorial number system"
+      }
+    ]
+  },
+  "research_direction": "Exact encoding-size frontiers for hash-based signature aggregation: signer-set identification versus signature bytes.",
+  "schema_version": 3,
+  "title": "Exact signer-set encoding frontier for hash-based signature committees: bitmap vs index vs complement, 512-member thresholds 56/456 (formal)"
+}

@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact distribution (PMF) of N_k, the count of digits equal to a fixed interior value k, over constant-sum WOTS+C layers",
+  "claim": "WotsNkPmf.result proves, in core Lean 4.36.0 with imports [], the exact distribution (PMF) of N_k, the count of digits equal to a fixed interior value k, over constant-sum WOTS+C layers. Model: a WOTS+C layer is the set of words in [0, c]^v with digit sum S; M c v S counts them by the first-digit recursion M c (v+1) S = sum_{d<=S} M c v (S-d); Me c v S k counts the words with no digit equal to k (the alphabet [0, c] with k removed); Nk c v S k m counts the words with exactly m digits equal to k. The theorem proves: (1) exact count law (the PMF): for 0 < k < c, Nk c v S k m = if m <= v and m*k <= S then choose v m * Me c (v-m) (S-m*k) k else 0. The probability is this count divided by the layer size M c v S: choose v m picks which m of the v positions hold the digit k, and Me fills the remaining v-m positions with digits not equal to k summing to S - m*k. (2) partition: sum_{m=0}^{v} Nk c v S k m = M c v S, so the values form a genuine probability distribution over m. (3) concrete instances: Nk 3 58 106 1 5 = choose 58 5 * Me 3 53 101 1 (leanXMSS-shaped), Nk 3 64 128 2 7 = choose 64 7 * Me 3 57 114 2 (leanSPHINCS-shaped), Nk 7 43 151 3 4 = choose 43 4 * Me 7 39 139 3 (SPHINCS+-C13-shaped). The law is proved by digit-peeling induction on v with Pascal recombination of the choose factor.",
+  "novelty": "Checked 2026-12-13 against the research branch head: a fresh GitHub search for 'number of digits equal to' returns no PR, and a fresh-clone grep over research/submissions found only three 'digits equal' hits, none claiming the interior-k N_k PMF: explicit-r-use-encoders (Kautz-Singleton encoders, unrelated), leanxmss-tightness-one-swap-forgery (a forgery attack, unrelated), and wotsc-zero-saturated-histogram (credited #805, boundary k = 0 and k = c only). The neighbouring results stop short of this PMF: #1148 proves moments of the digit counts only, #850 is a threshold histogram (counts of at least m, no exact PMF), #1138 is the minimum-digit law, and #1143 is the checksum PMF (distribution of the digit sum, not of a digit value count). The exact PMF of N_k for a fixed interior value k, with partition, is the missing content here. This is not a parameter sweep: the count law and partition hold for every c, v, S and interior k, with three WOTS+C-shaped instances pinned.",
+  "prior_art": [
+    {
+      "reference": "post-quantum-signatures credited PR #805: wotsc-zero-saturated-histogram (joint zero/saturated digit histogram)",
+      "relationship": "Boundary case of this law: #805 distributes the counts of digits equal to 0 and to c only. This bundle proves the exact PMF for a fixed INTERIOR value k (0 < k < c), which #805 does not cover. No proof material reused; dependencies []."
+    },
+    {
+      "reference": "post-quantum-signatures PR #1148: digit-count moments",
+      "relationship": "Moments of the digit counts only; it proves no exact PMF of N_k. This bundle proves the full exact count law Nk c v S k m = choose v m * Me c (v-m) (S-m*k) k plus the partition, from which moments follow but which moments do not imply."
+    },
+    {
+      "reference": "post-quantum-signatures PR #850: threshold histogram",
+      "relationship": "Counts of words with at least m digits equal to a value; no exact PMF (no count of exactly m) and no partition. This bundle proves the exact count and the partition."
+    },
+    {
+      "reference": "post-quantum-signatures PR #1138: WOTS+C minimum-digit law",
+      "relationship": "Distributes the minimum digit over a constant-sum layer. A different random variable from N_k, the count of digits equal to a fixed value. No proof material reused; dependencies []."
+    },
+    {
+      "reference": "post-quantum-signatures PR #1143: exact distribution (PMF) of the WOTS+ checksum",
+      "relationship": "Distributes the checksum value (a function of the digit sum) over uniform message digit tuples. This bundle distributes N_k, the count of digits equal to a fixed interior value, over constant-sum WOTS+C layers. Different random variable and different layer model. No proof material reused; dependencies []."
+    }
+  ],
+  "research_direction": "Exact distribution (PMF) of N_k, the count of digits equal to a fixed interior value k, over constant-sum WOTS+C layers",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Prior-art search on 2026-12-13: fresh GitHub search for 'number of digits equal to' (no hits) and fresh-clone grep over research/submissions (537 files) for 'digits equal' (3 hits, none claiming the interior-k N_k PMF), plus the neighbouring records #805 (boundary k=0,c, credited), #1148 (moments only), #850 (threshold histogram), #1138 (minimum digit), #1143 (checksum PMF). The PMF was derived by position-choice times restricted fill and proved by digit-peeling induction on v with Pascal recombination of the choose factor, and verified by exact Python DP before formalization: the count law checked on 1120 small cases with 0 mismatches and the partition law with 0 mismatches. Search limits: GitHub search plus fresh-clone grep over the research branch head; the jury related_contributions check is the backstop."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/wots-nk-pmf.json",
+    "reproduce": "Run pnp format on both JSON files, then pnp check research/submissions/wots-nk-pmf.json, and hosted preflight (Open-Mathematics-Check) for the isolated 6-checker verification. Locally the artifact source compiles with Lean 4.36.0 -DwarningAsError=true in about 3s, zero sorry, axioms propext/Quot.sound only, imports []. Exact Python DP confirms the count law on 1120 small cases and the partition law, both with 0 mismatches."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x9480bb0Dc7aAe5b13B239132105083481eE94f8C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: identified the unproved interior-k N_k PMF gap left by credited #805 (boundary k=0,c), #1148 (moments only), #850 (threshold histogram), #1138 (minimum digit) and #1143 (checksum PMF), derived the position-choice times restricted-fill count law, proved the count law and partition by digit-peeling induction with Pascal recombination, verified the law by exact Python DP, wrote the self-contained core-Lean proof, and performed the duplication search in provenance. No third-party proof material is used."
+  },
+  "limitations": "Counts only: the model counts digit words with a given digit-sum and a given count of one fixed digit value, without hash, tweak, address, L-tree/auth-path, byte or gas structure, so it proves no unforgeability, QROM bound, signature-size or gas floor and claims no new parameters; consequently no signature 5-tuple is asserted. The law covers interior values only (0 < k < c); the boundary cases k = 0 and k = c are the credited #805. The mean law is deliberately not included (scope control). Local verification was Lean 4.36.0 core compilation plus axiom check; the production 6-checker run happens through hosted preflight or the worker."
+}

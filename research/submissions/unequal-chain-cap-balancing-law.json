@@ -1,0 +1,36 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact cap-balancing law for unequal Winternitz chains: balancing two caps gains exactly a window of the remaining chains, every layer weakly grows (formal)",
+  "claim": "For Winternitz chains with digit caps, let layerCount caps s be the number of digit words with digit sum s (recursion on the first chain). Contribution.result proves for all a <= c, all remaining cap lists rest and all integers s: (1) exact identity layerCount ((a+1)::c::rest) s = layerCount (a::(c+1)::rest) s + sum over k in [a+1,c] of layerCount rest (s-k); (2) hence moving one unit of cap from a longer chain (c+1) to a shorter one (a) at fixed total cap never shrinks any constant-sum layer; (3) the gain is strict whenever a < c and a+1 <= s <= c + sum rest; (4) equality holds iff the window [a+1,c] misses the support of the remaining chains entirely. So cap heterogeneity can only shrink every WOTS+C-style acceptance layer: at fixed total chain length, balanced caps are pointwise optimal, and the exact cost of imbalance is a sliding window of the other chains' layer counts. Additionally, for every n and every upstream WOTS+C encoding word w : Fin n → HashSig.WinternitzDigit (Statement.HashSignatures), HashSig.digitSum w ≤ n * (HashSig.chainLength - 1) and the constant-sum layer at digitSum w for n chains capped at chainLength - 1 is nonempty, anchoring the balancing law to the upstream leanXMSS/leanSPHINCS digit encoding.",
+  "novelty": "Credited and open layer results on this track characterize the shape of a fixed cap profile (log-concavity, symmetry, unimodality, layer totals and moments for uniform or arbitrary caps). None compares two cap profiles at fixed total cap. This is the exact profile-comparison law: a pointwise identity, not just an inequality, with sharp strictness and equality classification. Scanned all 459 open PR titles and 674 credited slugs (2026-12-14): no balancing/smoothing/equalization result.",
+  "prior_art": [
+    {
+      "reference": "unequal-chain-layer-logconcavity-unimodality (PR #1514, this track, claim submitted)",
+      "relationship": "Shape law for a fixed arbitrary cap list (log-concavity/symmetry/unimodality). This submission compares different cap lists at fixed total cap; neither implies the other."
+    },
+    {
+      "reference": "wots-exposure-majorization (credited submission on this track)",
+      "relationship": "Majorization-flavoured exposure bound for WOTS. No exact layer-count identity, no window gain formula, no equality classification for cap transfers."
+    }
+  ],
+  "research_direction": "Exact comparison laws between heterogeneous hash-chain parameterizations at fixed total chain length, for WOTS+C-style constant-sum acceptance design.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Scanned all 459 open PR titles and 674 credited slugs on post-quantum-signatures (2026-12-14); cap-balancing/smoothing identity absent. Identity found via generating-function difference (x^(a+1)-x^(c+1))/(1-x) window; proof written from scratch in Lean 4.36/Mathlib, verified locally with lake env lean against EthLib@7e6e4b91 Mathlib cache; axioms exactly propext/Classical.choice/Quot.sound. Restated 2026-12-15 after PR #1514 target-rule failure: root statement now also uses upstream Statement.HashSignatures HashSig.digitSum/WinternitzDigit/chainLength."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/unequal-chain-cap-balancing-law.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/unequal-chain-cap-balancing-law.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xc8653EA9Bd274EF2DBd4210E641d7fB1206AFB85",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Found the exact window-gain identity for cap transfers, proved it by two-chain expansion and window shifting of Finset sums, plus strictness range and equality classification from exact support/positivity of layer counts; verified locally (Lean 4.36.0, axioms exactly propext/Classical.choice/Quot.sound). AI-assisted formalization."
+  },
+  "limitations": "layerCount is defined by digit-sum recursion over the cap list; identification with an explicit Finset card of digit words is by that recursion, not a separately formalized bijection. The law compares profiles differing by one cap transfer between two chains; full optimality of the fully equal profile follows by iterating transfers but that iteration over arbitrary lists is not formalized here. Counting law only: no unforgeability claim for a concrete scheme."
+}

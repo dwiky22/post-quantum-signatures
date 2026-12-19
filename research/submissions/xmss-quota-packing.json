@@ -1,0 +1,69 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Prescribed XMSS signer loads admit contiguous ranges that reduce or preserve path changes at every level",
+  "claim": "Quota.result considers a height h perfect binary tree and any partition of its 2^h leaves into ordered nonempty signer lists, each leaf used once. A change at level t<h means successive leaves for that signer differ after division by 2^t. There is a permutation of the same loads whose consecutive ascending ranges have no more changes at any level. For every order q the packed count is B_t - A_t, where B_t = 2^(h-t) and A_t counts positive-index prefix sums divisible by 2^t, including the final endpoint. For natural weights the theorem attains the minimum weighted cost and maximum weighted endpoint reward in one order, with sum equal to the weighted block count. A separate total-preorder clause covers all monotone level preferences, including comparison by any fixed nonnegative real weights. For each packed order its exact excess over the unrestricted covering optimum for P signers is the sum of min(P,B_t) - A_t.",
+  "novelty": "Prescribed workloads can force a positive penalty even when the unrestricted optimum is known. Merge groups sharing a level block and charge one duplicate label per merge. Unmerged groups own whole blocks. Concatenating their signer lists preserves earlier aligned boundaries, so one order dominates the input simultaneously at all levels. This converts the search over leaf assignments and visits to a search over workload permutations. To maximize reward, credit each prefix total at its divisible levels and optimize over the last worker removed. This last recurrence is an application of the theorem.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1031",
+      "relationship": "Provides the unrestricted covering floor and dyadic attainment used for the premium comparison. The witness can change individual workloads."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1077",
+      "relationship": "The rejected equality classification analyzes saturation of the unrestricted bound. Here the construction applies to every exact allocation, including workloads that preclude saturation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/885",
+      "relationship": "Establishes sequential optimality with one worker. The new choice is how to order fixed worker loads."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/947",
+      "relationship": "Treats the single visiting order in d-ary trees and equality through level runs."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/705",
+      "relationship": "Optimizes static cache placement under signer caps using tree calls. Here quotas prescribe the number of leaves assigned to each signer."
+    },
+    {
+      "reference": "https://www.rfc-editor.org/rfc/rfc8391#section-4.1.9",
+      "relationship": "The sibling index at level t is floor(i/2^t) XOR 1. Change of the structural sibling is exactly change of this quotient."
+    },
+    {
+      "reference": "https://www.sciencedirect.com/science/article/pii/S0022000026000760",
+      "relationship": "Uniform fixed-charge transportation uses balanced components at one scale. The key here is compatibility across nested scales."
+    },
+    {
+      "reference": "https://v-lib-bura1.brunel.ac.uk/bitstream/2438/1676/1/revsubitted.pdf",
+      "relationship": "Tree data arrangement supplies the broader optimization setting. Each signer corresponds to a path in the guest graph."
+    }
+  ],
+  "research_direction": "Exact XMSS authentication-path maintenance with prescribed signer workloads",
+  "provenance": {
+    "mode": "extension",
+    "sources": [],
+    "discovery_basis": "Compared credited parallel and single-worker theorems with fixed reservations. Derived a nested group merge invariant, checked small schedules and contrasted independent and joint prefix optima. Reviewed the rejected equality claim and related transportation and tree-arrangement literature. The search was bounded."
+  },
+  "dependencies": [
+    {
+      "id": "pr-1031-1005f54f01bb-ae8fc7d0052f",
+      "use": "Apply both projections of XmssParallelSigners.result for the universal lower bound and an attaining unrestricted witness in the two directions of Quota.premium. Reuse the structural cost and distinct-label lemmas.",
+      "importance": "The unrestricted comparator permits repeated leaves and empty workers. The constrained optimum alone cannot determine the exact surcharge against this larger schedule class."
+    }
+  ],
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/xmss-quota-packing.json",
+    "reproduce": "Check Quota.result on Lean 4.36.0 with Policy v7 and the authenticated #1031 bundle. Inspect settle, advance, compress, packed, premium, optimum and weighted."
+  },
+  "attribution": {
+    "wallet": "0xAbfc1b8Bd5dd1a9C3383cf60c9388f35558B9BAD",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "Codex"
+    },
+    "contributions": "alaminvyn with Codex assistance derived and formalized the prescribed-load compression argument, endpoint accounting, optimization and excess-cost comparison."
+  },
+  "limitations": "Counts structural sibling replacements after each initial path. Excludes runtime, actual treehash work, memory, communication and security guarantees. Assumes the right to assign new leaf ranges before signing. A minimizing order may depend on prices. The permutation characterization gives no general polynomial-time bound. The generic preference result abstracts the real cost comparison. No concrete 27-signer numeral or DP implementation is part of the Lean statement."
+}

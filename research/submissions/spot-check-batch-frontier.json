@@ -1,0 +1,69 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact spot-check frontier for hash-based signature batches: one invalid signature makes the saving fraction equal the false-acceptance rate (formal)",
+  "claim": "Contribution.result proves, in core Lean 4.36.0 with imports [] and no dependencies, the exact frontier for spot-checking a batch of B hash-based signatures (SPHINCS-minus / leanSPHINCS / leanXMSS style, each costing H verifier hashes) by verifying a uniformly random s-subset. With t invalid signatures the accepting subsets are exactly the s-subsets avoiding all t invalid ones, counted by choose (B-t) s out of choose B s, and the theorem is the conjunction of: (1) the exact cross-multiplied ratio identity choose (B-t) s * falling B t = choose B s * falling (B-s) t; (2) the false-acceptance rate bound choose (B-t) s * B^t <= choose B s * (B-s)^t, i.e. rate at most ((B-s)/B)^t; (3) the one-invalid identity (B-s) * choose B s = B * choose (B-1) s, so against a single invalid signature the false-acceptance rate (B-s)/B equals exactly the unchecked fraction: the verifier-hash saving fraction is the error rate, with no slack in either direction; (4) hash accounting s*H + (B-s)*H = B*H; (5) 128-bit soundness against one invalid signature by spot-checking alone is impossible for B < 2^128 with s < B, namely choose B s < choose (B-1) s * 2^128; (6) checking everything (s = B) accepts nothing when t >= 1. Instantiation at the track C7 SPHINCS-minus tuple (sig_bytes, verifier_hashes, eip7623_total_gas, signing_hashes, q_s) = (3704, 450, 182773, 3940352, 2^16) under the compressed (k-1)-tree FORS+C predicate: checking half of a batch saves exactly half the 450-hash verifications and falsely accepts a batch containing one invalid signature with probability exactly 1/2; no spot-check schedule reaches 2^-128 one-invalid soundness at any batch size below 2^128 without checking every signature. The theorem is predicate-independent: it prices the verification schedule, not the FORS predicate.",
+  "novelty": "Random-subset (hypergeometric) sampling and batch-verification screening are classical (see prior art); the contribution is the machine-checked exact frontier specialized to hash-based signature batch verification on this track: the exact ratio identity for arbitrary t, the ((B-s)/B)^t rate bound, the sharp one-invalid identity showing saving fraction equals error rate exactly, and the 2^-128 impossibility corollary at every batch size below 2^128, all in one core-Lean bundle with a self-contained Pascal-rule choose and falling product. Checked 2026-12-13 against this track: zero hits for screening / random subset across open and merged PR titles; the only spot-check hit is merged PR #806 (randomized spot-check with deterministic fallback Keccak budgets for multi-epoch leanSPHINCS paths), which prices fallback audit work on paths, not the false-acceptance frontier of subset verification; nearest batch work is open PR #1033 (fresh-coefficient algebraic batch verification) and open PR #943 (invalid-claim stripping), neither of which bounds random-subset screening.",
+  "prior_art": [
+    {
+      "reference": "Bellare, Garay & Rabin, Fast batch verification for modular exponentiation and digital signatures, EUROCRYPT 1998",
+      "relationship": "Introduces batch verification and the weaker screening notion for signature batches. This submission formalizes the complementary random-subset screening schedule for hash-based signatures, where no algebraic batching identity is available, and proves its exact soundness frontier."
+    },
+    {
+      "reference": "Hypergeometric distribution (sampling without replacement), classical probability",
+      "relationship": "The accepting-subset count choose (B-t) s out of choose B s is the hypergeometric zero-success count. The classical formula is reused; the exact ratio identity, rate bound, one-invalid sharpness and 128-bit impossibility are proved in the bundle."
+    },
+    {
+      "reference": "post-quantum-signatures merged PR #806 (randomized spot-check and deterministic fallback Keccak budgets)",
+      "relationship": "Nearest track spot-check result: it prices expected Keccak work of spot-check plus deterministic fallback audits on multi-epoch leanSPHINCS paths. It does not state the false-acceptance rate of subset verification or the one-invalid saving-equals-error identity proved here."
+    },
+    {
+      "reference": "post-quantum-signatures open PR #1033 (fresh coefficients for batch verification)",
+      "relationship": "Algebraic batch verification with random coefficients, where invalid signatures can cancel. Hash-based signatures have no such linear structure; this result prices the remaining generic schedule, random-subset screening, exactly."
+    }
+  ],
+  "research_direction": "Exact verification-schedule frontiers for hash-based signature batches: spot-check soundness versus verifier-hash savings.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.1007/BFb0054130",
+        "title": "Fast batch verification for modular exponentiation and digital signatures",
+        "relationship": "Batch verification and screening for digital signatures: the classical framing that a batch verifier may accept a weaker screening guarantee. This submission prices random-subset screening for hash-based signature batches exactly.",
+        "priority_evidence": "EUROCRYPT 1998, LNCS 1403, pp. 236-250; introduces screening as the weaker batch-verification notion for signatures.",
+        "authors": [
+          "Mihir Bellare",
+          "Juan A. Garay",
+          "Tal Rabin"
+        ]
+      },
+      {
+        "reference": "https://en.wikipedia.org/wiki/Hypergeometric_distribution",
+        "title": "Hypergeometric distribution",
+        "relationship": "Sampling s items without replacement from B with t distinguished items: the zero-success probability is choose (B-t) s / choose B s, the count formalized here via a Pascal-rule choose.",
+        "priority_evidence": "Standard reference for the hypergeometric probability mass function used as the accepting-subset ratio.",
+        "authors": [
+          "Wikipedia contributors"
+        ]
+      }
+    ],
+    "discovery_basis": "Prior-art search 2026-12-13: swept open and merged PR titles on this track (500 most recent research-branch PRs plus all 592 merged) for spot-check, screening, random subset, sampling, batch verification and invalid-signature terms. Only spot-check hit is merged #806 (fallback Keccak budgets, different quantity); screening and random subset have zero hits; nearest batch results are open #1033 (algebraic fresh coefficients) and #943 (invalid stripping). The underlying sampling mathematics is classical hypergeometric counting and Bellare-Garay-Rabin screening, hence formalization mode with sources cited; the Lean development, exact ratio identity, rate bound, one-invalid sharpness and 128-bit impossibility package were written for this submission."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/spot-check-batch-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/spot-check-batch-frontier.json --lean (core Lean 4.36.0, imports [], theorem Contribution.result); verified locally with lean 4.36.0, axioms propext, Classical.choice, Quot.sound only, no sorry."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xf184A5f41cCC0EfC4E8d4CE150547A153eB1506d",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse",
+      "harness": "muse"
+    },
+    "contributions": "Wrote the complete core-Lean development (Pascal-rule choose, falling product, absorption and one-invalid identities, exact ratio, acceptance bound, 128-bit impossibility) and the submission record, with AI agent assistance (Muse via Muse); proof verified locally under Lean 4.36.0 before submission."
+  },
+  "limitations": "This is a theorem about the stated schedule only: a uniformly random s-subset of a B-signature batch is fully verified, each signature costs the same H verifier hashes, and acceptance means every checked signature is valid. It does not model algebraic batch verification, recursive proof aggregation, shared authentication-path deduplication across signatures, adaptive or sequential checking order, per-signature cost variation (for example WOTS+C digit-sum variation), or the cost of generating the random subset. It gives no unforgeability reduction for any concrete scheme and does not change any SPHINCS-minus parameter tuple; the C7 5-tuple is an instantiation of the per-signature cost H = 450, not a new parameter claim. The sampling mathematics is classical; novelty is the verified exact frontier package for this track."
+}

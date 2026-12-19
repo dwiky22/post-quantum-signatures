@@ -1,0 +1,36 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Unique highest leanSPHINCS hypertree fork and attained joint collision or target recording instability",
+  "claim": "For two recorded same-route traces with pair-faithful inputs on the pinned 8/8/10 paths, equal top roots with some leaf or sibling difference are equivalent to a unique highest differing layer with either a last unequal input pair recording a collision, or unequal roots followed by equal next leaves. For uniform finite answers Y and targets T, given n cells with distinct outputs outside T and another fresh cell, the joint target-hit or collision label has VCVio instability (|T|+n)/|Y| at budget n+1. For any admissible database and fresh query, the squared norm of the complex sum over flipping answers is at most (|T|+n) times total squared amplitude. The specified partial database and a supported amplitude attain both bounds.",
+  "novelty": "Separates the inter-layer leaf-binding obligation from actual path collisions by selecting the highest differing layer and then its last unequal query. The same database label charges a collision or target hit on an adaptive extension without summing separate layer budgets.",
+  "prior_art": [
+    {
+      "reference": "Statement.LeanSphincs, Verification.verifyLayers and layerPath",
+      "relationship": "Uses the deployed layer heights and path projection, abstracting the recorded hash inputs."
+    },
+    {
+      "reference": "VCVio.Quantum.Oracle.Compressed.Instability, instability_eq_iSup",
+      "relationship": "Uses the uniform extension characterization to prove an attained value for a joint bad event."
+    }
+  ],
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/sphincs-highest-fork-joint-recording.json",
+    "reproduce": "Replay the verified theorem in the artifact using the pinned Lean 4.36 formal verifier."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xFb5f4cbA651E91BA0C856a12E2692fb1BD290Fa2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "AI-assisted theorem design, Lean proof and verification."
+  },
+  "limitations": "A local recording bound, not a full quantum query evolution or SUF-CMA bound. Assumes recorded traces and input fidelity; does not prove WOTS+C binding or model Keccak as a random oracle.",
+  "research_direction": "Adaptive hypertree fork recording",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Maximize the differing layer before maximizing its differing level. Characterize fresh flips by old outputs and targets, then align complex phases on their union."
+  }
+}

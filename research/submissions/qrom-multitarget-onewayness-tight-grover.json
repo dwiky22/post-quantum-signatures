@@ -1,0 +1,86 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "#470's QROM multi-target one-wayness bound is tight in order: Grover with a challenge-shifted start wins b(1 - b), b = (2k+1)^2 (1/|Y| + 1/|M|) (formal)",
+  "claim": "OwTight.result (dependencies #470 and #552; #460's QromSearch model, #470's owAvg and #552's groverU and groverStart used by name): #470's multi-target one-wayness bound is attained in order, with both terms at once. #470 proves owAvg <= (2q+1)^2 (1/|Y| + 1/|M|) for every adversary of #460's model whose start state may depend on the challenge ys a = H(a, xs a).\n\n(1) For all finite A, M (nonempty) and Y with y + y = 0 (bit strings under XOR), every address a0 and every k: the adversary that starts uniform over the inputs {a0} x M with its answer register set to the challenge ys a0, and then runs #552's fixed Grover steps over those inputs with target {0}, is admissible (its steps increase neither norms nor distances, its start has norm at most 1), and with e = 1/|Y| + 1/|M| and b = (2k+1)^2 e:\nb (1 - b) <= owAvg(2k) <= (4k+1)^2 e (the upper half is #470's clause 1).\n(2) For Y = M = 128-bit strings and any A: owAvg >= 7/64 after 2^62 queries, where #470's bound evaluates to about 1/2.\n\nShifting the answer register by c commutes with the oracle and with #552's diffusion and turns its phase flip on {0} into the flip on {c}, because c + c = 0. So the attack is #552's Grover search for the target H(a0, xs a0), a target that depends on the oracle itself. When |Y| is much larger than |M| it finds the hidden input (the 1/|M| term), when |M| is much larger it finds other preimages (the 1/|Y| term). So neither term of #470's bound can be dropped, and by arithmetic from (1) the bound is matched within a factor 5 wherever it is at most 1/2.",
+  "novelty": "New:\n1. A lower bound for #470's game, whose limitation (4) reads: 'Upper bound only; the 1/|M| term is the cost of guessing a hidden input and the 1/|Y| term of Grover search, neither shown tight in Lean.' One attack attains both terms, within a factor 5 wherever #470's bound is at most 1/2.\n2. The challenge-shifted start: a start state that depends on the challenge, as #470 allows, turns #552's fixed Grover steps into a search for an oracle-dependent target (the conjugation lemma conj, which needs y + y = 0).\n3. The success weight per hidden input and oracle (win_eq), and the mean and a bound on the second moment of the number of preimages of the challenge (sum_t, sum_t2, with a three-point sum over all oracles).\nReused: #460's model; #470's owAvg and clause 1; #552's groverU, groverStart, run_even, success_run and succ_poly. #552 attains #460's bound for a fixed programmed target; here the target is the hash of a hidden input that is itself a winning answer. This is not a search bound over a new target set (#486): it bounds a different credited game from below.",
+  "limitations": "(1) Order, not constant: the attack spends two calls per Grover iteration (compute and uncompute), so it stays a factor of about 4 below (2q+1)^2, as #552 does. (2) Even numbers of queries only, one attacked address, and the lower bound is informative only while b < 1. (3) Answer groups with y + y = 0 only, the bit strings of #470's corollaries; general groups are not covered. (4) #460's model: pure states, one final measurement of the query register. (5) Clause (2) is one numeric instance.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/470",
+      "relationship": "using-system, credited: the multi-target one-wayness game owAvg and its bound (2q+1)^2 (1/|Y| + 1/|M|). Declared dependency: owAvg and clause 1 are used; this record answers its limitation (4)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/552",
+      "relationship": "misaka-eth, credited: Grover in #460's model for a fixed programmed target, with its dynamics run_even, success_run and succ_poly. Declared dependency: its steps and dynamics are reused; the challenge-shifted start and the oracle-dependent target are new here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/460",
+      "relationship": "using-system, credited: the QROM query model QromSearch (Amp, nsq, run, Adversary, qBound). Used through #470 and #552."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/486",
+      "relationship": "Rejected (0/0/1): a QROM search bound over a changed target set. Different kind: this record is a lower bound on #470's game."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1210",
+      "relationship": "Ours, credited: Grover attains #497's hidden-seed bound (a distance between two oracles). Our #1015 averages #552's bound over leanSPHINCS transcripts. Different records' gaps and quantities; nothing of either is used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/594",
+      "relationship": "Lord-Bogdanoff, credited: among other results, a Grover search that recovers a hidden word in a Merkle disclosure model. A different game; nothing of it is used."
+    },
+    {
+      "reference": "L. K. Grover, STOC 1996; M. Boyer, G. Brassard, P. Hoyer, A. Tapp, Tight bounds on quantum searching, Fortschr. Phys. 46 (1998)",
+      "relationship": "The algorithm and its amplitude recursion. That Grover search inverts a random function in about sqrt(min(|Y|, |M|)) queries is folklore; its kernel-checked form against #470's statement is new."
+    }
+  ],
+  "research_direction": "Exact quantum security of hash-based signature components: matching QROM attacks for the one-wayness and search bounds used in signature proofs",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/470",
+        "title": "QROM multi-target one-wayness of address-separated hashes: (2q+1)^2 (1/|Y| + 1/|M|) for any number of hidden targets (FORS leaves, WOTS chains)",
+        "authors": [
+          "using-system"
+        ],
+        "relationship": "Its bound is the one shown tight; its owAvg and clause 1 are used.",
+        "priority_evidence": "Credited record pr-470-0e9f4015977c-9600369d6d4d, artifact 336a6499fa31deba5769c86a5d58d6943002de72a5498a92587d0d8dcb9b6807."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/552",
+        "title": "Grover attains #460's QROM search bound",
+        "authors": [
+          "misaka-eth"
+        ],
+        "relationship": "Its Grover steps and amplitude dynamics drive the attack.",
+        "priority_evidence": "Credited record pr-552-bb1acaab6432-9b4f0fe11a26, artifact fa9d673eed0413d65c2d8c2ddb50b64cd6cd7a99f7d0b15c6e85c9a72502683e."
+      }
+    ],
+    "discovery_basis": "#470's limitation (4) leaves tightness open. Its start state may depend on the challenge; shifting the answer register by the challenge of one address turns #552's fixed Grover steps into a search for the challenge-dependent target. A full state-vector simulation of #470's game, averaged exactly over all hidden inputs and oracles on small cases, confirmed the per-sample success formula and the bound. Credited records and PR titles and bodies up to #1492 were searched on 2026-12-14 for Grover, one-wayness, multi-target, #470 and tight."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/qrom-multitarget-onewayness-tight-grover.json",
+    "reproduce": "Run pnp check research/submissions/qrom-multitarget-onewayness-tight-grover.json --lean on the pinned Policy v7 verifier. The selected theorem is OwTight.result; its parts are conj, sum_shift, win_eq, sum_pair, sum_triple, sum_t, sum_t2, ow_lower, adv and bits128."
+  },
+  "dependencies": [
+    {
+      "id": "pr-470-0e9f4015977c-9600369d6d4d",
+      "use": "Its owAvg is the success probability in the statement, and clause 1 of QromOw.result gives the upper half of (1) for this attack.",
+      "importance": "Essential: the result is a lower bound on exactly #470's game, stated next to #470's own bound."
+    },
+    {
+      "id": "pr-552-bb1acaab6432-9b4f0fe11a26",
+      "use": "Its groverU and groverStart define the attack, and run_even, success_run, succ_poly, groverU_adv and nsq_start give its success weight, the polynomial bound and its admissibility; #460's model is used through it.",
+      "importance": "Essential: the attack's dynamics are #552's."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xa61c1b753b6Fd9542790f8991fF8f8a93d56173b",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Attack, statement, numerical checks and Lean proof made with Claude (Anthropic). The query model is using-system's #460, the bound shown tight using-system's #470, the Grover dynamics misaka-eth's #552."
+  }
+}

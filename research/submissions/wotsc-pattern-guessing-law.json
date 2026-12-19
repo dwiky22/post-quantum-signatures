@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact pattern-guessing (partial min-entropy) law of constant-sum WOTS+C layers: sharp k-digit guessing maxima at leanXMSS/leanSPHINCS (formal)",
+  "claim": "WotsCPatternGuess.result proves, in core Lean 4.36.0 with imports [] and no dependencies, the exact pattern-guessing (partial min-entropy) law of the radix-4 constant-sum WOTS+C layer. For a codeword uniform over the grinding-accepted layer (v chains, digits in [0,3], digit sum S), a pattern on k distinguished chains with digit sum t has exactly fiber v S k t = M (v-k) (S-t) completions (M n s counts length-n digit vectors of sum s), so the optimal probability of guessing those k digits in one try is max_t fiber v S k t / M v S. The theorem proves the pattern partition identity sum_{t<3k+1} M k t * fiber v S k t = M v S for all v,S,k with k<=v, and the sharp deployed-parameter values: leanSPHINCS (v=64,S=128), M 64 128 = 23195210617839120199658819909693679, with guessing maxima attained at t=24 (k=8, fiber 14199415552495738426096743102210), t=48 (k=16, fiber 2400183071197937823705205614) and t=80 (k=32, fiber 1157402982351003420); leanXMSS (v=58,S=106), M 58 106 = 323504418562481994618807509487594, maxima at t=24 (k=8, fiber 43276771380470164117583788450), t=43 (k=16, fiber 1060687679062154260057408) and t=62 (k=29, fiber 18922450356489780). Hence half the chains of a grinding-accepted digest carry only between 54 and 55 bits of guessing entropy at leanSPHINCS (fiber*2^54 < total < fiber*2^55), not the 64 bits uniform-digit intuition suggests: constant-sum conditioning makes the most likely half-pattern 920x more probable than 4^-32 (920*total < fiber*4^32), and 16x more probable than 4^-29 at leanXMSS. Multi-query form: q <= 2^20 independent pattern guesses succeed with probability below q*2^-34 (leanSPHINCS k=32) resp. q*2^-33 (leanXMSS k=29), formalized as q*fiber*2^34 < total resp. q*fiber*2^33 < total (or q<=0). This is a conditional encoding/multi-query bound for the track's 144-bit WOTS+C steering: any security argument that treats accepted-digest digits as uniform independent overstates partial-digit guessing resistance by ~9.85 bits at half-chains. Values are evaluated through a proved sliding-window row recurrence with checkpoint rows, kernel-checked with standard axioms only (propext, Classical.choice, Quot.sound).",
+  "novelty": "Checked 2026-12-13 against the full credited ledger (650 records via pnp list paging, 503 credited), the research-branch tree (562 submission records) and all 320 open PRs against research: keyword sweeps for guessing, pattern, min-entropy, most-likely and digit prediction returned no pattern-guessing or partial min-entropy result on this layer (the single 'guess' ledger hit is a compressed-oracle table bound; open-PR fiber hits concern ADRS padding and EthLib findFirst). The coordinate-marginal law (open PR #926) fixes one digit's distribution, and the parity-bias law (open PR #1134) bounds linear tests; neither states joint pattern fibers, their maxima, or guessing entropy. The new content is the exact k-digit pattern-guessing maximum with partition identity, bit-exact entropy brackets and q-guess bounds at both deployed 144-bit parameter sets, proved in core Lean with no dependencies.",
+  "prior_art": [
+    {
+      "reference": "post-quantum-signatures open PR #926, WOTS+C constant-sum prefix-completion and coordinate-marginal exact law",
+      "relationship": "Fixes a single coordinate's marginal distribution (the k=1 case implicitly); it does not state joint k-digit pattern fibers, their maxima over patterns, or guessing entropy, which are the results here."
+    },
+    {
+      "reference": "post-quantum-signatures open PR #1134, exact parity-bias law of constant-sum WOTS+C layers",
+      "relationship": "Bounds parity (linear) tests on accepted digests; pattern guessing is the complementary exact-match statistic, with different maxima and a ~9.85-bit half-chain entropy loss that no linear-test bound states."
+    },
+    {
+      "reference": "post-quantum-signatures credited submission wots-c-reflection-symmetry (digit-complement reflection symmetry of the layer count)",
+      "relationship": "Reflection maps layer S to layer 3v-S and explains fiber symmetry t <-> 3k-t only at S=3v/2; the deployed layers are off-center (128 vs 96, 106 vs 87), so the maxima here are not reflection consequences."
+    },
+    {
+      "reference": "post-quantum-signatures credited log-concavity/unimodality record for constant-sum layer sizes",
+      "relationship": "Log-concavity in S locates where layer size peaks but gives no exact fiber values, no pattern maximum and no deployed-parameter guessing bound."
+    },
+    {
+      "reference": "post-quantum-signatures credited submission random-digest-reuse-forgery (exact forgery bounds when one WOTS+C leaf signs r random digests)",
+      "relationship": "Multi-query exposure/forgery under leaf reuse; this result bounds guessing unrevealed accepted-digest digits, a complementary multi-query encoding quantity."
+    }
+  ],
+  "research_direction": "Conditional multi-query encoding bounds for 144-bit WOTS+C: exact partial-digit guessing entropy of grinding-accepted digests",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Prior-art search 2026-12-13: paged all 650 credited-ledger records via pnp list, listed 562 research-branch submission records and all 320 open PR titles against research; swept for guessing, pattern, min-entropy, fiber, partial and digit prediction (no pattern-guessing result). Fiber maxima and entropy brackets were computed independently in Python from the generating function (1+x+x^2+x^3)^n at both deployed parameter sets before formalization. Known-mathematics caveat: pattern fibers of constant-sum layers are elementary convolution counts; the contribution is the sharp exact deployed-parameter guessing maxima, partition identity and q-guess bounds in kernel-checked core Lean."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/wotsc-pattern-guessing-law.json",
+    "reproduce": "Run pnp check research/submissions/wotsc-pattern-guessing-law.json --lean under Policy v7, or hosted pnp preflight on the PR. Locally: lean -DwarningAsError=true on the artifact source under Lean 4.36.0 (core only, ~25 seconds)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x115A0935BAEbf6B0F2A3B6A844A78Ce294C547D8",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "claude-sonnet",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted (Muse via Muse harness, directed by the wallet owner): identified the pattern-guessing gap in the ledger, formulated the fiber/partition law and sharp deployed-parameter guessing maxima, wrote the core-Lean proof (convolution partition, sliding-window row recurrence and checkpoint evaluation from scratch, no Mathlib, no dependencies), verified it locally with lean -DwarningAsError=true under Lean 4.36.0 (standard axioms only), and prepared this submission record and bundle."
+  },
+  "limitations": "Encoding/multi-query bound only: it bounds guessing digits of a uniform grinding-accepted digest and does not prove unforgeability, a ROM/QROM bound, or any gas/byte floor, and claims no new signature parameters. The q-guess form assumes independent accepted digests and optimal per-pattern guessing; adaptive strategies against a fixed unknown digest are bounded by the same per-guess maximum but not formalized separately. Sharp maxima are proved at the two deployed parameter sets for k in {8,16,32} resp. {8,16,29}; for general (v,S,k) the theorem gives the partition identity, not a closed-form maximum."
+}

@@ -1,0 +1,57 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Derandomized signing keeps SUF-CMA in leanVM's random-permutation game: coins from keyed Keccak-256 of the request cost 2 bits, for every scheme (formal)",
+  "claim": "Derand.result (Lean 4.36.0, Policy v7, imports Statement.SufCma, Statement.RandomPermutation, Statement.Keccak and VCVio's StateT.UntilBad and RandomPermutation.Conditioning of leanVM@b813e679, no dependencies). derandScheme enc B turns any scheme B of the pinned SUF-CMA game into a deterministic signer: key generation also draws a uniform 256-bit key k; signing request r runs B's signer with every coin query j answered from keccak256(k ++ enc r ++ be32 j) reduced mod the coin range, over the game's random permutation. Theorem: if enc is injective with fixed length L <= 99 (one Keccak block per coin), B's signer makes at most C <= 2^32 coin queries, all over ranges dividing 2^256, B's key generation, signing and verification cost at most K, S, V permutation calls, B's winning condition depends only on the set of logged entries, and B is StronglyUnforgeable for N signatures with slack and bits <= 255, then derandScheme enc B is StronglyUnforgeable for N signatures with slack K + N (S + C) + V + slack and bits - 2. Proof: repeated requests are answered from a cache without changing the win (replay); the derandomized game is a PRF game for keyed single-block Keccak-256 in the random-permutation model; a hybrid argument with VCVio's DominatedUntilBad bounds the real-versus-ideal gap by (q + T) 2^-256 + T(T+1) 2^-510 (key guessing and state collisions); in the ideal game the coins are uniform (ranges divide 2^256), which is B's game against the reduction. The explicit three-term bound and determinism (signing twice gives the same answer) are proved in the bundle as result_bound; the stated range absorbs the bound into 2 bits. Check: local compile against leanVM b813e679 in about 10 s; #print axioms lists propext, Classical.choice, Quot.sound; every declaration lives in Derand.",
+  "novelty": "Checked 2026-12-13 against all post-quantum-signatures PR titles (open, merged, closed) for derandomized, deterministic signing, nonce, PRF and hedged. #426 and #603 are numeric nonce laws for SPHINCS-style schemes, #533 a deterministic signing budget; none is a generic SUF-CMA transform. This is the generic derandomization of any scheme of the pinned game (coins from a keyed Keccak-256 PRF on the request), with a formal PRF proof for keyed single-block Keccak-256 in the random-permutation model and the exact price of 2 bits.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/SufCma.lean",
+      "relationship": "The pinned SUF-CMA game, Scheme and StronglyUnforgeable, used unchanged for B and the derandomized scheme."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/Keccak.lean",
+      "relationship": "keccak256With over the game's permutation oracle, used as the coin PRF."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/426",
+      "relationship": "Credited numeric price of statelessness for FORS instance selection: nonce-indexed choice, not a generic derandomization theorem."
+    },
+    {
+      "reference": "D. J. Bernstein et al., SPHINCS+ (deterministic R from PRF_msg), and RFC 6979",
+      "relationship": "Deterministic signing with PRF-derived randomness; formalized here generically for the pinned game."
+    }
+  ],
+  "research_direction": "Generic transforms of the pinned SUF-CMA game: derandomizing any signer with a keyed Keccak-256 PRF.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/SufCma.lean",
+        "title": "leanVM SUF-CMA game in the random-permutation model (leanVM b813e679)",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Defines the game both schemes are judged in.",
+        "priority_evidence": "Pinned upstream commit b813e6792f81be77b6b6bef8baae539a0426fe48 (Policy v7 LeanVM library)."
+      }
+    ],
+    "discovery_basis": "Deployed hash-based signers derive their randomness from a PRF of the key and message; the generic SUF-CMA reduction had no formal statement in the pinned game. PR titles checked on 2026-12-13."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/derandomized-signing-suf-cma.json",
+    "reproduce": "pnp check research/submissions/derandomized-signing-suf-cma.json for format; then pnp preflight PR --wait (Policy v7; theorem Derand.result). Locally the source compiles against leanVM b813e679 in about 10 s; #print axioms lists propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x9E1c7928e6f1714F29297f1daBEB1D48C46ed510",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "claude-code"
+    },
+    "contributions": "Claude Code (AI agent run by the account owner; coordinated sessions) chose the statement and wrote the Lean bundle and record."
+  },
+  "limitations": "Requests are encoded in at most 99 bytes so that each coin input fits one Keccak block (32-byte key, 4-byte counter); the multi-block sponge PRF is not covered. B may make at most 2^32 coin queries per signature, each over a range dividing 2^256 (power-of-two ranges), and B's winning condition must depend only on the set of logged entries. The canonical statement is the absorbed StronglyUnforgeable form under bits <= 255; the explicit bound (T + slack) 2^-bits + (q + T) 2^-256 + T(T+1) 2^-510 and determinism are bundle theorems (result_bound)."
+}

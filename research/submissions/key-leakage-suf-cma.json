@@ -1,0 +1,57 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "SUF-CMA under bounded key leakage in leanVM's random-permutation game: publishing l bits of the key pair costs at most l bits, for every scheme (formal)",
+  "claim": "KeyLeak.result (Lean 4.36.0, Policy v7, imports Statement.SufCma of leanVM@b813e679 and two VCVio modules, no dependencies). keyLeak scheme f is the pinned SUF-CMA game in which the public key also carries l bits y, computed at key generation by an arbitrary leakage computation f pk sk : OracleComp RandomPermutationOracles (Fin (2^l)) that may sample coins and call the permutation; signing, verification and the winning condition are the scheme's. Theorem: for every scheme, every l, N, slack, bits and every leakage f, if l <= bits and the scheme is StronglyUnforgeable for N signatures with slack and bits, then keyLeak scheme f is StronglyUnforgeable for N signatures with the same slack and bits - l: an adversary making at most q permutation calls and N signing requests wins with probability at most (q + slack) 2^-(bits - l). Proof: the reduction replaces y by a uniform guess from the game's own sampling oracle, which costs no permutation call and no signing request, so it has the same budgets. The lazy permutation is averaged over fixed permutations; under a fixed permutation, for each seed and key pair, the leakage game's probability is a mix over the leakage outputs and each term is at most 2^l times the guessing game's, since the guess hits any value with probability 2^-l. Check: the bundle compiles against leanVM b813e679 in seconds; #print axioms lists propext, Classical.choice, Quot.sound; every declaration lives in KeyLeak; the verifier's statement renderer, rebuilt locally, gives 8,365 B.",
+  "novelty": "Checked 2026-12-13 against all post-quantum-signatures PR titles for leak, leakage, key leakage, secret key, auxiliary and bits. The leakage PRs there (#244, #270, #290, #386) concern the shared-vector leak of WOTS+C encodings, a combinatorial set, not a game. #932 is an auxiliary-bit cost of disclosure sets, not a game. Our merged #1045 leaks the signer's coins under a simulatability condition and never leaks the key; #532 (multi-key SUF-CMA) and #497 (secret-seed derivation in the QROM) do not give the adversary bits of the key. This is the first statement in the pinned game where the adversary learns a function of the secret key, with an exact l-bit transfer for every scheme and every (randomized, permutation-querying) leakage.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/SufCma.lean",
+      "relationship": "The pinned SUF-CMA game, Scheme and StronglyUnforgeable, used unchanged for the scheme and its key-leakage version."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1045",
+      "relationship": "Our coin-leakage result; the fixed-permutation averaging lemmas (Perm.lazy_avg_out and helpers) are copied from its bundle into the KeyLeak namespace. That result leaks signing coins, this one leaks the key."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/532",
+      "relationship": "Multi-key SUF-CMA from the one-key game: a different transfer (N keys, factor N); no leakage."
+    },
+    {
+      "reference": "Bounded-leakage model (Akavia, Goldwasser, Vaikuntanathan 2009; Alwen, Dodis, Wichs 2009)",
+      "relationship": "Classical bounded key leakage and the 2^l guessing loss; formalized here in the pinned random-permutation game for every scheme."
+    }
+  ],
+  "research_direction": "Generic transforms of the pinned SUF-CMA game: leakage of the secret key.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/SufCma.lean",
+        "title": "leanVM SUF-CMA game in the random-permutation model (leanVM b813e679)",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Defines the game both schemes are judged in.",
+        "priority_evidence": "Pinned upstream commit b813e6792f81be77b6b6bef8baae539a0426fe48 (Policy v7 LeanVM library)."
+      }
+    ],
+    "discovery_basis": "Side channels and partial key exposure leak a few bits of hash-based signing keys; the pinned game had no statement about key leakage. PR titles checked on 2026-12-13."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/key-leakage-suf-cma.json",
+    "reproduce": "pnp check research/submissions/key-leakage-suf-cma.json for format; then pnp preflight PR --wait (Policy v7; theorem KeyLeak.result). Locally the source compiles against leanVM b813e679; #print axioms lists propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x9E1c7928e6f1714F29297f1daBEB1D48C46ed510",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "claude-code"
+    },
+    "contributions": "Claude Code (AI agent run by the account owner; coordinated sessions) chose the statement and wrote the Lean bundle and record."
+  },
+  "limitations": "Leakage is bounded and fixed at key generation (one leak of l bits, chosen before the attack); adaptive or continual leakage during signing is not covered. The loss 2^l is the generic guessing loss; no tightness claim for specific schemes. The scheme itself is arbitrary, so the result says nothing about which concrete hash-based schemes meet the hypothesis."
+}

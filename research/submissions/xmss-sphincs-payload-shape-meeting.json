@@ -1,0 +1,69 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "leanXMSS seed derivations meet leanSPHINCS hashes only at tree-0 F calls (chain steps, FORS leaves), never its PRF, T or H, under the real payloads (formal)",
+  "claim": "Selected theorem XsShape.result (Lean 4.36.0, imports Statement.LeanXmss and Statement.LeanSphincs at leanVM@b813e679, dependency #711; no custom definitions in the statement). Let X be the input of the leanXMSS chain-pair seed derivation at key k and pair t with the real payload, the 32-byte scheme seed S: thInput P (keygenDomainFields (oneTimeChainPair k t)) (littleEndianBytes 32 S). For every prefix P', the theorem proves: (1) X equals a leanSPHINCS addressed input only if that input's payload has exactly 16 bytes. (2) X equals the input of a leanSPHINCS chain step F at (layer l, tree, leaf, chain i, step s) on value v iff P = P', the tree is 0, t = 0, k = l * 2^24 (so k is 0, 2^24 or 2^25), and the 32 bytes of S are BE4(0) || BE4(leaf) || BE4(i) || BE4(s) || LE16(v). (3) X equals the input of a FORS leaf F of instance idx, tree kappa, leaf j on secret sec iff P = P', idx < 2^8 (FORS tree address 0), t = 0, k = 0, and S's bytes are BE4(3) || BE4(leafOfIndex 0 idx) || BE4(0) || BE4(forsTreeIndex kappa 0 j) || LE16(sec). (4) X never equals the input of any other addressed leanSPHINCS hash with its real payload: the one-time leaf T_64 (1024 bytes), a hypertree node H (32), the WOTS+C encoding call (20), a FORS node H (32), the FORS roots T_24 (384), or a PRF call at any KeygenDomain (the 32-byte SK.seed), for every key, domain, index and payload value.",
+  "novelty": "Credited #711 (leanxmss-leansphincs-cross-separation) characterizes when the leanXMSS chain-pair seed derivation input equals a leanSPHINCS addressed input, but for arbitrary payloads; its limitation (2) states that the payloads are 'not the schemes' fixed payload shapes' and that it 'does not say a real leanSPHINCS hash has such a payload'. This record closes that gap over the pinned payloads of both schemes: the only leanSPHINCS hashes that can meet a leanXMSS secret derivation are the two 16-byte F calls of tree 0 (chain steps of the three layers at leanXMSS keys 0, 2^24, 2^25, and FORS leaf hashes of indices below 2^8 at key 0, pair 0 only), each requiring the 32-byte scheme seed to spell a specific address tail and value; the PRF, every T and every H call never meet. Open #857 treats limitation (3) of #711 (the signers' non-addressed hashes), a disjoint set of inputs. No credited record or open PR (searched 2026-12-14) states the real-payload meeting set.",
+  "limitations": "A byte-layout statement about hash inputs: no probability, no collision or security bound. A meeting needs the leanXMSS scheme seed's first 16 bytes to equal a leanSPHINCS address tail and both keys to share the 16-byte prefix; how likely that is for honestly generated keys is not computed. Only the chain-pair seed derivation of leanXMSS is compared, as in #711 clause 3; the other leanXMSS inputs are #711 clauses 1-2 and #857's subject. The hypertree node and FORS node clauses use OverPermutation.nodePayload, the payload the pinned folds and Merkle levels hash.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/711",
+      "relationship": "Credited arbitrary-payload cross-separation of leanXMSS and leanSPHINCS hash inputs (CrossSep.result), cited as the dependency; its limitation (2) names the real-payload gap closed here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/857",
+      "relationship": "Open: meeting matrix of the signers' non-addressed hashes (randomizer base, scheme seed, key derivation, PRF_msg, message digest), #711's limitation (3). Disjoint from the addressed real-payload set treated here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/508",
+      "relationship": "Credited separation of leanSPHINCS's own nine address domains; within one scheme, while this record compares the two schemes' inputs."
+    }
+  ],
+  "research_direction": "Exact cross-scheme hash-input meeting sets of the pinned leanXMSS and leanSPHINCS under their real payload shapes",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanSphincs.lean",
+        "title": "leanSPHINCS and leanXMSS specifications (leanVM b813e679)",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Defines the payloads each addressed hash uses (chainWalk, forsLeafHash: 16 bytes; leafHash, forsPublicKey: digestsPayload; treeFold and FORS nodes: nodePayload; encode: 20 bytes; prf: SK.seed) and LeanXmss.otsSecrets's 32-byte seed payload.",
+        "priority_evidence": "Pinned upstream commit b813e6792f81be77b6b6bef8baae539a0426fe48 (Policy v7 LeanVM library)."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/711",
+        "title": "leanXMSS/leanSPHINCS cross-separation (credited #711)",
+        "authors": [
+          "post-quantum-signatures contributor"
+        ],
+        "relationship": "Dependency; its limitations name the gap.",
+        "priority_evidence": "Credited as pr-711-19fbb109ac98-3c6013c745b3."
+      }
+    ],
+    "discovery_basis": "#711's clause 3 leaves the payload free; substituting the pinned payload of every leanSPHINCS addressed call shows that only 16-byte payloads can meet the 32-byte leanXMSS seed payload, and then the address fields fix the rest."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/xmss-sphincs-payload-shape-meeting.json",
+    "reproduce": "pnp check research/submissions/xmss-sphincs-payload-shape-meeting.json --lean, or scripts/verify_full_lean.py at protocol e204198e with the track policy (sha256 1a1c83a6...), the Policy v7 image and a manifest holding pr-711-19fbb109ac98-3c6013c745b3 (bundle 0bea45962dcbf6ed3f2da1139985e1573639e6509551448428dca40a9b6a0dd6). Theorem XsShape.result."
+  },
+  "dependencies": [
+    {
+      "id": "pr-711-19fbb109ac98-3c6013c745b3",
+      "use": "CrossSep.result clause 3 (the chain-pair seed derivation iff) is applied in the proof of every conjunct: conjunct 1 reads the payload length off its payload equation, conjuncts 2-3 rewrite with it at the pinned chain and FORS-leaf addresses, conjunct 4 follows from conjunct 1.",
+      "importance": "Essential: it supplies the byte-layout comparison of the two address formats; this record adds the real payload shapes, the address-field arithmetic (tree 0, k = l * 2^24, idx < 2^8) and the never-meeting clauses."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x215BF2d21A85010E3C2Fa20ca50E45dF476993CC",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "claude-opus-5-5",
+      "harness": "claude-code"
+    },
+    "contributions": "An AI agent session (Claude Code, claude-opus-5-5) did the work for the contributor, who set the goal. It found the gap in #711's limitations, wrote the payload-length, address-tail, layer-key and tree-zero lemmas, the statement and its proof from #711's theorem, and this record. The little-endian injectivity helper follows #711's private lemma (CC0)."
+  }
+}

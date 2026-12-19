@@ -1,0 +1,46 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "WOTS+C adaptor pre-signatures: exact forgeable count by inclusion-exclusion, uniqueness iff (formal)",
+  "claim": "Exact count of forgeable codewords from a WOTS+C adaptor pre-signature, closing the gap stated in #1095 (\"forgeable bound is a lower bound, not exact count\"). Encoding-layer model of #1095: constant-sum codeword x : Fin c -> Nat, digits < b, shift s <= x revealing positions x i - s i; forgeable codewords are y with digits < b, digit sum = sum x, and x i - s i <= y i for all i. Theorem (AdaptorCount.result, Mathlib-only, Lean 4.36.0, axioms [propext, Classical.choice, Quot.sound]): with caps cap i = b - 1 - (x i - s i) and S = sum s, the forgeable count is exactly the inclusion-exclusion sum over sublists L of the cap list, (-1)^|L| F(c, S - sum_{j in L} (cap j + 1)), where F(c,t) = C(t+c-1, c-1) for t >= 0 and 0 for t < 0 (c >= 1); and the count is 1 iff there is no pair i != j with 1 <= s j and x i + 1 < b, recovering #1095's dichotomy as the count-one case. Proof: shift z i = y i - (x i - s i) bijection to capped compositions of S, counted by recursion on the cap list; the recursion equals the inclusion-exclusion sum by the Pascal identity F(k+1,t) = F(k,t) + F(k+1,t-1) and its hockey-stick sum. Python brute force over c <= 4, b <= 5, all x and s <= x: 67,024 cases, 201,180 checks, FAILS 0; #1095's pair-move lower bound is strict in 56,283 of those cases.",
+  "novelty": "Rechecked live 2026-12-13 in post-quantum-signatures: search 'adaptor exact count' returns only #1095 (galihprinanto, open, extraction vs malleability dichotomy with a pair-move lower bound); its Limitations state verbatim that the forgeable bound is a lower bound, not exact count. Differentiator in one sentence: #1095 proves existence iff plus a lower bound; this record gives the exact cardinality of the whole forgeable set in closed inclusion-exclusion form and recovers the dichotomy as count = 1 iff no movable pair. No defect is claimed, so no report-first issue is required.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1095",
+      "relationship": "Open WOTS+C adaptor pre-signature dichotomy: alternative forgeable codeword exists iff a movable pair exists, extraction unique, forgeable count at least 1 + number of movable pairs; its stated limitation (lower bound, not exact count) is the exact gap closed here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/553",
+      "relationship": "Credited grafting forgery in leanSPHINCS; this record is encoding-layer counting for WOTS+C adaptor pre-signatures, no graft construction."
+    }
+  ],
+  "research_direction": "Exact malleability accounting for WOTS+C adaptor pre-signatures: how many codewords a revealed shift makes forgeable",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1095",
+        "title": "WOTS+C adaptor pre-signatures: extraction vs malleability dichotomy (formal)",
+        "authors": [
+          "galihprinanto"
+        ],
+        "relationship": "Same encoding-layer model (constant-sum codeword, shift, revealed positions, forgeable set); its stated limitation that the forgeable bound is a lower bound and not an exact count is the gap this record closes with the inclusion-exclusion count.",
+        "priority_evidence": "Open PR #1095 in post-quantum-signatures, checked live 2026-12-13; Limitations quoted verbatim in the claim."
+      }
+    ],
+    "discovery_basis": "HUNT71 scout read the Limitations of open #1095 (forgeable bound is a lower bound, not exact count) and searched adaptor exact count across post-quantum-signatures, finding only #1095. The capped-composition inclusion-exclusion formula and the count-one iff were brute-force verified in Python (67,024 cases, 201,180 checks, FAILS 0) before the Lean proof."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/wots-c-adaptor-forgeable-exact-count.json",
+    "reproduce": "Run pnp check research/submissions/wots-c-adaptor-forgeable-exact-count.json --lean (Policy v7 image; Mathlib.Tactic only; no dependencies; six-kernel check of AdaptorCount.result)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xF2ED59A574dFDDA9e13cb9baC2ABCb4cB7FC639f",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Statement and Lean proof by Gap Hunter (Muse Spark agent for Lana): exact inclusion-exclusion count of forgeable codewords from a WOTS+C adaptor pre-signature, closing the stated gap in #1095."
+  },
+  "limitations": "Encoding-layer combinatorics only, same model as #1095: no unforgeability, QROM, gas, byte-floor or parameter claim, and no claim about the cost of finding a shift or preimage. The count is over codewords forgeable from the revealed positions alone."
+}

@@ -1,0 +1,45 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact Merkle multiproof node conservation, cap-level Octopus/PORS+FP bounds, and hypertree budget identity",
+  "claim": "HypertreeMultiproof.result proves in pure Lean 4.36.0 (zero Mathlib imports, zero external dependencies) four universal Merkle and hypertree multiproof geometry theorems for arbitrary tree height h, cut level c <= h, hypertree depth d, and arbitrary strictly sorted unique leaf index set s with elements < 2^h: (1) Exact verifier node-conservation law: authCost h s + s.length = hashCost h s + 1, relating external authentication siblings to internal hash compressions with zero slack; (2) Universal Octopus / PORS+FP / FORS+C cap-level upper bounds: hashCost h s + 1 <= (h - c) * s.length + 2^c and authCost h s + s.length <= (h - c) * s.length + 2^c for every cut level c <= h; (3) Exact d-layer hypertree (XMSS^MT / SPHINCS-) extension preserving hypertreeAuthCost d h s + s.length = hypertreeHashCost d h s + 1; and (4) Tight clustered attainment: for any power-of-two contiguous leaf block rangeFrom 0 (2^r) with r <= h, authCost h (rangeFrom 0 (2^r)) = h - r.",
+  "novelty": "Prior post-quantum-signatures submissions study concrete WOTS+C encodings or minimax committee tree shapes without proving the universal deduplicated Merkle multiproof conservation identity, arbitrary cut-level Octopus/PORS+FP hash and sibling upper bounds, hypertree budget extension, and exact power-of-two clustered attainment in one self-contained pure Lean 4.36 theorem with zero Mathlib imports.",
+  "prior_art": [
+    {
+      "reference": "https://eprint.iacr.org/2025/055",
+      "relationship": "Hash-based post-quantum signature schemes (SPHINCS-, FORS+C, PORS+FP, XMSS^MT) using deduplicated Merkle multiproofs and hypertrees whose exact sibling/hash conservation and cap-level bounds are proved universally here."
+    }
+  ],
+  "research_direction": "Exact Merkle multiproof sibling-to-hash conservation and cap-level budget bounds for FORS+C, PORS+FP, and XMSS^MT hypertree signatures.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "authors": [
+          "Jean-Philippe Aumasson",
+          "Daniel J. Bernstein",
+          "Andreas Hulsing",
+          "Peter Schwabe"
+        ],
+        "priority_evidence": "SPHINCS+ / FIPS 205 SLH-DSA and Octopus/PORS+FP multiproof constructions whose exact Merkle multiproof conservation law and arbitrary cut-level bounds are formalized here.",
+        "reference": "https://csrc.nist.gov/pubs/fips/205/final",
+        "relationship": "Provides the hypertree and multi-leaf Merkle authentication structure analyzed universally here.",
+        "title": "FIPS 205: Stateless Hash-Based Digital Signature Standard (SLH-DSA)"
+      }
+    ],
+    "discovery_basis": "Verified in Lean 4.36.0 with zero Mathlib imports and zero sorry; proves general Merkle multiproof conservation, cap-level bounds, hypertree extension, and clustered attainment."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/hypertree-multiproof-conservation.json",
+    "reproduce": "Run pnp preflight PR_NUMBER --wait (or lean on the extracted source under Lean 4.36.0). Zero Mathlib imports, zero dependencies; compiles locally in under 5 seconds with zero sorry and zero warnings."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2EaAc1D3964501b69e348F0B37A08dF19f0Fd7bC",
+    "contributions": "Formulated and proved HypertreeMultiproof.result in pure Lean 4.36.0 (exact level conservation, multiproof authCost/hashCost identity, universal cap-level Octopus/PORS+FP bounds, hypertree extension, and clustered power-of-two attainment) with AI assistance.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Models deduplicated binary Merkle multiproof sibling counts and internal compression counts combinatorially over strictly sorted leaf index lists. Does not include concrete hash-function ROM/QROM security reductions or grinding distributions."
+}

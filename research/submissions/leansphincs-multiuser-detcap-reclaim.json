@@ -1,0 +1,68 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Reclaiming both multi-user security bits dropped in ethereum/lean-sphincs#99 via deterministic FORS support caps and exact lower-bound pinches",
+  "research_direction": "Multi-user FORS coverMax and sign-mode security for leanSPHINCS (#74 and draft #99): reclaiming dropped bits and exact lower-bound pinches.",
+  "claim": "Draft PR ethereum/lean-sphincs#99 (commit fabf373c) raises leanSPHINCS-144 signing limits from 340,000 to 348,900 (standard, b=20) and from 32,610,000 to 34,845,500 (automated, b=28), while under #74's 8th-moment coverMax certificate automated sign-mode multi-user security drops at 2^30 and 2^40 users from 133 to 132 bits and from 130 to 129 bits. We prove (LeanSphincsMultiUser.result) that both drops are not necessary losses under the upstream security model—recoverable by replacing the existing moment-based certificates—and establish exact two-sided pinches of the true coverMax bit levels: (1) General FORS deterministic support cap: for all k, a, h, b and every signature list sigs, coveredFraction (forsCovers k a) h b sigs <= (sum_i (min(|openedAt sigs i|, 2^a) / 2^a)^k) / 2^h; (2) General user-count monotonicity of coverMax covers h b n r in n; (3) General multi-user lower bound: for all k, a, h, b, N >= 1, r, ell, (1 - exp(-N * max(mp - mp^2/2, 0))) * (1 - (1 - 2^(-a))^ell)^k / 2^h <= coverMax (forsCovers k a) h b N r where mp = 2^b * sum_{m >= ell} Bin(r, 2^(-b))(m); (4) Complete standard-mode (b=20, r=348,900) sign-mode table matching draft #99 via a single-cutoff deterministic-cap MGF bound with zero moment tables: signModeTotal <= q * 2^(-bits) (where signModeTotal and usersCallsBound are local conservative majorants/abstractions of upstream's harith and usersCalls obligations) for all 1 <= n <= 2^nu and q >= 829 with (nu, bits) in {(10,138), (20,134), (30,130), (40,126)}; (5) Complete automated-mode (b=28, r=34,845,500) sign-mode table at draft #99's raised limit reclaiming BOTH dropped bits: (nu, bits) in {(10,139), (20,136), (30,133), (40,130)}, where 2^40 -> 130 uses deterministic-cap MGF alone and 2^30 -> 133 uses a two-cutoff heavy-level independent-max decomposition (L_bg=8, L_heavy=10) with a collision-count Chernoff tail at ell=11; (6) Upgrade of main's 32,610,000 automated 2^10-user bound from 139 to 140 bits; (7) Four exact lower-bound pinches: 2^(-134) < coverMax(..., 28, 2^30, 34845500), 2^(-131) < coverMax(..., 28, 2^40, 34845500), 2^(-135) < coverMax(..., 20, 2^20, 348900), and 2^(-131) < coverMax(..., 20, 2^30, 348900), proving 133, 130, 134, and 130 are the exact unimprovable integer bit levels of coverMax.",
+  "novelty": "Checked against all post-quantum-signatures PRs through #1166 (merged, open, and closed): no prior submission analyzes ethereum/lean-sphincs#74 and draft #99's multi-user coverMax / sign-mode security bounds, reclaims the two multi-user bit drops in draft #99 (133->132 at 2^30 users and 130->129 at 2^40 users), upgrades main's 32,610,000 2^10-user bound from 139 to 140 bits, or proves matching two-sided multi-user lower bounds pinching coverMax to its exact integer bit level. Adjacent credited works study multi-key transcript-averaged FORS exposure (#1014), deterministic support caps and first moments at pinned 24-tree dimensions (#1018), two-sided maximum-load occupancy (#954), single-key FORS second-moment tightness (#859), and binomial hypertree mixtures (#418); none recovers draft #99's dropped multi-user bits or proves the four coverMax pinches. Building on upstream Cover/Occupancy.lean's negative-dependence framework, our deterministic FORS support-cap MGF bound, two-cutoff heavy-level independent-max decomposition, and general multi-user lower bound eliminate the moment-inflation gap.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/lean-sphincs/pull/99",
+      "relationship": "Upstream draft PR (commit fabf373c) raising leanSPHINCS-144 signing limits to 348,900 / 34,845,500 while dropping automated sign-mode multi-user security at 2^30 and 2^40 users from 133->132 and 130->129 bits; this result reclaims both bits and pinches them sharply from below."
+    },
+    {
+      "reference": "https://github.com/ethereum/lean-sphincs/pull/74",
+      "relationship": "Merged upstream multi-user sign-mode security formalization (commit 3d80ab40) defining coverMax, Fors.Covers, Cover/Occupancy negative dependence, and bounding coverMax via an 8th-moment rational table; this work adapts the negative-dependence infrastructure to sublist-monotone events and replaces the 8th-moment certificate with deterministic-cap MGF, heavy-level max decompositions, and general lower bounds (using local conservative majorants signModeTotal and usersCallsBound for upstream's harith and usersCalls)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1014",
+      "relationship": "Credited multi-key FORS exposure bound over random signing transcripts; closest track neighbor, but does not analyze ethereum/lean-sphincs#74/#99's max-over-N-users coverMax, reclaim draft #99's dropped bits, or prove the four coverMax lower-bound pinches."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1018",
+      "relationship": "Credited deterministic FORS support cap and exact first moment at pinned 24-tree dimensions; does not treat multi-user max-over-N-users coverMax or ethereum/lean-sphincs#99's 16-tree automated/standard tables."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/954 and #859 and #418",
+      "relationship": "Credited two-sided maximum-load occupancy bounds (#954), single-key FORS second-moment tightness (#859), and exact binomial hypertree mixtures (#418); none proves the multi-user coverMax reclamation or the four two-sided bit-level pinches."
+    }
+  ],
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/lean-sphincs/pull/74",
+        "title": "lean-sphincs multi-user sign-mode security formalization (PR #74, commit 3d80ab40)",
+        "authors": [
+          "ethereum/lean-sphincs contributors"
+        ],
+        "relationship": "Provides the upstream Fors.Covers, coverMax semantics, and Cover/Occupancy.lean negative-dependence proof structure adapted here to sublist-monotone events; our deterministic-cap MGF bound, two-cutoff heavy-level decomposition, and multi-user lower-bound pinches are new.",
+        "priority_evidence": "Merged upstream in ethereum/lean-sphincs#74 (commit 3d80ab40)."
+      },
+      {
+        "reference": "https://github.com/ethereum/lean-sphincs/pull/99",
+        "title": "lean-sphincs draft ROM proof raising signing limits (PR #99, commit fabf373c)",
+        "authors": [
+          "alexanderlhicks",
+          "ethereum/lean-sphincs contributors"
+        ],
+        "relationship": "Draft PR introducing the raised 348,900 / 34,845,500 signing limits and the 133->132 and 130->129 multi-user bit drops reclaimed by this submission.",
+        "priority_evidence": "Open draft PR ethereum/lean-sphincs#99 (commit fabf373c)."
+      }
+    ],
+    "discovery_basis": "Audited post-quantum-signatures PRs through #1166 and upstream ethereum/lean-sphincs#74 (3d80ab40) and draft #99 (fabf373c); adapted Cover/Occupancy.lean negative dependence to sublist-monotone events and developed new deterministic FORS support-cap MGF bounds, a two-cutoff heavy-level independent-max decomposition with collision-count Chernoff tail at load 11, and a heavy-load witness lower bound selected from the index transcript via Bonferroni and negative dependence."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leansphincs-multiuser-detcap-reclaim.json",
+    "reproduce": "Run `pnp check research/submissions/leansphincs-multiuser-detcap-reclaim.json --lean` locally and `pnp preflight PR_NUMBER --wait` under Lean 4.36.0 and Mathlib (Policy v7 six-checker verifier); uses only [propext, Classical.choice, Quot.sound] with zero sorry and zero decide tactics."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Adapted upstream Cover/Occupancy.lean negative-dependence infrastructure from ethereum/lean-sphincs#74 and designed, formalized, and proved the deterministic-cap MGF bounds, heavy-level decomposition, multi-user bit reclamations, and exact lower-bound pinches in Lean 4.36.0 with AI assistance."
+  },
+  "limitations": "Classical Random Oracle Model (ROM) plus Keccak-f[1600] random-permutation-model (RPM) indifferentiability transfer matching ethereum/lean-sphincs#74 and draft #99 (using local conservative majorants/abstractions usersCallsBound and signModeTotal for upstream's usersCalls and harith obligations); NOT a QROM proof. Assumes upstream's MuRomBound game-hopping reduction (Proof/MultiUser/Main.lean and Transfer.lean) linking adversarial advantage to the sign-mode bound. Five-tuple benchmark applicability note: leanSPHINCS-144 uses plain 16-tree FORS (k=16, a=10), 5,646-byte signatures, 812 verifier hashes, and upstream signing limits 348,900 / 34,845,500 targeting classical 143-bit single-user and 126-140-bit multi-user sign-mode security; EIP-7623 total gas and signing-hash counts are not evaluated by this theorem, and the upstream signing limits are distinct from the EIP-7623 SPHINCS- q_s = 2^16 / 2^20 benchmark regimes. Exact lower-bound pinches formally certify unimprovable integer bit levels on 4 of the 8 draft #99 rows (aut 2^30=133, aut 2^40=130, std 2^20=134, std 2^30=130); on the remaining 4 rows, an approximate numerical diagnostic (not an exported formal conclusion) places the single-instance heavy-load lower bound within roughly 0.36x-0.77x of 2^-(bits+1) because multi-instance background coverage contributes noticeably."
+}

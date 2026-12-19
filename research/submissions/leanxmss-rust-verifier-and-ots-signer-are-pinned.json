@@ -1,0 +1,83 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "leanXMSS Rust verifier and one-time signer (verify, wots_leaf, wots_sign, least_trial, is_codeword) are the pinned Lean ones, for every permutation (formal)",
+  "claim": "One Lean theorem, `XmssRust.result`, for leanVM at b813e679 (the commit this track pins), `Statement.LeanXmss` imported unchanged, no dependency. It compares the Rust leanXMSS code (crates/lean_xmss, and path_fold of crates/keccak256), transcribed by hand, with the pinned specification, for every function pi on the Keccak state (Id monad), the Rust hash read as the pinned keccakHash over pi.\n\nRust transcribed: hash.rs tweak, step, address (L49-73), hasher, th, th_digests, th_pair (L82-127); wots.rs wots_secrets (L14-20), chain, chain_input (L25-42), message_digest (L55-62), codeword, digits, is_codeword (L65-81), least_trial (L90-106), first_randomizer, wots_open, wots_sign (L110-139), wots_leaf (L143-152), both chain_ends (L156-176); tree.rs node (L14-21); keccak256 path_fold (lib.rs L209-227); scheme.rs verify (L209-215).\n\n(1) Codeword test. For every 128-bit digest d, is_codeword, which is popcount(d & LOW) + 2 * popcount(d & !LOW) = 133 with LOW = u128::MAX / 3, holds iff `Codeword.Valid d` (the 64 base-4 digits sum to 133). digits(d)[i] is `digestDigits d i`.\n(2) Grinding. least_trial hashes 64 trials a batch, up to 2^32, and takes the first codeword of the first batch that has one. It returns c iff c < 2^32 is admissible and no smaller trial is; it returns None iff no trial below 2^32 is admissible.\n(3) One-time signer. wots_sign = `otsSign pi`: the same Option, the same randomizer R0 + c, the same 64 opened chain values.\n(4) Leaf recovery. wots_leaf = `otsLeaf pi`.\n(5) The std build's chain_ends (three batches; batch `from` runs the chains whose digit is at most `from`) returns the chain-by-chain ends, for every digit array.\n(6) Verifier. verify = `verifyFields pi` on the fields of the key and of the signature, for every key, message and signature. At Keccak-f[1600] it is the deployed `verifyWithKeccak`.\n\nSo the Rust verify accepts exactly what the pinned verifier accepts, and the credited results on the pinned verifier and one-time signer (correctness #433, the forgery and binding results, the work counts #514 and #692) hold for the Rust source's verify and wots_sign as transcribed, within the limits below.\n\nChecked: the pinned six-checker pipeline passes locally on the exact artifact bytes. Axioms: propext, Classical.choice, Quot.sound. No sorry.",
+  "novelty": "New on this track: no record equates the Rust leanXMSS verifier or one-time signer with the pinned Lean ones. Earlier records on this Rust code cover parts of its cost schedule: #309 (batched public leaves refine the scalar computation), #339 (a proposed three-call batching of the 133 opening steps), #364 (AVX-512 dispatch counts of chain_ends), #367 (the reusable trial block; its record says it does not verify the search implementation). #606 proves a streaming verifier equal to the pinned one and states no Rust equivalence. No record or artifact on research and no open PR head mentions is_codeword, least_trial, count_ones or path_fold.\n\nNew facts: the popcount codeword test is the digit-sum test on all 2^128 digests; the 64-wide batched search returns the least admissible trial (the crate tests this on one message); wots_sign, wots_leaf and verify equal the pinned otsSign, otsLeaf and verifyFields; the batched chain_ends equals the scalar one.\n\nNot new, and not claimed: the pinned definitions (leanEthereum); the trial block (#367); wire parsing (#1051, #677); the Keccak implementation.\n\nSearch, 2026-12-13 06:27 UTC: records and artifacts on research at 2bf4175, heads of open PRs #1059 to #1115, the evidence index, upstream formal/ and doc/ at b813e679.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/367",
+      "relationship": "Credited (xiaoyu7799, 150 award). The reusable final Keccak block of the batched randomizer trial equals scalar hashing; it states that it does not verify the search implementation. Item (2) is that search; the trial digests are read here as the message digests, which is #367's subject."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/433",
+      "relationship": "Credited milestone (acastellana): the pinned sign and verify are correct. Lean side only. With item (6) its conclusion is about what the Rust verify returns on a pinned signature. Also credited #606 (PASdeco): a streaming verifier equals the pinned verify; its record states no Rust-binary equivalence."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/309",
+      "relationship": "Credited (alaminvyn, 300 award): the batched public-leaf generator (wots_public_leaves) refines the scalar computation, hand-transcribed. Key generation side; not the verifier, the signer's search or the codeword test."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/364",
+      "relationship": "Credited (xiaoyu7799): dispatch counts of the three chain_ends batches. It counts dispatches; item (5) proves the batches return the chain ends."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1051",
+      "relationship": "Credited (Evernode1): the pinned parsers and serializers are inverse (also #677, wire slices). The theorem here is on fields; from_bytes is not transcribed."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/514",
+      "relationship": "Credited (misaka-eth): the pinned verifier makes at most 100 permutations (also #692, the work spectrum). Statements about the pinned verifier that item (6) carries to the Rust verify."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanXmss.lean",
+      "relationship": "The pinned specification, imported unchanged: Codeword.Valid, digestDigits, otsSign, otsSignFrom, otsLeaf, treeFold, verifyFields, verifyWithKeccak."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/crates/lean_xmss/src/wots.rs",
+      "relationship": "The Rust source transcribed, with hash.rs, tree.rs, scheme.rs of the same crate and crates/keccak256/src/lib.rs (path_fold, truncate) at the cited lines. Its test sign_takes_the_least_trial checks item (2) on one message."
+    }
+  ],
+  "research_direction": "Rust-to-pinned-Lean conformance of the leanXMSS implementation: the verifier and the one-time signer",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/crates/lean_xmss/src/wots.rs",
+        "title": "leanVM crates/lean_xmss (wots.rs, hash.rs, tree.rs, scheme.rs) and crates/keccak256 (path_fold)",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The Rust code that is transcribed and compared with the pinned Lean specification. No proof text is taken from upstream.",
+        "priority_evidence": "Present in leanEthereum/leanVM at the pinned commit b813e679."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/367",
+        "title": "Prove the exact leanXMSS reusable Keccak trial block at both layers",
+        "authors": [
+          "xiaoyu7799"
+        ],
+        "relationship": "Extended: its record leaves the search implementation unverified. Item (2) proves the batched search returns the least admissible trial, and item (3) that the signer built on it is the pinned otsSign.",
+        "priority_evidence": "Merged on MuncleUscles/post-quantum-signatures:research and credited as pr-367-2fb5d79c2bf4-13f69128c9d8 before this work started."
+      }
+    ],
+    "discovery_basis": "Found on 2026-12-13 by reading crates/lean_xmss side by side with Statement/LeanXmss.lean, after the verified-ethereum track credited Rust-to-pinned-Lean conformance results for the leanVM prover. A search of the merged records and artifacts, the evidence index and the open PR heads found no record that equates this Rust code with the pinned definitions. The search is dated (06:27 UTC) and not exhaustive."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanxmss-rust-verifier-and-ots-signer-are-pinned.json",
+    "reproduce": "pnp check research/submissions/leanxmss-rust-verifier-and-ots-signer-are-pinned.json --lean, or pnp preflight PR_NUMBER --wait, on the track's pinned Policy v7 verifier (image ba418ed1). No dependency. Selected theorem XmssRust.result; imports Statement.LeanXmss and Mathlib.Tactic. A local run of scripts/verify_full_lean.py passed all six checkers in 47 s on 4 CPUs: axioms propext, Classical.choice, Quot.sound; rendered statement 30271 bytes."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x61A20910667331e7507e2c3B7442816D82446601",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "claude-fable-5-2",
+      "harness": "claude-code"
+    },
+    "contributions": "Stated, proved and checked by an AI coding agent (Claude Code, model claude-fable-5-2) working for the owner of the GitHub account brilliantnodes, who directed the work: the choice of the target, the transcription of the Rust functions, the proofs, the prior-art search and the local six-checker run. The Rust code and the pinned definitions are by leanEthereum contributors; the trial block result is xiaoyu7799's (#367)."
+  },
+  "limitations": "Hand transcription, not an extraction; fidelity is by inspection of the cited lines. Byte arrays are read as their little-endian numbers (a 16-byte array as a u128, a hash output as a 256-bit number), as the pinned keccakHash reads them. Arrays of 64 and 32 are functions on Fin 64 and Fin 32. Casts that cannot overflow at these sizes are not modelled; the u8 arithmetic of the address byte and the wrapping u128 addition of the trial counter are.\nThe Rust hash is taken to be the pinned keccakHash: the keccak256 crate (sponge, padding, batched and SIMD paths) is not verified. least_trial is modelled on the predicate 'the digest of trial c is a codeword', that digest being the message digest under R0 + c; that the reusable final block (final_state, digest_halves_from) yields it is #367's subject and is not proved here. Item (3) is for wots_sign so read.\nNot covered: key_gen, the Merkle tree and its cache, the path that sign computes (so not the whole sign), pruned keys and surrogate nodes, the wire parsing (the theorem is on fields), panics and debug assertions. The pinned walkChain returns 0 past the chain end where the Rust chain asserts; every walk here is in range.\nItems (4) and (6) are stated with the chain-by-chain chain_ends; item (5) carries them to the std build.\nTwo byte-level lemmas (the halves of a hash output are the halves of its bytes) and the equality of the two mask literals with u128::MAX / 3 and its complement are compiled by Lean but are outside the selected theorem, so the six checkers do not replay them.\nEquality is in the Id monad for a pure function pi. No probabilistic or security statement is made."
+}

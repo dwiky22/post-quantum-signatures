@@ -1,0 +1,88 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Parameterised classical RPM reconciliation and sharp FORS tree-count frontier across pinned LeanVM, #99 (N=18), and #90 sphincs-160 (N=20)",
+  "claim": "We prove LeanSphincsThreeRegimeRpm.result over Statement.LeanSphincs (LeanVM@b813e679, self_defs=0, zero custom types, strictly classical single-user RPM; plain k-tree FORS predicate with hypertree pruning, NOT compressed FORS+C). (1) Pinned extraction & RPM thresholds: tying to Sphincs.signatureLimit=1182000000, Sphincs.securitySlack=2^19, and Sphincs.signatureByteCount=7740 (byte count only; verifier hash/perm counts are formula-level), we prove for any (q+slack)*2^-secBits <= 2^-B (B<=secBits) exact IsGreatest query budget 2^(secBits-B)-slack (if slack<=2^(secBits-B)) and impossibility otherwise. From Sphincs.LeanSphincsStronglyUnforgeable we extract the weakened bound Common.SufCma.StronglyUnforgeable ... 1 B for all B<=108, and exact IsGreatest query-existence bit ceilings 108 (pinned 127b, slack 2^19, q=0 at B=108), 133 (#99 143b, published RPM slack 829, max q=195 at B=133), and 149 (#90 159b, slack 918, max q=106 at B=149); note #99/#90 charge final verification to q whereas pinned LeanVM does not. (2) ADRS-parameterised cost formula regimeCost(N,k,a,d,h,m,w,v,T,cBytes,adrsBytes)=(sigBytes,verifyHashes,verifyPerms) proves exact block-rounding invariance across adrsBytes in {22, 32} at all three regimes: pinned (7740, 491, 515), #99 (5646, 812, 829), #90 (6732, 898, 918). Mandatory 5-tuples (sig_bytes, verifier_hashes, eip7623_total_gas, signing_hashes, q_s): pinned (7740, 491, uneval, uneval, 1182000000; holds at 2^16 & 2^20), #99 (5646, 812, uneval, uneval, 348900 std [2^16 only] / 34845500 aut [2^16 & 2^20]), #90 (6732, 898, uneval, uneval, 89600 std [2^16 only] / 6930000 aut [2^16 & 2^20]). (3) General plain-k-tree pruned FORS headroom law 2^(-a*(k2-k1))*forsRisk(k1)<=forsRisk(k2) (1<=k1<=k2, giving >=64x normalized inflation for #90's Delta_k=1 vs #99) and SHARP minimal tree-count frontier at 159 bits under #99's budgets: IsLeast k = 18 standard (r=348900, b=20; k=17 fails by >=38x, k=18 passes) and IsLeast k = 19 automated (r=34845500, b=28; k=17 fails by >=96x, k=18 STILL fails by >=1.07x [>1.065x], k=19 passes). Also: exact IsGreatest power-envelope load caps 25/2/1 for 128/144/160 bits (at 127 bits pinned cap is 26) and positive certs forsRisk<=2^-(8N-1) across all 5 live profiles. (4) Pairwise orderings: bits/byte 127/7740 < 159/6732 < 143/5646, std cap ratio 348900/89600 in (3.89, 3.90), and sharp IsLeast key counts of 4 keys (std) and 6 keys (aut) for #90 to cover #99's budgets. (5) General WOTS+C unrestricted radix-capacity minima (IsLeast v with w^v>=2^(8N): 64, 36, 40), layer admissibility iff T<=v*(w-1), and extremal sharpness card=1 at T=v*(w-1) and card=v at T=v*(w-1)-1 (1<=v, 2<=w). Migration remark: pinned LeanVM@b813e679 anchors the spec while the parameterised theorem instantiates across open PRs #99 and #90.",
+  "novelty": "First single-bundle zero-self-def formal reconciliation of the three live leanSPHINCS parameter regimes (pinned LeanVM@b813e679, ethereum/lean-sphincs#99 N=18, and #90 sphincs-160 N=20) under one classical single-user RPM theorem, establishing the sharp minimal 159-bit FORS tree-count frontier at #99's signing budgets: k=18 (standard, r=348,900) vs k=19 (automated, r=34,845,500), refuting naive Delta_k=2 sufficiency by proving k=18 still exceeds 2^-159 by >=1.07x (>1.065x) in the automated profile. Extends and stays strictly distinct from prior ledger results: #418/#421 (general occupancy law and risk-sum machinery), #551 (two-sided pinned FORS bracket), #586/#692 (pinned 515-perm verifier accounting), #1038/#1051/#1088 (pinned N=16 verifier trace, wire bijections, byte volume), #1125 (#99 WOTS+C T=340 frontier), and open #1167 (multi-user deterministic support cap and bit reclamation for #99). Adds ADRS-width block-rounding invariance (22 B vs 32 B) across all three regimes, exact RPM query/bit ceilings using #99's published RPM slack 829 (108/133/149 bits), 5-profile rational certificates alongside 3 cross-regime FORS refutations, Pareto bits/byte and key-count crossings (4 and 6 keys), and general WOTS+C extremal (v, T) sharpness witnesses. Distinct from #1072 (radix-16 WOTS+C chain-count minima 34/50/66 vs SLH-DSA 35/51/67), our unrestricted radix-capacity minima (64/36/40) appear only as one component of the unified three-regime RPM and sharp k=18/19 FORS frontier.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/tree/b813e6792/formal/Statement/LeanSphincs.lean",
+      "relationship": "Pinned Policy v7 leanSPHINCS specification and classical RPM end statement Sphincs.LeanSphincsStronglyUnforgeable (N=16, 7740 B, 127 bits, slack 2^19, limit 1,182,000,000) directly imported here."
+    },
+    {
+      "reference": "https://github.com/ethereum/lean-sphincs/pull/99",
+      "relationship": "Open upstream N=18 regime (k=16, a=10, v=36, T=340, 22 B compressed ADRS, published RPM slack 829) with signing limits 348,900 (std) and 34,845,500 (aut) at 143-bit RPM security and 5,646 B signatures."
+    },
+    {
+      "reference": "https://github.com/ethereum/lean-sphincs/pull/90",
+      "relationship": "Open upstream sphincs-160 (N=20, k=17, a=10, v=40, T=375, 22 B compressed ADRS, slack 918) targeting 159-bit RPM security, 6,732 B signatures, 918 perms (898 hashes), and 89,600 / 6,930,000 limits."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/418",
+      "relationship": "General occupancy law and risk-sum machinery (alongside #421); our theorem builds a self-contained pruned FORS headroom inequality, 5-profile certificates, and the sharp k=18/19 frontier across #99 and #90."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/551",
+      "relationship": "Two-sided pinned N=16 FORS exposure bracket; our work reconciles all three live regimes including pruned #99/#90 profiles and proves the sharp k=18/19 159-bit minimal tree-count frontier."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/586",
+      "relationship": "Pinned 515-perm verifier Keccak accounting (alongside #692); we parameterize by adrsBytes and prove block-rounding invariance (22 B vs 32 B) across pinned, #99 (829 perms), and #90 (918 perms)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1038",
+      "relationship": "Pinned N=16 accepted verifier hash trace (489 tweakable hashes; alongside #1051 wire bijections and #1125 #99 WOTS+C frontier); does not reconcile all three regimes or extract RPM/FORS frontiers."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1167",
+      "relationship": "Merged PR treating multi-user deterministic FORS support caps and bit reclamation for #99; disjoint from our strictly single-user classical RPM three-regime reconciliation and sharp k=18/19 frontier."
+    }
+  ],
+  "research_direction": "Parameterised classical RPM reconciliation and sharp FORS tree-count frontiers across live leanSPHINCS regimes",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/tree/b813e6792/formal/Statement/LeanSphincs.lean",
+        "title": "leanVM Statement.LeanSphincs (pinned commit b813e679)",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Supplies the imported pinned leanSPHINCS constants, signatureByteCount, and Sphincs.LeanSphincsStronglyUnforgeable statement.",
+        "priority_evidence": "Pinned Policy v7 library module in MuncleUscles/post-quantum-signatures."
+      },
+      {
+        "reference": "https://github.com/ethereum/lean-sphincs/pull/99",
+        "title": "ethereum/lean-sphincs PR #99 (N=18 raised signing limits, RPM slack 829)",
+        "authors": [
+          "ethereum/lean-sphincs contributors"
+        ],
+        "relationship": "Defines the open N=18 (k=16, a=10, h=5+5+18, v=36, T=340, 22 B ADRS, RPM slack 829, 348,900/34,845,500) parameter regime reconciled by the general theorem.",
+        "priority_evidence": "Live open upstream PR in ethereum/lean-sphincs."
+      },
+      {
+        "reference": "https://github.com/ethereum/lean-sphincs/pull/90",
+        "title": "ethereum/lean-sphincs PR #90 (sphincs-160, N=20, FORS 17x10, slack 918)",
+        "authors": [
+          "ethereum/lean-sphincs contributors"
+        ],
+        "relationship": "Defines the open N=20 (k=17, a=10, h=5+5+18, v=40, T=375, 22 B ADRS, slack 918, 89,600/6,930,000, 6,732 B, 918 perms / 898 hashes) parameter regime reconciled by the general theorem.",
+        "priority_evidence": "Live open upstream PR in ethereum/lean-sphincs."
+      }
+    ],
+    "discovery_basis": "Direct inspection of pinned Statement.LeanSphincs (LeanVM@b813e679) alongside open ethereum/lean-sphincs PRs #99 (fabf373c, Proof/Rpm/Keys.lean & Scheme/Spec.lean) and #90, plus audit of post-quantum-signatures prior art (#418, #421, #551, #586, #692, #1038, #1051, #1088, #1125, #1167)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leansphincs-three-regime-rpm-reconciliation.json",
+    "reproduce": "Verify research/submissions/leansphincs-three-regime-rpm-reconciliation.json with pnp check and the pinned Policy v7 isolated 6-checker Lean 4.36.0 verifier against Statement.LeanSphincs (LeanVM@b813e679)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formalization, mathematical proofs, parameterised classical RPM reconciliation and sharp FORS tree-count frontier across pinned LeanVM@b813e679, #99, and #90, and Lean 4.36.0 verification with AI assistance."
+  },
+  "limitations": "Scope is strictly classical single-user random-permutation-model (RPM) arithmetic and plain k-tree FORS r-subset exposure with hypertree pruning (NOT compressed FORS+C); no multi-user SUF-CMA (MU-SUF-CMA) or quantum random-permutation-model (QRPM) claims are made. EIP-7623 total gas and signing hash counts are unevaluated here (marked uneval in the 5-tuples). Only the pinned signature byte count (7,740 B) is tied directly to Sphincs.signatureByteCount; verifier hash and Keccak-f permutation counts in regimeCost are formula-level rather than derived from verifier runtime execution. Upstream PRs #99 and #90 charge final verification to the adversary query budget q, whereas the pinned LeanVM@b813e679 statement does not; similarly, the extracted (q+1)*2^-108 bound is a weakening/query-existence extraction from pinned (q+2^19)*2^-127 (with B=108 attained at q=0). The power-envelope load caps 25/2/1 correspond to 128/144/160-bit thresholds (at 127 bits pinned cap is 26), and WOTS+C chain-count minima 64/36/40 concern unrestricted radix capacity w^v >= 2^(8N) (with positive v, w). The pinned extraction takes Sphincs.LeanSphincsStronglyUnforgeable as an explicit premise (discharged upstream in LeanVM@b813e679 by Sphincs.leanSphincsStronglyUnforgeable) so all six Policy v7 checkers verify without replaying upstream FORS tables, and #99/#90 instantiations evaluate the parameterised formulas at the upstream parameter tuples rather than importing unpinned commits."
+}

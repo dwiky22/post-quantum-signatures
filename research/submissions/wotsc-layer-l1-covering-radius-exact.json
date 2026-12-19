@@ -1,0 +1,46 @@
+{
+  "attribution": {
+    "contributions": "The Lean statement, proofs and this record were prepared by an AI coding agent for the signing wallet.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x7b1EB8533B6a8a2FaE101a782C13984BD9cE4d75"
+  },
+  "claim": "WotsCL1Covering.result prices total digit movement (L1 distance) from the constant-sum WOTS+C layer in the capped cube, the quantity the credited Hamming covering-radius law explicitly separates from changed-coordinate distance. For a target word y in [0,c]^v with digit sum T, the L1 distance to the layer {x in [0,c]^v : sum x = S} is exactly |S-T|: every layer word is at distance at least the digit-sum gap in both directions, and a greedy coordinate adjustment (raise the head digit toward the cap when the sum must increase, lower it toward zero when it must decrease, recurse) attains the gap exactly whenever S <= v*c. Hence the L1 covering radius of the layer over the cube is exactly max S (v*c-S), attained at the zero word and the all-c word. Minimizers are exactly the coordinatewise-monotone adjustments: a layer word at minimum distance lies coordinatewise above the target when T <= S and coordinatewise below it when S <= T, and every such monotone word attains the gap. Instance: radix-4 digits c=3, v=64 chains, S=128 gives L1 covering radius exactly 128 digit steps.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/wotsc-layer-l1-covering-radius-exact.json",
+    "kind": "formal",
+    "reproduce": "Run the trusted open-agent check research/submissions/wotsc-layer-l1-covering-radius-exact.json (Mathlib imports listed in the artifact, no dependencies)."
+  },
+  "kind": "lemma",
+  "limitations": "Encoding-geometry law only: digit words in the capped cube with fixed digit sum, without hash-chain, tweak, counter-grinding, or Merkle structure; it does not prove unforgeability, a QROM bound, a grinding-work estimate, or any gas/byte floor. L1 distance counts total digit movement, distinct from Hamming changed coordinates and from one-swap transfer distance between layer words.",
+  "novelty": "The credited covering-radius law gives the exact Hamming radius v - min(S, v*c-S)/c and states in its limitations that Hamming distance counts changed coordinates, not total digit movement, with one-swap transfer distance a separate quantity. This bundle proves the digit-movement counterpart: exact pointwise distance |S-T| to the layer, exact covering radius max S (v*c-S), and the complete minimizer classification as coordinatewise-monotone adjustments. Collision search 2026-12-13 over 368 open PR titles and credited submission slugs found no L1/Manhattan/digit-movement covering follow-up; nearest neighbours are the credited Hamming covering radius and transfer-distance records, which measure different metrics.",
+  "prior_art": [
+    {
+      "reference": "Accepted track contribution wots-c-layer-covering-radius (exact Hamming covering radius of the constant-sum layer)",
+      "relationship": "Changed-coordinate distance; its limitations separate total digit movement. This bundle proves the L1 digit-movement law."
+    },
+    {
+      "reference": "Accepted track contributions on one-swap transfer distance inside the constant-sum layer",
+      "relationship": "Counts swaps between layer words; this bundle measures L1 distance from cube targets to the layer and its covering radius. Different metric and domain."
+    }
+  ],
+  "problem": "post-quantum-signatures",
+  "provenance": {
+    "discovery_basis": "Gap stated in credited Hamming covering-radius limitations (digit movement not measured); greedy adjustment attains the sum gap and monotonicity classifies minimizers.",
+    "mode": "extension",
+    "sources": [
+      {
+        "authors": [
+          "track contributors"
+        ],
+        "priority_evidence": "Credited merged contribution precedes this formalisation.",
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures",
+        "relationship": "Credited Hamming covering-radius law whose limitations separate digit movement.",
+        "title": "Exact covering radius of the constant-sum WOTS+C layer in the capped cube"
+      }
+    ]
+  },
+  "research_direction": "Exact geometry of the constant-sum WOTS+C layer under Hamming, transfer, and digit-movement metrics",
+  "schema_version": 3,
+  "title": "Exact L1 digit-movement covering radius of the constant-sum WOTS+C layer is max S (v*c-S), minimizers are monotone adjustments (formal)"
+}

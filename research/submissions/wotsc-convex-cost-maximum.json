@@ -1,0 +1,67 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact separable strictly-convex cost maximum of capped constant-sum WOTS+C layers: concentrated words are the unique maximizer profile",
+  "claim": "For every strictly convex digit cost f : Nat -> Int (forward differences strictly increasing), cap c > 0, and WOTS+C word of v chains with digits at most c and digit sum T = k*c + r (r < c, T <= v*c), the separable cost sum_i f(x_i) is at most k*f(c) + (v-k)*f(0) if r = 0 and k*f(c) + f(r) + (v-k-1)*f(0) if r > 0. The bound is attained by the concentrated word, and equality holds only for concentrated profiles: every digit is 0, c, or r, with at most one non-extreme digit and none when r = 0. On the leanXMSS layer (c,v,T) = (3,58,106) every strictly convex digit cost is maximized exactly by 35 digits at cap 3, one digit 1, and 22 digits 0, with maximum 35*f(3) + f(1) + 22*f(0).",
+  "novelty": "PR #911 proves the maximum only for the quadratic cost sum x_i^2, and open PR #1262 only for cubed digits at deployed parameters; PR #1216 (ours) proves the opposite extremum, the balanced minimum. No credited or open result found characterizes maximizers for an arbitrary separable strictly convex digit cost under a digit cap. This theorem gives the exact maximum value, attainability, and complete equality profile simultaneously for every strictly convex f and every capped layer (c,v,T), generalizing the quadratic concentrated-profile law rather than restating a parameter slice.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/post-quantum-signatures PR #911: exact maximum quadratic chain work and concentrated-codeword characterisation on constant-sum WOTS+C layers",
+      "relationship": "Closest credited neighbour: quadratic cost only, with concentrated equality profile; it does not cover arbitrary strictly convex separable costs or their exact maximum formula."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures PR #1262 (open): exact extremal cubed-digit law for leanSPHINCS and leanXMSS layers",
+      "relationship": "Open neighbouring work for the single cubed-digit cost at deployed parameters; not a general strictly-convex cost law for all capped layers."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures PR #1216: exact separable strictly-convex cost minimum, balanced minimizers",
+      "relationship": "Our first result and the dual extremum: minimum/balanced profile without a cap hypothesis. This submission proves the distinct maximum/concentrated classification, where the cap is essential."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures PR #830: WOTS+C exposure majorization law",
+      "relationship": "Majorization-style exposure comparison for concentrating residual capacity; it does not price arbitrary separable strictly convex digit costs or classify maximizers."
+    }
+  ],
+  "research_direction": "Exact cost geometry of capped constant-sum WOTS+C encodings under convex per-chain work models",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://en.wikipedia.org/wiki/Majorization",
+        "title": "Majorization (Hardy-Littlewood-Polya convex symmetric sums)",
+        "relationship": "Classical background: separable convex sums under a fixed total are extremized by balanced and concentrated profiles; this submission formalizes the exact integer maximum and equality classification for capped WOTS+C layers, which the classical statement does not give in this form.",
+        "priority_evidence": "Standard reference for Karamata/majorization background; no WOTS+C layer statement, maximum formula, or equality profile is taken from it.",
+        "authors": [
+          "Wikipedia contributors"
+        ]
+      },
+      {
+        "reference": "https://ethpq.org/research/",
+        "title": "ETHPQ research directory: constant-sum WOTS+C layers and leanXMSS parameters",
+        "relationship": "Track context: capped constant-sum WOTS+C layers, the (3,58,106) leanXMSS layer, and credited neighbouring results cited as prior art.",
+        "priority_evidence": "Live track directory and GitHub PR search read 2026-12-14; used only for parameters and prior-art positioning, not for the proof.",
+        "authors": [
+          "ETHPQ contributors"
+        ]
+      }
+    ],
+    "discovery_basis": "Searched credited, merged, and open post-quantum-signatures PRs on 2026-12-14 for strictly convex costs, concentrated profiles, maximum quadratic work, and cubed digits. Found the quadratic maximum (#911), open cubed-digit extremal law (#1262), exposure majorization (#830), and our balanced minimum (#1216), but no arbitrary separable strictly-convex cost maximum or equality classification. The convex-exchange principle is classical (majorization/Karamata), hence formalization provenance; the exact capped integer formula, pair-exchange proof, attainability, and equality profile are the contribution."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/wotsc-convex-cost-maximum.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/wotsc-convex-cost-maximum.json --lean; the bundle is core-Lean only (no imports) and also compiles standalone under Lean 4.36.0, depending only on propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x6057D60302BFdFE7704e7213C25e4ed44769D147",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "Agent (Muse Spark via Muse harness) searched track prior art, designed the pair-exchange induction, formalized it in core Lean 4.36 with no dependencies, verified it locally with the pinned Lean toolchain and axiom check, and prepared this submission for wallet 0x6057D60302BFdFE7704e7213C25e4ed44769D147."
+  },
+  "limitations": "Combinatorial cost law only: it does not prove unforgeability, does not model a specific hash function, and assumes a separable strictly convex digit cost with an explicit digit cap. Non-strictly-convex costs can have additional maximizers outside the concentrated profile. The cap is essential for the maximum; without it the concentrated profile need not respect the layer. This does not by itself give signature byte or gas floors."
+}

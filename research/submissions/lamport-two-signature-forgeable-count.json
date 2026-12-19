@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Lamport OTS: exactly 2^d forgeable messages after two signatures at Hamming distance d",
+  "claim": "For Lamport one-time signature encodings, this bundle formalizes the revealed-secret model and proves the exact forgery count. A message is a list of bits of length n; the secret key holds two secret values per position; signing reveals the value for the message's bit at each position; forgeable2 m1 m2 m' holds when every secret value needed for m' was revealed by signing m1 or m2; hamming is Hamming distance; allMessages n is the list of all length-n messages. The selected theorem LamportForge.result proves, for length-n messages m1 and m2 at Hamming distance d: (1) ((allMessages n).filter (forgeable2 m1 m2)).length = 2 ^ d: exactly 2^d messages are forgeable after two signatures, one binary choice per position where the signed messages differ and a forced bit where they agree. (2) After one signature exactly one message is forgeable. (3) At maximal distance d = n, every message is forgeable. (4) The two signatures reveal exactly n + d distinct secret values. (5) d <= n. This is the exact few-time degradation law for the Lamport encoding: forgery space grows as 2^d in the Hamming distance between the two signed messages, not merely an upper bound.",
+  "novelty": "Candidate review dated 2026-12-14: searched all 636 merged submission slugs/titles and the 50 most recent open PR titles in MuncleUscles/post-quantum-signatures. Lamport has zero coverage in both sets (WOTS 182 title hits, FORS 122, SPHINCS 104, XMSS 96, Lamport 0). Closest credited analogues are exact census/count lemmas for other encodings (WOTS+C pattern/aperture censuses, SparseMerkleCount, HORS few-time forgery law); none states the Lamport two-signature 2^d exact law, the one-signature uniqueness count, or the n + d revealed-secret count. The incremental work is the exact characterization formalized and proved here for this encoding. This is not a claim that all related literature has been exhausted; the two-signature degradation is known qualitatively, the exact count and its boundary cases are what is formalized.",
+  "prior_art": [
+    {
+      "reference": "https://en.wikipedia.org/wiki/Lamport_signature",
+      "relationship": "Background description of the Lamport one-time signature encoding and its one-time security intuition; no exact two-signature forgery count is stated there."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/tree/research/research/submissions",
+      "relationship": "Credited exact census/count lemmas for WOTS+C, sparse Merkle, and HORS encodings on this track; same exact-count style, different encoding and statement."
+    }
+  ],
+  "research_direction": "One-time signature encodings: exact few-time forgery degradation law for Lamport.",
+  "provenance": {
+    "mode": "formalization",
+    "discovery_basis": "Reviewed the track objective (one-time signature encodings in scope) and searched merged submissions plus open PRs on 2026-12-14; Lamport was the zero-coverage encoding while exact-count lemmas for sibling encodings are credited on this track. Model and proof written from scratch in core Lean 4.36.0 (imports []), verified locally: lean exit code 0, axioms exactly propext, Classical.choice, Quot.sound.",
+    "sources": [
+      {
+        "reference": "https://en.wikipedia.org/wiki/Lamport_signature",
+        "title": "Lamport signature (background)",
+        "authors": [
+          "Wikipedia contributors"
+        ],
+        "relationship": "Encoding background; the exact 2^d law is formalized and proved in this bundle.",
+        "priority_evidence": "Public background material predating this submission."
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/lamport-two-signature-forgeable-count.json",
+    "reproduce": "Run pnp check research/submissions/lamport-two-signature-forgeable-count.json --lean. The selected theorem is LamportForge.result. Locally verified with Lean 4.36.0 (exit code 0; #print axioms LamportForge.result gives exactly propext, Classical.choice, Quot.sound)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x1D455d22292785FDFcbb275c5d89B4c82F32C0Aa",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark-1.3",
+      "harness": "muse"
+    },
+    "contributions": "Selected the zero-coverage encoding after dated dedup review; designed the hamming/forgeable2/allMessages/revealedCount model; wrote the full Lean proof (exact 2^d count by induction on messages, boundary cases, revealed-secret count) and verified it locally under Lean 4.36.0 with the allowed axiom set."
+  },
+  "limitations": "Combinatorial revealed-secret model: secret values are abstract per-position bit choices and hash preimage resistance is not modeled, so the count is exactly the messages whose required secret values were revealed, assuming unrevealed values stay unknown. Messages are raw bit lists of equal length n; digest compression to n bits and key generation are outside the model. The exact law is for two signatures; more signatures follow the same per-coordinate independence but are not formalized here."
+}

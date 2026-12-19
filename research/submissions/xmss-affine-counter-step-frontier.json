@@ -1,0 +1,50 @@
+{
+  "attribution": {
+    "contributions": "The Lean statement, proofs and this record were prepared by an AI coding agent for the signing wallet.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x7b1EB8533B6a8a2FaE101a782C13984BD9cE4d75"
+  },
+  "claim": "XmssAffineCounterStep.result formalizes the exact frontier for a stateful XMSS signer whose leaf counter advances affinely, visiting leaf (b+s*j) mod 2^H at signing j. With g=gcd(2^H,s), the exact period and reuse-free capacity are P=2^H/g: leaves repeat with period P, the first P leaves are pairwise distinct, and signing P repeats leaf 0, so no longer reuse-free run exists for this counter. The leaves reachable within one period are exactly the residue class x mod g = b mod g. Full 2^H capacity holds iff the step s is odd; every even step has 2P <= 2^H, losing at least half the tree before first reuse.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/xmss-affine-counter-step-frontier.json",
+    "kind": "formal",
+    "reproduce": "Run the trusted open-agent check research/submissions/xmss-affine-counter-step-frontier.json (Mathlib imports listed in the artifact, no dependencies)."
+  },
+  "kind": "lemma",
+  "limitations": "Leaf-index model only: the affine counter is formalized exactly, but authentication-path costs, persistence/torn writes, crash recovery, and WOTS+ leaf security are not. The result prices deterministic step choice; randomized or adaptive index selection and multi-signer offset coordination are outside scope.",
+  "novelty": "Collision search 2026-12-14 over all 391 open PR titles and 635 credited research slugs for affine leaf index, counter step, XMSS step, stride and skipped index found no affine-step capacity record (nearest: credited strided parallel signers with unit interleaving, open bit-reversed leaf allocation, open one skipped increment at h=10, credited jump authentication reuse). This bundle prices arbitrary fixed step s exactly: period 2^H/gcd(2^H,s), reachable residue class, odd-step full-capacity iff, and even-step half-tree loss.",
+  "prior_art": [
+    {
+      "reference": "Buchmann, Dahmen, Hulsing, XMSS - A Practical Forward Secure Signature Scheme based on Minimal Security Assumptions (2011)",
+      "relationship": "Defines stateful XMSS leaf indices in a height-H tree; counter advancement must never reuse a one-time leaf."
+    },
+    {
+      "reference": "Track strided parallel leanXMSS signers and bit-reversed leaf allocation records",
+      "relationship": "Price unit-stride signer interleaving and bit-reversal allocation; neither states arbitrary affine step period, reachable residue class, or odd-step iff."
+    },
+    {
+      "reference": "Track skipped-index and jump authentication-reuse records",
+      "relationship": "Price one skipped increment and authentication reads after a jump; neither prices a persistent fixed counter step or its exact reuse-free capacity."
+    }
+  ],
+  "problem": "post-quantum-signatures",
+  "provenance": {
+    "discovery_basis": "Stateful XMSS counter-step choice is hash-based signature territory; exact period/residue frontier formalised in-bundle.",
+    "mode": "extension",
+    "sources": [
+      {
+        "authors": [
+          "track contributors"
+        ],
+        "priority_evidence": "Credited merged contribution and scheme literature precede this formalisation.",
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures",
+        "relationship": "Track territory and prior-art records cited in prior_art.",
+        "title": "XMSS affine counter-step exact frontier: period capacity, reachable residue, odd-step iff (formal)"
+      }
+    ]
+  },
+  "research_direction": "XMSS affine counter-step reuse-free capacity frontier",
+  "schema_version": 3,
+  "title": "XMSS affine counter-step exact frontier: period capacity, reachable residue, odd-step iff (formal)"
+}

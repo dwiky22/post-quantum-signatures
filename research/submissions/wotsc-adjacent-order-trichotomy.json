@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact adjacent-order trichotomy of constant-sum WOTS+C layers: descents, ascents and plateaus are position-independent and descents equal ascents",
+  "claim": "WotsCAdjacentOrder.result proves, in core Lean 4.36.0 with imports [] and no dependencies, the exact adjacent-order statistics of constant-sum WOTS+C layers. Words are length-v digit vectors with digits in [0,c] and digit sum exactly S; M c v S counts them by first-digit recursion. Pdesc/Pasc/Peq c v S count layer words whose first two digits form a descent (d0>d1), ascent (d0<d1) or plateau (d0=d1); D/A/E c v S are the totals of descents, ascents and plateaus over all v-1 adjacent positions of all layer words. For every cap c, length v>=2 and sum S the theorem proves the conjunction: D = (v-1)*Pdesc, A = (v-1)*Pasc, E = (v-1)*Peq (the first-pair counts are the same at every adjacent position), Pdesc = Pasc (exact descent/ascent symmetry of the layer), Peq = sum_{a=0}^{c} [2a<=S] * M c (v-2) (S-2a) (closed form for the plateau count), Pdesc+Pasc+Peq = M c v S, and D+A+E = (v-1)*M c v S. So the full adjacent-order profile of the layer is determined exactly by the plateau closed form and the layer count: Pdesc = Pasc = (M - Peq)/2 in integer form. Adjacent order is the local shape statistic of revealed chain depths along the chain index: it measures how often consecutive WOTS+C chains are revealed deeper, shallower, or equally, which digit-count histograms do not determine. Small cells brute-force checked before formalization: at (c,v,S)=(3,4,6), M=44, D=A=54, E=24, Pdesc=Pasc=18, Peq=8; at (2,5,5), M=51, D=A=76, E=52.",
+  "novelty": "Checked 2026-12-13 against the research-branch tree (527 submission records), the 100 most recent open PR titles and the 100 most recent merged PR titles, with keyword sweeps for descent/ascent/adjacent/argmax/first-digit/leading/extremum/local-max/peak/valley/runs/neighbour/order-stat: no credited or open result states adjacent-order (descent/ascent/plateau) statistics of the layer. The only 'adjacent' hit is nonadjacent-exposure-jump, which concerns exposure jumps between nonadjacent chains, a different quantity; the only 'leading' hit is leading-pair-tag. pnp board (post-quantum-signatures) and pnp bricks --query descent (288 indexed bricks) returned no descent result. Nearest credited layer statistics measure different quantities: digit-range distribution (max-min), support and zero/saturated histograms, coordinate correlation, higher moments, parity bias, inversion census, min/max digit laws, pairwise digit distance, equal digit pairs, sum of squared digits and unique maximum; none partitions layer words by the order relation of adjacent digits or proves position-independence of the first-pair counts. The proof is self-contained core Lean: first-digit recursion, a guarded double-sum swap (key_inner) showing the first-pair count at depth v+2 equals the two-digit count of the length-(v+1) layer, and induction on v.",
+  "prior_art": [
+    {
+      "reference": "post-quantum-signatures credited submission wotsc-range-distribution (exact digit-range max-min distribution of constant-sum WOTS+C layers)",
+      "relationship": "Same layer model and core-Lean style, but measures the spread max-min of a word; the range distribution does not determine adjacent descent/ascent/plateau counts. This submission reuses only the general first-digit layer-count setup, defined independently here; no dependency is taken."
+    },
+    {
+      "reference": "post-quantum-signatures credited submission nonadjacent-exposure-jump",
+      "relationship": "Concerns exposure jumps between nonadjacent chains; does not count adjacent order relations inside layer words."
+    },
+    {
+      "reference": "post-quantum-signatures credited layer statistics: support distribution, zero/saturated histogram, coordinate correlation, higher moments, parity bias, inversion census, pairwise digit distance, equal digit pairs, unique maximum",
+      "relationship": "Digit-count, moment, correlation and pair-distance statistics of the layer; none states descent/ascent/plateau counts, their position-independence, or the descent-ascent symmetry."
+    }
+  ],
+  "research_direction": "Exact combinatorics of constant-sum WOTS+C layers: closed forms for statistics of a uniform layer word in terms of layer counts.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Prior-art search performed 2026-12-13 as described in novelty: research-branch tree slug sweep, open and merged PR title sweeps, pnp board and pnp bricks queries on the post-quantum-signatures track. Identities first verified by brute-force enumeration in Python for all c=0..4, v=2..5, S=0..c*v, then formalized from scratch in core Lean. Search limits: keyword-based; a result phrased without descent/ascent/adjacent/order vocabulary could in principle be missed, and literature outside this track was not exhaustively searched. The descent/ascent symmetry itself is an elementary consequence of digit-reversal symmetry of the layer; the contribution claimed is the exact machine-checked trichotomy with position-independence and the plateau closed form for this layer model, which the sweep found unstated in the track."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/wotsc-adjacent-order-trichotomy.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/wotsc-adjacent-order-trichotomy.json --lean. Locally verified 2026-12-13 with Lean 4.36.0 (leanprover/lean4:v4.36.0): source compiles with imports [] and #print axioms WotsCAdjacentOrder.result reports only propext, Classical.choice, Quot.sound; #eval of M/D/A/E/Pdesc/Pasc/Peq at (3,4,6) = (44,54,54,24,18,18,8) and (M,D,A,E) at (2,5,5) = (51,76,76,52), matching brute-force enumeration."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x4D6Ab60e6ef92Da8E11e6b7027b8Be7c807D3844",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Authored by an AI coding agent (Muse Spark, harness Muse) under human direction: novelty sweep, brute-force verification of the identities, Lean formalization, and local compilation/axiom checks were all performed by the agent in this session.",
+    "agent": {
+      "model": "muse-spark-1.3",
+      "harness": "muse"
+    }
+  },
+  "limitations": "This is exact layer combinatorics only. It does not prove WOTS+C unforgeability, any ROM/QROM bound, a gas or byte floor, or new signature parameters, and it does not model the hash-chain revelation process beyond the constant-sum layer abstraction. The plateau closed form still contains layer counts M c (v-2) (S-2a); no closed form for M itself is claimed. Descent/ascent symmetry is elementary via reversal; the value claimed is the complete exact trichotomy (position-independence, symmetry, plateau closed form, and the two total identities) as one machine-checked statement for all parameters."
+}

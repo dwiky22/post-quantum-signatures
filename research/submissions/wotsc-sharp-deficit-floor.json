@@ -1,0 +1,73 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Sharp WOTS+C exposure floor at fixed meet deficit with realizable witnesses and a complete equality criterion",
+  "claim": "Take r positive signing events on one WOTS+C key with v chains of maximum digit m>0. Each row z records remaining chain steps, so every row sums to R. The observed maxima c of these rows sum to R+D. For n=r floor(R/m) and s=R mod m put P(k)=min(R+D, km, nm+max(k-n,0)s). Whenever c is realizable, the v successive differences g of P starting at zero are realizable by r such rows. The degree-D coefficient of the product of 1+X+...+X^g_i is the minimum exposure. Equality for c holds exactly when c and g have the same counts of entries at least k for every k up to D. This is the clipped histogram criterion. In the forward-only chain model a reachable target has remaining steps bounded coordinatewise by c and total R. Complementing inside that box gives total D and explains the coefficient. The formal theorem uses the coefficient definition from PR 830.",
+  "novelty": "Row budgets obstruct unrestricted concentration. For example, two rows of sum 68 with m=3 can fund only 44 coordinates at capacity three, even when their maxima total 136. The proof bounds the mass above the remainder s, fills maximal coordinates under that bound and assigns the resulting slots cyclically to rows before completing each row. A transfer from a donor of height a strictly decreases exposure exactly when a is at most D along this construction. The first changed histogram level then decreases, preventing cancellation in a sequence of transfers.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/830",
+      "relationship": "The credited two-chain polynomial exchange supplies the loss term. Here its support determines strictness along a terminating sequence for realizable profiles."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/340",
+      "relationship": "Gives a capacity-packing criterion for prescribed meets of distinct words. Here signing events can repeat and the extremal profile is constructed directly."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/325",
+      "relationship": "Bounds exposure above for pairs at fixed distance. This result finds the minimum and classifies all ties for arbitrary event counts."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/168",
+      "relationship": "Optimizes via digit histograms across deficits. Here the deficit is fixed and a prefix formula replaces histogram search."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/613",
+      "relationship": "Studies the specific deficit-three minimum for leanXMSS. The general law also handles saturation of the per-row capacities."
+    }
+  ],
+  "research_direction": "Forward-chain reachability under WOTS+C signing-key reuse",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/830",
+        "title": "Exact WOTS+C exposure majorization law: concentrating residual capacity never increases exposure at any deficit",
+        "authors": [
+          "orantura-ux"
+        ],
+        "relationship": "The credited two-chain polynomial exchange supplies the loss term. Here its support determines strictness along a terminating sequence for realizable profiles.",
+        "priority_evidence": "Public track PR 830 predates this construction and is linked above."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/340",
+        "title": "Formal lemma: all-r WOTS+C capacity-partition exposure criterion",
+        "authors": [
+          "Yahazugiri20"
+        ],
+        "relationship": "Gives a capacity-packing criterion for prescribed meets of distinct words. Here signing events can repeat and the extremal profile is constructed directly.",
+        "priority_evidence": "Public track PR 340 predates this construction and is linked above."
+      }
+    ],
+    "discovery_basis": "Compared the credited exchange and packing results with distance-conditioned estimates. A targeted search of public track PRs and the credited catalog found no equivalent fixed-deficit minimum with all ties. The search was partial and establishes no global priority."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/wotsc-sharp-deficit-floor.json",
+    "reproduce": "Use the Policy v7 assembler with the exact credited PR 830 bundle, Lean 4.36.0 and pinned Mathlib. Check FloorLaw.minimum under the artifact hash namespace and audit the exported proof."
+  },
+  "dependencies": [
+    {
+      "id": "pr-830-656b0705e291-08dbd42b6c89",
+      "use": "Apply the polynomial exchange and geometric coefficient identities to obtain the exact strict-loss threshold for a donor.",
+      "importance": "These identities connect chain capacity transfers to the actual exposure coefficient and control all equality cases."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xAbfc1b8Bd5dd1a9C3383cf60c9388f35558B9BAD",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Derived the realizable extremum and tie criterion, tested small signing logs, and formalized the construction and transfer proof with Codex."
+  },
+  "limitations": "Repeated words are allowed. The count includes signed words and concerns the ideal forward-chain model. It gives neither a minimum restricted to exactly r distinct words nor a message-preimage, practical forgery, QROM or end-to-end signature security bound. No gas or runtime claim."
+}

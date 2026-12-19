@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact arithmetic-progression census of constant-sum WOTS+C layers: parity formula, existence iff, deployed values",
+  "claim": "WotsCApCensus.result proves in core Lean 4.36.0 (imports [], dependencies []) the exact number of arithmetic-progression codewords in every constant-sum WOTS+C layer (digits in [0,c] on v>=2 chains, digit sum S<=v*c), counted by admissible common difference d. With tri v=v(v-1)/2 and B=min S (v*c-S)/tri v: for odd v the count is 2B+1 if v|S and 0 otherwise; for even v=2m it is 0 unless m|S, in which case it is the parity-restricted interval count 2*(B/2)+1 when (S/m)%2=0 and 2*((B+1)/2) when (S/m)%2=1. The bundle also proves complement symmetry S<->v*c-S, the sharp existence criterion (odd: v|S; even: m|S and ((S/m)%2=0 or B>=1)), the universal bound 2*(c/(v-1))+1, and the bijection between admissible differences and AP codewords (every AP word has admissible difference x1-x0; every admissible d is realized by a unique AP word). Deployed layers: apCount 3 58 106=0 (leanXMSS layer has no AP codeword) and apCount 3 64 128=1 (leanSPHINCS layer has exactly the constant word).",
+  "novelty": "Structured-codeword censuses of constant-sum layers exist for reversal-fixed words (palindromic census, PR #1100), digit-profile orbits (PR #872), support size (PR #862), one-swap graph parameters, and distance laws, and a cyclic-rotation orbit census is open as PR #1199. None counts arithmetic-progression codewords. The AP condition couples digit sum, endpoint range, and integrality of the first digit in a parity-sensitive way: odd length forces v|S, even length forces (v/2)|S plus a parity condition on the difference, so most layers contain zero AP words and the deployed leanXMSS layer is AP-free while leanSPHINCS has exactly one. This exact all-parameter formula with existence iff and the difference/codeword bijection is new.",
+  "prior_art": [
+    {
+      "reference": "post-quantum-signatures credited wotsc-palindromic-census (PR #1100)",
+      "relationship": "Exact count of reversal-fixed (palindromic) codewords in constant-sum layers, expressed via the layer count M, with deployed values. This submission counts arithmetic-progression codewords instead: a different structured family with a parity-of-length divisibility obstruction and closed-form interval count not involving M."
+    },
+    {
+      "reference": "post-quantum-signatures credited WOTS+C digit-profile orbit law (PR #872)",
+      "relationship": "Counts digit multisets/profiles and permutation orbits of the layer. AP codewords are single structured words, not profiles; the orbit law does not determine how many words form an arithmetic progression."
+    },
+    {
+      "reference": "post-quantum-signatures credited exact support-size distribution (PR #862)",
+      "relationship": "Distribution of the number of opened (nonzero) chains in constant-sum layers. Support size does not detect arithmetic-progression structure or its parity obstruction."
+    },
+    {
+      "reference": "post-quantum-signatures open PR #1199, cyclic-rotation orbit census of constant-sum WOTS+C layers",
+      "relationship": "Open competing-adjacent work on rotation symmetry of the layer. Rotation orbits/fixed points are a different symmetry from arithmetic-progression structure; no overlap in statement or count."
+    }
+  ],
+  "research_direction": "Exact structured-codeword censuses and sharp existence criteria for constant-sum WOTS+C layers across all parameters.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Prior-art search 2026-12-14: read track objective in .open-math/open-policy.json; pulled recent ledger pages via pnp list (756 records) and bricks queries for grinding, retry, traversal, occupancy, forgeable, antichain, Sperner, support, modulo, rotation, cyclic, arithmetic progression, partition, consecutive, agreement; GitHub API search over open+closed PRs for arithmetic progression, AP codewords, equally spaced digits, rotation constant-sum, consecutive auth, agreement census. Closest records read: palindromic census PR #1100, profile-orbit law PR #872, support-size PR #862, open rotation census PR #1199, open equal-digit-pairs PR #1124 and Hamming PMF PR #1170 (agreement route avoided), two-leaf shared auth-path PR #976 (consecutive-signature route avoided). No AP census found. The endpoint/integrality parametrization is elementary; the contribution is the exact parity-sensitive closed form, existence iff, symmetry, bound, and difference/codeword bijection formalized in core Lean with deployed layer values."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/wotsc-arithmetic-progression-census.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/wotsc-arithmetic-progression-census.json --lean; locally the source compiles under Lean 4.36.0 with --trust=0 and #print axioms WotsCApCensus.result gives [propext, Classical.choice, Quot.sound]."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xe0c9fE1885867762E2B6DEdba9Da634B27e45F8c",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Designed the admissible-difference parametrization and parity case analysis, wrote the complete core-Lean proof (interval parity counting, odd/even divisibility conditions, formula, symmetry, existence, bound, codeword bijection), and verified it locally under Lean 4.36.0 --trust=0 with whitelist-only axioms."
+  },
+  "limitations": "The census counts AP codewords by common difference via the proved bijection; it does not give the layer size M or the AP fraction, and does not address approximate/near-AP words, AP structure modulo the radix (wrap-around progressions), or security consequences for WOTS+C grinding. Length v=1 is excluded as degenerate (every word is trivially an AP). Deployed values are for the digit layers (c=3,v=58,S=106) and (c=3,v=64,S=128) only; no claim about full leanXMSS/leanSPHINCS signature security is made."
+}

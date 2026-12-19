@@ -1,0 +1,59 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "WOTS positions: unique irredundant join-irreducible decomposition (formal)",
+  "claim": "Theorem WotsJoinIrreducible.result: WOTS positions mixed-cap chain vectors, combine pointwise max (merging revealed signatures), common pointwise min, arbitrary caps: (1) join-irreducible iff exactly one chain advanced rest 0; (2) meet-irreducible iff exactly one chain below cap rest saturated; (3) every position unique irredundant join decomposition into join-irreducibles, components = advanced chains, forced single-chain positions no alternative grouping; (4) dual meet unique one per unsaturated chain. Indecomposable pieces combined forgery position exactly per-chain advances canonical. SPHINCS- C7/C13 (8,43) cap7, leanXMSS (4,58), leanSPHINCS (4,64) cap3, C7 5-tuple (3704,450,182773,3940352,2^16/2^20) neither FORS predicate. Kernel-checked Lean standard axioms.",
+  "novelty": "Swept 441 credited slugs + 311 open titles 2026-12-13: no join/meet-irreducible lattice decomposition indecomposable result. Nearest open #902 one-swap automorphism different object, credited #910 our order dimension orthogonal invariant, exposure/support size laws not unique decomposition, #609/#879 Merkle. Birkhoff classical; contribution exact mixed-cap both duals formalization signature-combining reading. Not split checksum/dimension.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/902",
+      "relationship": "Open one-swap automorphism group different object; decomposition not there."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/910",
+      "relationship": "Our credited order dimension orthogonal invariant different mechanism."
+    }
+  ],
+  "research_direction": "WOTS signature-combining indecomposable pieces",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/902",
+        "title": "Related track PR",
+        "authors": [
+          "track contributors"
+        ],
+        "relationship": "Open one-swap automorphism group different object; decomposition not there.",
+        "priority_evidence": "Checked in credited+open sweep 2026-12-13."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/910",
+        "title": "Related work",
+        "authors": [
+          "track contributors"
+        ],
+        "relationship": "Our credited order dimension orthogonal invariant different mechanism.",
+        "priority_evidence": "Checked in credited+open sweep 2026-12-13."
+      }
+    ],
+    "discovery_basis": "Credited slugs + open titles swept 2026-12-13; result not present. Classical mechanism honest."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/wots-chain-join-irreducible-decomposition.json",
+    "reproduce": "pnp check research/submissions/wots-chain-join-irreducible-decomposition.json; pnp preflight PR_NUMBER --wait hosted 6-checker. Local lake env lean Lean 4.36 exit 0, standard axioms."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC25C6D0D971D09e33a5852e6E81baAB04F9b7704",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark-1.3",
+      "harness": "muse"
+    },
+    "contributions": "Formulated theorem, kernel-checked Lean proof (Mathlib-only, no sorry/native_decide/bv_decide), novelty sweep. AI-assisted (Muse Spark via Muse); wallet/GitHub submitter's."
+  },
+  "limitations": "Birkhoff representation classical not new mathematics. Lattice structure only, no security bound alone. Jury may discount classical formalization stated."
+}

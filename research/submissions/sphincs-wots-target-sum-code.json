@@ -1,0 +1,42 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "leanSPHINCS WOTS+C target-sum code: decodeDigest characterization, antichain, exact verifier chain steps (base2bDigits)",
+  "claim": "Over the pinned leanVM@b813e679 Statement.LeanSphincs definitions: digit i of base2bDigits d is exactly the two bits of d at position 8*(i/4)+6-2*(i mod 4), most significant bits of each byte first; decodeDigest d = some x if and only if x = base2bDigits d and digitSum x = 128, and decodeDigest d is not none if and only if digitSum (base2bDigits d) = 128; the valid encodings form an antichain, since pointwise x <= y with both digit sums 128 forces x = y, so distinct valid encodings are incomparable in both directions; every valid encoding makes the verifier walk exactly 64 remaining chain steps in total, sum over chains of (3 - digit) = 64, opens at least 43 of the 64 chains and leaves at most 21 chains unopened; every encoding has digitSum at most 192 and a valid encoding exists.",
+  "novelty": "Checked 2026-12-13 against bricks.json generated 2026-12-13 (1733 bricks, 409 post-quantum-signatures), the 600 newest open and closed PRs (newest #1075), and the canonical research tree filenames (1011 entries): base2bDigits and decodeDigest have zero mentions in credited bricks, in those PRs, and in canonical filenames. TargetSum, digitSum and targetSum appear in credited work only as parameters of frontier and counting results, never with a decode characterization, antichain, or exact remaining-step law for the pinned definitions. This is the first formal characterization of the pinned WOTS+C target-sum decoder.",
+  "prior_art": [
+    {
+      "reference": "Credited constant-sum and WOTS+C frontier results on this track, and the author's credited leanVM results pr-807, pr-879, pr-938, pr-964 on verified-ethereum",
+      "relationship": "The frontier results optimize parameters of constant-sum encodings in abstract models; none states what the pinned Statement.LeanSphincs decoder accepts, that its valid set is an antichain, or the exact remaining chain-step total its verifier walks. The author's leanVM results concern multilinear evaluation, product sumcheck, bus layout and additive NTT, different definitions."
+    }
+  ],
+  "research_direction": "leanSPHINCS WOTS+C target-sum decoder characterization over pinned Statement.LeanSphincs definitions",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/tree/b813e679/formal/Statement",
+        "title": "leanVM Statement formalization at b813e679",
+        "relationship": "Pinned source of every definition in the statement; LeanSphincs.lean defines the target-sum code with v = 64 chains of 4 positions and codewords of digit sum T = 128 read by base_2b, and Verification.encode decodes the encoding hash with decodeDigest before recoverChain walks the remaining 3 - digit steps of each chain.",
+        "priority_evidence": "LeanSphincs.lean TargetSum namespace defines base2bDigits and decodeDigest with no theorem about them in the file; Verification.otsLeaf rejects when decodeDigest returns none and otherwise recovers each chain by chainLength - 1 - digit steps. No credited brick or recent PR mentions base2bDigits or decodeDigest.",
+        "authors": [
+          "leanEthereum contributors"
+        ]
+      }
+    ],
+    "discovery_basis": "Extracted 171 definition names from the pinned LeanSphincs, LeanXmss and HashSignatures files and checked mentions against all 409 credited post-quantum-signatures bricks, the 600 newest open and closed PRs, and canonical research tree filenames; 43 names had zero mentions. base2bDigits and decodeDigest were zero-mention and sit on the verifier path: encode decodes with them and otsLeaf walks the remaining steps. An external model critique ranked the decode characterization with antichain and exact step law above codec round trips, which read as routine evaluation."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/sphincs-wots-target-sum-code.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/sphincs-wots-target-sum-code.json --lean, or comment Open-Mathematics-Check on the PR for the hosted 6-checker preflight."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x0ba253bf816310c5c5b633f38a59dfb6469b1cd4",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the target from the credited, open-PR and canonical-tree maps, wrote the Lean proof (digit extraction formula, decode iff characterization, constant-sum antichain by finite-sum rigidity, exact remaining-step law, support bounds), verified the identical proof script compiles over a generic replica locally, and cross-checked merit against an external model. No credited dependency is reused."
+  },
+  "limitations": "This characterizes the pinned decoder and valid set only: it does not count the valid encodings, bound the counter search, prove signer or verifier correctness, or say anything about hash security or forgery resistance beyond the antichain property of the code itself."
+}

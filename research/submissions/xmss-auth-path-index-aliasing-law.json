@@ -1,0 +1,71 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "XMSS auth-path index aliasing: fold sees only index mod 2^H, b-bit field accepts exactly 2^(b-H) encodings, range check is the exact fix (formal)",
+  "claim": "For a height-H XMSS/FORS authentication path, with bit i k = (i / 2^k) % 2 and fold the verifier root reconstruction that places the current node left/right according to the claimed leaf-index bit beside each sibling, XmssIndexAlias.result proves, for every node hash, leaf value, path of length H and root: (1) fold (i + m * 2^H) = fold i for all m, and fold i = fold (i % 2^H) -- the fold reads only the low H index bits; (2) acceptance aliasing exactly: a verifier checking only fold = root accepts index i + m * 2^H iff it accepts i, so without an index range check one signature verifies under every aliased index encoding; (3) inside a b-bit index field with H <= b, the encodings x < 2^b of an in-range residue r < 2^H are exactly x = r + m * 2^H for a unique m < 2^(b-H), i.e. exactly 2^(b-H) distinct accepted index encodings per leaf; (4) the range check i < 2^H is sufficient for uniqueness: in-range indices agreeing on all H fold bits are equal; (5) sharpness: at height 1 a concrete hash, leaf and sibling give different roots for in-range indices 0 and 1 while aliased index 2 reconstructs the index-0 root, so no in-range identification is forced. No signature parameters are in scope, so the FORS predicate and 5-tuple do not apply.",
+  "novelty": "Sweep of 349 open PR titles to research and 482 credited research/submissions slugs on 2026-12-13 found no authentication-path index-aliasing / range-check law (zero hits for wrap, range-check, transplant, out-of-range, high-bit, excess-bit; alias hits are address/tweak/counter aliasing, not verifier index-field aliasing). Nearest neighbours: credited xmss-auth-path-position-binding-law (flipping one in-range index bit changes the root unless sibling equals current node; it does not state that bits at or above H are unread, the alias class, or the 2^(b-H) count), open #989 sorted-pair hashing position loss (sibling order, not index width), open #964 domain separation necessity/sufficiency for root binding (leaf/node ranges, not index encodings), open #827 mixed-radix hypertree index codec (bijection for bounded indices below the capacity product; no statement about a verifier fold accepting encodings at or above 2^H), and credited finite-counter alias laws (signer counter wrap, not verifier acceptance). This bundle gives the exact alias class, its exact size in a wider field, and necessity-and-sufficiency of the range check in one kernel-checked statement.",
+  "prior_art": [
+    {
+      "reference": "XMSS authentication paths and leaf indices, classical (RFC 8391); SLH-DSA hypertree indices (FIPS 205)",
+      "relationship": "Classical setting; contribution is the exact index-aliasing law for the verifier fold with alias-class enumeration and range-check sufficiency formalised in core Lean."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures credited xmss-auth-path-position-binding-law",
+      "relationship": "In-range index-bit position binding under tagged hash trees; does not state high-bit aliasing or alias counts. No theorem of it is used."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures open PR #827, mixed-radix hypertree index codec",
+      "relationship": "Bounded-index bijection below capacity product; does not analyse verifier acceptance of out-of-range encodings. No theorem of #827 is used."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures open PR #964, Merkle domain-separation frontier",
+      "relationship": "Leaf/node range disjointness for root binding; different input-validation axis from index width. No theorem of #964 is used."
+    }
+  ],
+  "research_direction": "XMSS authentication-path indexing and signer/verifier state laws",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://www.rfc-editor.org/rfc/rfc8391",
+        "title": "XMSS: eXtended Merkle Signature Scheme (RFC 8391)",
+        "authors": [
+          "Huelsing",
+          "Butin",
+          "Gazdag",
+          "Rijneveld",
+          "Mohaisen"
+        ],
+        "relationship": "Classical XMSS authentication-path and leaf-index setting for the aliasing law.",
+        "priority_evidence": "RFC 8391 published 2018, predates this formalization."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/827",
+        "title": "Exact mixed-radix hypertree index codec",
+        "authors": [
+          "MuncleUscles contributors"
+        ],
+        "relationship": "Nearest bounded-index codec result; contrasted, not used.",
+        "priority_evidence": "Open PR #827 predates this formalization."
+      }
+    ],
+    "discovery_basis": "Swept 349 open PR titles and 482 credited slugs on 2026-12-13 for alias/wrap/range-check/transplant/malleability/canonical/truncation/high-bit/index/position-binding; nearest position-binding claim and #827/#964/#989 titles/bodies checked. Title/slug sweep plus nearest-neighbour claims, not full text of every bundle."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/xmss-auth-path-index-aliasing-law.json",
+    "reproduce": "Core-only Lean 4.36.0, imports []: extract artifact source to IndexAlias.lean and run lean IndexAlias.lean; #print axioms XmssIndexAlias.result gives [propext, Classical.choice, Quot.sound]. Then pnp check the submission and hosted preflight on the PR."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x8b9734619fd368721677d4c31520c4b0d9759db2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "Authored bit/step/fold definitions and all proofs in core Lean; ran novelty sweep and nearest-neighbour checks; compiled locally and checked axioms."
+  },
+  "limitations": "Abstract verifier fold only: no hash function instantiation, no claim that any deployed verifier omits the range check, and no signature security statement beyond the exact acceptance-aliasing equivalence proved. Novelty sweep was titles/slugs plus nearest claims/bodies, not full text of all credited bundles; position binding, index codec and domain separation are adjacent and disclosed."
+}

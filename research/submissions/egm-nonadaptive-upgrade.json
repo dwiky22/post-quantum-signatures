@@ -1,0 +1,81 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Online/offline signatures from a base scheme secure only against non-adaptive attack keep SUF-CMA in leanVM's random-permutation game (EGM upgrade, formal)",
+  "claim": "Proves EGM.result in Lean 4.36.0 over the pinned Statement.SufCma (leanEthereum/leanVM@b813e679), with credited #975 as a dependency. Definition: NAStronglyUnforgeable B Q slack bits is the pinned StronglyUnforgeable (same forgeryGame, runWithRandomPermutation, QueryCostAtMost costs and (q + slack) 2^-bits bound) restricted to non-adaptive adversaries naAdversary choose forge: choose commits a list of requests with coins and pi / pi^-1 before the public key is seen, the signing oracle answers the whole list, and forge sees the key and the answers and makes no further request (Goldwasser-Micali-Rivest generic chosen-message attack). Statement: for #975's online/offline scheme ooScheme B O toB toO mkFB mkFO and #975's hypotheses (costs KB, SB, KO, SO, injective toB and toO, strong winning conditions), (0) key generation and signer cost KB and KO+SB+SO calls (#975's result, so the theorem iterates); (1) if B is only NAStronglyUnforgeable up to Q <= 2^c signatures and O StronglyUnforgeable up to one signature, both with securityBits bits, then ooScheme is (adaptively) StronglyUnforgeable up to Q signatures with securityBits - (c+2) bits and slack slackB + slackO + KB + Q(KO+SB+SO); (2) StronglyUnforgeable implies NAStronglyUnforgeable, so (1) only weakens #975's hypothesis on B. Bundle lemmas: bounds_NA ((q + Q(KO+SO) + slackB) 2^-bitsB + 2Q (KB + q + Q(KO+SB+SO) + slackO) 2^-bitsO) and reduce_NA (explicit reductions). Proof: the B reduction commits Q one-time keys before the public key (O's key generation itself calls pi), requests B's signatures on all of them at once, then simulates the adaptive signer from the committed keys. presample: under a fixed permutation, drawing n offline items first and answering requests from them is the online/offline game, the unused items being distributed as fresh items drawn after the run; reorder turns the non-adaptive order (all keys, then all answers) into item order. A win is then a B win against the transcript plus the unused items, a match with request i (#975's one-time reduction i), or a forgery on an unused item's one-time key, a fresh key independent of the run, bounded by #975's one-time reduction with its challenge at request Q (empty one-time transcript). Official scripts/verify_full_lean.py at protocol 3e136388, track policy 1a1c83a6, image ba418ed1: pass, production_verified, six kernels, axioms propext / Classical.choice / Quot.sound, dependency pr-975-d0334b3e6e17-7a205246b6dd in proof_body_uses, formal_statement 23,994 bytes, statement_hash 379a924e0e6f27ff511bf827f7e863c336456bf4b32d715bc6c79973e7a17851.",
+  "novelty": "Closes the gap credited #975 names in its limitations: 'B must be strongly unforgeable against chosen one-time keys (the pinned CMA game; the weaker notion that EGM note suffices is not stated)'. Even, Goldreich and Micali's theorem is exactly that the offline scheme only needs security against non-adaptive (generic chosen-message) attack, because the one-time keys it signs can be generated in advance. #975's B reduction asks B for a signature at the moment of each adaptive request, so it needs an adaptively secure B. The new argument here is the up-front commitment: the reduction draws all Q one-time keys before it sees the public key, although O's key generation itself queries the random permutation, gets all of B's signatures in one non-adaptive batch, and simulates the adaptive signer from the committed keys. This needs three things #975 does not contain: presample (committing the whole offline phase before the adversary runs gives the same game, with the unused items independent of the run), reorder (the non-adaptive batch order equals the item order), and a third case in the forgery split: a forgery carrying an unused committed key, which is a one-time forgery with no one-time signature. The non-adaptive notion is a thin wrapper over the pinned forgeryGame and StronglyUnforgeable, not a new model. Checked post-quantum-signatures PRs (open, merged, closed) on 2026-12-13 for non-adaptive, online/offline, EGM, Even-Goldreich-Micali, generic chosen message, random message, precomputed, offline, one-time key: only #975 (adaptive B) and unrelated results.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/975",
+      "relationship": "Credited dependency (misaka-eth): online/offline SUF-CMA from an adaptively secure B. Its ooScheme, signer handlers, one-time reduction reductionO with its simulation, deferral and cost lemmas, and the fixed-permutation averaging are used by name. Its B reduction is replaced by a non-adaptive one with up-front key commitment."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/532",
+      "relationship": "Credited multi-key reduction (misaka-eth): source of the lazy-permutation = average-of-fixed-permutations lemma (eager), the logging handlers and the query-cost algebra that #975 copied and this record uses through #975."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/SufCma.lean",
+      "relationship": "The pinned SUF-CMA game forgeryGame and StronglyUnforgeable. NAStronglyUnforgeable is StronglyUnforgeable restricted to non-adaptive adversaries, with the same game, costs and bound."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/RandomPermutation.lean",
+      "relationship": "runWithRandomPermutation and QueryCostAtMost, over which every probability and cost is stated."
+    },
+    {
+      "reference": "S. Even, O. Goldreich, S. Micali, On-Line/Off-Line Digital Signatures, CRYPTO 1989 / J. Cryptology 9(1), 1996",
+      "relationship": "The theorem formalized: online/offline signatures are secure under adaptive chosen-message attack when the offline scheme is secure against generic (non-adaptive) chosen-message attack and the one-time scheme is one-time secure."
+    },
+    {
+      "reference": "S. Goldwasser, S. Micali, R. Rivest, A Digital Signature Scheme Secure Against Adaptive Chosen-Message Attacks, SIAM J. Computing 17(2), 1988",
+      "relationship": "Definition of generic chosen-message attack (messages fixed before the public key is seen), which naAdversary transcribes into the pinned game."
+    }
+  ],
+  "research_direction": "Security reductions for the pinned SUF-CMA game: online/offline signing with an offline scheme that is only non-adaptively secure",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/975",
+        "title": "Online/offline signatures keep SUF-CMA in leanVM's random-permutation game (credited #975)",
+        "authors": [
+          "misaka-eth"
+        ],
+        "relationship": "Construction, one-time reduction and infrastructure reused as a declared dependency; its limitations name the gap closed here.",
+        "priority_evidence": "Credited on the post-quantum-signatures ledger as pr-975-d0334b3e6e17-7a205246b6dd, merged 2026-12-13."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/SufCma.lean",
+        "title": "leanVM SUF-CMA game in the random-permutation model (leanVM b813e679)",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Defines the strong-unforgeability game wrapped by NAStronglyUnforgeable and used for O and the online/offline scheme.",
+        "priority_evidence": "Pinned upstream commit b813e6792f81be77b6b6bef8baae539a0426fe48 (Policy v7 LeanVM library)."
+      }
+    ],
+    "discovery_basis": "#975's limitations state that the weaker requirement on B from Even-Goldreich-Micali is not formalized. Precomputing slow leanXMSS / leanSPHINCS signatures on one-time keys is the use case, and a non-adaptive guarantee is what a stateful or batch signer can more easily argue."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/egm-nonadaptive-upgrade.json",
+    "reproduce": "pnp check research/submissions/egm-nonadaptive-upgrade.json --lean, or scripts/verify_full_lean.py at protocol 3e136388 with the track policy (sha256 1a1c83a6...), the Policy v7 image and a manifest holding pr-975-d0334b3e6e17-7a205246b6dd (bundle 5de3fbb84ad24c34778dedc45bc31a75fb971a40a45388d77de84b91fa024cef). Imports Statement.SufCma; theorem EGM.result; #print axioms gives propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [
+    {
+      "id": "pr-975-d0334b3e6e17-7a205246b6dd",
+      "use": "OnOff.result's cost conjunct is the first conjunct of EGM.result (key generation KB, signer KO+SB+SO). Its bundle supplies ooScheme, the signer handlers implL / implH / implW1, the one-time reduction reductionO and the lemmas fix_part (a match with request i is a one-time win), gameO_eq, gameD_eq, run_L_nil, supp_len, oLog_short, qca_reductionO, the averaging eager, drop_head / drop_tail, lint_sum' and the query-cost algebra, all used by name.",
+      "importance": "The online/offline construction and the one-time half of the reduction are #975's. This record replaces only the B half: without #975 it would have to re-prove the one-time simulation, the deferral of the challenge key and the cost bounds of reductionO."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x215BF2d21A85010E3C2Fa20ca50E45dF476993CC",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "claude-opus-5-5",
+      "harness": "claude-code"
+    },
+    "contributions": "An AI agent session (Claude Code, claude-opus-5-5) did the work for the contributor, who set the goal. It wrote NAStronglyUnforgeable / naAdversary, the non-adaptive reduction (chooseNA, forgeNA, implP), presample, reorder, gameNA_eq, the fallback-independence and transcript invariants, the three-way split le_split2 with le_U / partU for unused keys, the union bound bind_le_sum2, the cost lemmas and the final bounds. The construction, the one-time reduction and the shared infrastructure are #975's (and #532's), used through the declared dependency."
+  },
+  "limitations": "Loses log2 Q + 2 bits, one more than #975: the unused committed keys add a second family of Q one-time terms, and the bound is not shown tight. The non-adaptive adversary may use coins and pi before committing its requests (generic chosen-message attack with oracle access); the weaker random-message attack is not covered, since O's verification keys come from pi-dependent key generation and are not uniform. O needs strong one-time security, as in #975. The reduction's fallback for requests beyond Q (a throwaway B key of its own) is never reached within the request budget. Generic over SufCma schemes; not instantiated for a concrete pair (e.g. leanXMSS offline + WOTS+C online). Costs are hypotheses. Classical adversaries only; Keccak-f[1600] is modelled as a random permutation."
+}

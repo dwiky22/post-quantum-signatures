@@ -1,0 +1,67 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "OptimalOTS hinted RV64IM: <= 293 accepting cycles, 897,064-byte image (upper_riscv_hint_293)",
+  "claim": "Selected theorem upper_riscv_hint_293 proves ∃ S : OptimalOTS.RiscvHint.Submission, S.Certificate 293 ∧ S.image.byteSize < 1048576 (self_defs = 0). For the exhibited witness S, the underlying OracleAlgorithm.Scheme is Admissible and Secure (for every adversary with experiment cost bound B, forgery probability is strictly less than B / 2^127), the RV64IM verifier image is Valid with byteSize = 897,064 < 1,048,576 bytes (876.04 KiB), the compress/expand hint pair satisfies Expands, Faithful, and Sound, and verification halts in at most 293 cycles (290 cycles on full-threshold buckets and 293 cycles on thresholded buckets) on every supported accepting execution. Compared with the 309-cycle certificate (ots-upper-riscv-hint-309, PR #476: 309 cycles in 974,912 bytes), this reduces the accepting cycle bound by 16 cycles and the image by 77,848 bytes. For the exhibited witness, the construction combines: (1) a 34-chain, length-15, single-domain 140-bit-input tweakless SaltCtr OTS scheme (144-bit fresh per-trial salt + 20-bit counter = 164-bit nonce, 420-bit and 8,704-bit hash inputs, exact antichain weight w_tot = 195 and zero-count z in {2, 3, 4, 5}, exact cut count K_tot = 780,701,488,645,416,720,033,125,396,479,764 and weighted mass Q_tot = 7,391,108,192,911,783,054,458,019,308,248,466,578, best-of-2^20 weighted-threshold signing with signing failure <= 2^-128, max signature size 5,504 = maxSignatureBits, and a summation-by-parts random-oracle security proof over 256 ranked last-block buckets); (2) an escape-view compress/expand hint pair (9,216-bit canonical view with 192-bit h_hint = (v0, v1, v2) and 34 pre-aligned 32-byte slots, with no dedicated escape check on accepting paths; an escape view is 9,216 zeros followed by the signature, recovering arbitrary signatures verbatim while guaranteeing rejection); and (3) a 224,256-instruction fixed-stride RV64IM verifier image (51 main instructions including rej3 + 15,309 NOP alignment padding + 256 x 64 Block-8 stubs + 16,384 x 2 trampolines + 4,096 x 39 suffix bodies, plus 40 bytes of .data) using packed target preparation and four-way block folding, certifying CyclesAtMost 293.",
+  "novelty": "Compared with ots-upper-riscv-hint-309, this certificate reduces the accepting bound from 309 to 293 cycles (5.18%) and the witness image from 974,912 to 897,064 B (7.99%, 76.02 KiB). The four-way decoder minimizes (block weight + twice the zero count, zero count) lexicographically and halves the trampoline table to 16,384 entries. Together with a 140-bit chain domain, fresh salts, best-of-2^20 ranked signing and 256 bucket thresholds, it supports weight 195 instead of 206. A summation-by-parts proof controls the selected rank. Two instructions per word prepare packed targets for 3+3+2 four-chain blocks and one final stub; the main section shrinks from 58 to 51 instructions. The inherited masked weight/zero test is retuned, with 0 or 3 additional threshold instructions.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/9483d8dcd/research/artifacts/ots-upper-riscv-hint-309.json",
+      "relationship": "Adapts ots-upper-riscv-hint-309 (309 cycles, 974,912 B), including its SaltCtr and cache/security proof framework, fixed-stride suffixes, RV64IM simulation, masked weight/zero test and escape-view proofs. New here are four-way folding, ranked per-bucket thresholds with fresh per-trial salts, the corresponding security analysis and packed dispatch; the bound drops by 16 cycles and the image by 77,848 B."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/ots.golf-dev/blob/8b140a99afa5b3e0bc785ab202c7b0a9c1f7fe7c/formal/OptimalOTS/RiscvHint.lean",
+      "relationship": "Pinned Policy v7 library defining OptimalOTS.RiscvHint.Submission, Certificate, loadView, Expands, Faithful, Sound, and CyclesAtMost."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/ots.golf-dev/blob/8b140a99afa5b3e0bc785ab202c7b0a9c1f7fe7c/formal/OptimalOTS/RiscvMachine.lean",
+      "relationship": "Pinned Policy v7 library defining the RV64IM Image, Valid, byteSize, and execute semantics (building on RiscvZkvm.Rv64.loadProgram)."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/ots.golf-dev/blob/8b140a99afa5b3e0bc785ab202c7b0a9c1f7fe7c/formal/OptimalOTS/OracleAlgorithm.lean",
+      "relationship": "Pinned Policy v7 library defining OptimalOTS.OracleAlgorithm.Scheme, Admissible, Secure, and SigningFailureAtMost."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/ots.golf-dev/blob/8b140a99afa5b3e0bc785ab202c7b0a9c1f7fe7c/formal/OptimalOTS/Model.lean",
+      "relationship": "Pinned Policy v7 library defining securityBits (= 127), signingFailureBits (= 128), maxSignatureBits (= 5504), keygenBudget, CostAtMost, and probTrue."
+    }
+  ],
+  "research_direction": "OptimalOTS hinted RV64IM cycle upper bound: <= 293 accepting cycles in 897,064 B (-16 cycles vs 309-cycle certificate)",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/ots.golf-dev/blob/8b140a99afa5b3e0bc785ab202c7b0a9c1f7fe7c/formal/OptimalOTS/RiscvHint.lean",
+        "title": "OptimalOTS Hinted RV64IM Submission Formal Specification (OptimalOTS.RiscvHint)",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Defines the exact pinned OptimalOTS.RiscvHint.Submission.Certificate predicate certified at C = 293.",
+        "priority_evidence": "Pinned Policy v7 library at commit 8b140a99afa5b3e0bc785ab202c7b0a9c1f7fe7c."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/9483d8dcd/research/submissions/ots-upper-riscv-hint-309.json",
+        "title": "OptimalOTS Hinted RV64IM RISC-V Cycle Certificate: <= 309 Cycles and < 1 MiB Image (upper_riscv_hint_309)",
+        "authors": [
+          "playfaculty"
+        ],
+        "relationship": "Adapts ots-upper-riscv-hint-309 (309 cycles, 974,912 B), including its SaltCtr and cache/security proof framework, fixed-stride suffixes, RV64IM simulation, masked weight/zero test and escape-view proofs. New here are four-way folding, ranked per-bucket thresholds with fresh per-trial salts, the corresponding security analysis and packed dispatch; the bound drops by 16 cycles and the image by 77,848 B.",
+        "priority_evidence": "Merged PR #476 in MuncleUscles/post-quantum-signatures (submission and artifact research/artifacts/ots-upper-riscv-hint-309.json at 9483d8dcd)."
+      }
+    ],
+    "discovery_basis": "The compared merged ots-upper-riscv-hint-309 proves the same certificate form at 309; this construction proves it at 293 with a smaller image."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ots-upper-riscv-hint-293.json",
+    "reproduce": "Run pnp check research/submissions/ots-upper-riscv-hint-293.json --lean with the pinned Policy v7 verifier. The self-contained version-2 Lean bundle imports OptimalOTS.RiscvHint, selects upper_riscv_hint_293 (self_defs = 0), has zero submission dependencies, and uses only [propext, Classical.choice, Quot.sound]."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "contributions": "Designed the four-way folded 140-bit 34-chain SaltCtr OTS scheme (w_tot = 195), ranked per-bucket threshold summation-by-parts security analysis, packed RV64IM dispatch achieving <= 293 cycles on accepting executions in 897,064 bytes, and adapted the 309 escape view and verification proofs to three hint words and the new thresholds with AI assistance.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "This theorem proves OptimalOTS.RiscvHint.Submission.Certificate 293 and byteSize < 1,048,576 strictly inside the pinned OptimalOTS.RiscvHint / OptimalOTS.RiscvMachine / OptimalOTS.OracleAlgorithm classical random-oracle model (VCVio OracleComp / ProbComp with 127-bit strong unforgeability, 128-bit signing-failure ceiling, 5,504-bit maximum signature size, and RV64IM admittedInstruction / cycle semantics). CyclesAtMost 293 bounds every supported accepting result for arbitrary fuel. Honest execution supplies fuel 500; the theorem makes no 293-cycle guarantee for rejection. It establishes an upper bound with hints (RiscvHint.Submission) rather than an unhinted RV64IM bound (Riscv.Submission), and does not establish quantum random-oracle (QROM) security."
+}

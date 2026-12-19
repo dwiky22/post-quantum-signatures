@@ -1,0 +1,71 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "XMSS authentication-path sibling-block involution law: sibling map pairs {2p,2p+1}, side is the index bit, each node serves exactly 2^k leaves (formal)",
+  "claim": "For block indices at any fixed height of a perfect binary Merkle tree, with sib i = i+1 for even i and i-1 for odd i (low-bit flip), ownBlock k j = j / 2^k the height-k block containing leaf j, and authSibling k j = sib (ownBlock k j) the authentication-path sibling block, XmssSiblingBlock.result proves: sib is a fixed-point-free involution (sib (sib i) = i, sib i != i), sibling blocks share parent sib i / 2 = i / 2 and form exactly the pair {2p, 2p+1} for p = i / 2 (min = 2p, max = 2p+1); sib is injective and surjective, so sibling indices never collide and every block is some block's sibling; the authentication sibling of leaf j at height k is never its own block, mirrors back to it, and shares its parent block ownBlock (k+1) j; the sibling sits on the right exactly when the index bit (j / 2^k) % 2 = 0 and on the left exactly when it is 1; in a height-H tree every level k < H and leaf j < 2^H has own and sibling block indices < 2^(H-k); leaf j has authentication sibling block s at height k iff j lies in [sib s * 2^k, (sib s + 1) * 2^k), so each height-k node is the authentication sibling for exactly the 2^k leaves of its sibling subtree; and the own and sibling leaf intervals are adjacent and exactly tile the parent interval at height k+1. No signature parameters are in scope, so the FORS predicate and 5-tuple do not apply.",
+  "novelty": "Sweep of 340 open PR titles to research and 473 credited research/submissions slugs on 2026-12-13 found no sibling-block involution / authentication-sibling index law (zero hits for involution, pairing, mirror, sibling-block, block-index, aligned, range-proof, pebble; only two sibling slugs). Nearest neighbours: credited xmss-auth-path-position-binding-law (hash-tree root binding under index-bit flips; no sibling index arithmetic), credited leanxmss-sibling-subtree-path (pinned level-10 cached-block scratch bound), open #609 dyadic subtree classification (ancestry iff interval containment, disjoint-or-nested, sibling sizes sum; no sibling map, involution, side-bit formula, exact served-leaf interval, or interval tiling endpoints), open #988 authentication-path sibling uniqueness via hash pair injectivity (which sibling values are forced, not which block index the sibling is), and the two-leaf shared-authpath law (shared sibling count between two leaves, not the sibling map itself). This bundle gives the exact sibling-block map with involution, parent-pair, side-bit, range, served-leaf-set and tiling laws in one kernel-checked statement.",
+  "prior_art": [
+    {
+      "reference": "XMSS authentication paths and Merkle sibling subtrees, classical (RFC 8391)",
+      "relationship": "Classical auth-path setting; contribution is the exact sibling-block involution law with side-bit, served-leaf interval and tiling identities formalised in core Lean."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures credited xmss-auth-path-position-binding-law",
+      "relationship": "Root position binding under index-bit flips for tagged hash trees; does not state sibling block indices or their involution. No theorem of it is used."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures open PR #609, dyadic subtree classification",
+      "relationship": "Ancestry/interval-containment classification and sibling size sums; does not give the sibling map, its involution, side-bit formula or served-leaf set. No theorem of #609 is used."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures open PR #988, authentication-path sibling uniqueness",
+      "relationship": "Sibling values forced by root+index iff hash pair injectivity; different object from sibling block index arithmetic. No theorem of #988 is used."
+    }
+  ],
+  "research_direction": "XMSS authentication-path indexing and signer/verifier state laws",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/609",
+        "title": "Exact dyadic subtree classification for XMSS/FORS Merkle trees: ancestry iff interval containment, disjoint-or-nested, sibling sizes sum to 2^H-1",
+        "authors": [
+          "MuncleUscles contributors"
+        ],
+        "relationship": "Nearest interval/ancestry result; contrasted, not used.",
+        "priority_evidence": "Open PR #609 predates this formalization."
+      },
+      {
+        "reference": "https://www.rfc-editor.org/rfc/rfc8391",
+        "title": "XMSS: eXtended Merkle Signature Scheme (RFC 8391)",
+        "authors": [
+          "Huelsing",
+          "Butin",
+          "Gazdag",
+          "Rijneveld",
+          "Mohaisen"
+        ],
+        "relationship": "Classical XMSS authentication-path setting for the sibling-block law.",
+        "priority_evidence": "RFC 8391 published 2018, predates this formalization."
+      }
+    ],
+    "discovery_basis": "Swept 340 open PR titles and 473 credited slugs on 2026-12-13 for involution/pairing/mirror/sibling/ancestor/interval/auth-path/update/trailing/consecutive; zero involution/pairing/mirror/sibling-block hits; nearest auth-path position-binding and sibling-subtree slugs and #609/#988 titles/bodies checked. Title/slug sweep plus nearest-neighbour claims, not full text of every bundle."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/xmss-auth-sibling-block-involution-law.json",
+    "reproduce": "Core-only Lean 4.36.0, imports []: extract artifact source to SiblingBlock.lean and run lean SiblingBlock.lean; #print axioms XmssSiblingBlock.result gives [propext, Classical.choice, Quot.sound]. Then pnp check the submission and hosted preflight on the PR."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x8b9734619fd368721677d4c31520c4b0d9759db2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "Authored sib/ownBlock/authSibling definitions and all proofs in core Lean; ran novelty sweep and nearest-neighbour checks; compiled locally and checked axioms."
+  },
+  "limitations": "Index arithmetic only: no hash function, root reconstruction, traversal algorithm execution, or signature security statement. Novelty sweep was titles/slugs plus nearest claims/bodies, not full text of all credited bundles; dyadic subtree classification (#609) and auth-path position binding are adjacent and disclosed."
+}

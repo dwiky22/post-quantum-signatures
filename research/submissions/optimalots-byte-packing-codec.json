@@ -1,0 +1,59 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact OptimalOTS byte packing: bytesOfBits of toBits equals bytesOfVector, with exact truncation codec",
+  "claim": "For every width n and word v : BitVec n in the pinned OptimalOTS library, Riscv.bytesOfBits (toBits v) = Riscv.bytesOfVector v and the packed list has exactly (n + 7) / 8 bytes, so the RISC-V loader's little-endian bit packing of a word agrees byte for byte with direct byte extraction, including the zero-padded final partial byte. In addition, for every n and arbitrary bit list l, toBits (ofBits n l) = l.take n ++ List.replicate (n - l.length) false (exact truncation and zero-extension), and toBits x = l if and only if l.length = n and x = ofBits n l. Signature tuple: this is a codec law for the pinned loader, not a parameter set, so no (sig_bytes, verifier_hashes, eip7623_total_gas, signing_hashes, q_s) tuple is claimed and no FORS predicate is used.",
+  "novelty": "Four-layer check on 2026-12-13: all 1044 open and merged PR titles in MuncleUscles/post-quantum-signatures contain no toBits, ofBits, bytesOfBits or bytesOfVector result (the only codec titles are the hypertree index codec #827 and the leanSPHINCS signature codec #782, different functions); bodies and file patches of the 15 open OptimalOTS/codec-family PRs plus #1039 contain none of these names; the credited research tree (487 submissions, 428 artifacts) has no such filename or codec record; and in the pinned OptimalOTS library at 8b140a99 the importable modules define toBits/ofBits (Model.lean) and bytesOfBits/bytesOfVector (RiscvMachine.lean) with no theorem relating them. The non-importable Witnesses library does prove the basic length-n round trips length_toBits, ofBits_toBits and toBits_ofBits, which are disclosed as prior art and used only as helper steps; the new content is the byte-packing equality with exact length, the arbitrary-length truncation/zero-extension formula, and the exact iff characterization, none of which appears in Witnesses or the importable modules.",
+  "prior_art": [
+    {
+      "reference": "leanEthereum/ots.golf-dev@8b140a99afa5b3e0bc785ab202c7b0a9c1f7fe7c formal/OptimalOTS/Model.lean toBits/ofBits and formal/OptimalOTS/RiscvMachine.lean bytesOfBits/bytesOfVector",
+      "relationship": "Pinned Policy v7 definitions being related: least-significant-first bit encoding, its truncating/zero-extending decoder, little-endian byte packing of a bit list, and direct byte extraction from a word."
+    },
+    {
+      "reference": "leanEthereum/ots.golf-dev@8b140a99afa5b3e0bc785ab202c7b0a9c1f7fe7c formal/Witnesses/Generality1/Reconstruct.lean length_toBits, ofBits_toBits, toBits_ofBits",
+      "relationship": "Non-importable witness library proving only the basic length-n round trips; disclosed here, reproved as helpers, and extended to byte packing and arbitrary-length lists."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures PR #827 exact mixed-radix hypertree index codec and PR #782 leanSPHINCS signature codec bijection",
+      "relationship": "Open codec-family PRs on this track for different functions (hypertree indices and SPHINCS signature bytes); neither mentions toBits, ofBits, bytesOfBits or bytesOfVector."
+    }
+  ],
+  "research_direction": "Exact machine-checked OptimalOTS bit and byte encoding laws for the pinned RISC-V verifier loader.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/ots.golf-dev/blob/8b140a99afa5b3e0bc785ab202c7b0a9c1f7fe7c/formal/OptimalOTS/RiscvMachine.lean",
+        "title": "OptimalOTS RISC-V machine and byte packing definitions",
+        "authors": [
+          "leanEthereum"
+        ],
+        "relationship": "Defines bytesOfBits and bytesOfVector and the loader layout that packs signature bits while extracting public-key and message bytes directly.",
+        "priority_evidence": "Pinned Policy v7 library commit 8b140a99afa5b3e0bc785ab202c7b0a9c1f7fe7c."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/ots.golf-dev/blob/8b140a99afa5b3e0bc785ab202c7b0a9c1f7fe7c/formal/OptimalOTS/Model.lean",
+        "title": "OptimalOTS shared model bit-string definitions",
+        "authors": [
+          "leanEthereum"
+        ],
+        "relationship": "Defines toBits and ofBits, the least-significant-first codec whose arbitrary-length behaviour is characterized.",
+        "priority_evidence": "Pinned Policy v7 library commit 8b140a99afa5b3e0bc785ab202c7b0a9c1f7fe7c."
+      }
+    ],
+    "discovery_basis": "Anti-duplicate search on 2026-12-13: all 1044 post-quantum-signatures PR titles (open and merged), bodies and patches of 15 open OptimalOTS/codec-family PRs plus #1039, credited research tree (487 submissions, 428 artifacts), and grep of all 50 Lean files in pinned OptimalOTS library 8b140a99. Basic length-n round trips exist only in non-importable Witnesses; no byte-packing equality or arbitrary-length codec law was found."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/optimalots-byte-packing-codec.json",
+    "reproduce": "Run pnp check research/submissions/optimalots-byte-packing-codec.json --lean with the pinned Policy v7 verifier; the version-2 bundle imports OptimalOTS.RiscvMachine and proves Contribution.result. A core-Lean stub with the pinned definitions copied verbatim also typechecks under Lean 4.36.0."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xa43955052959E3708E3c3fdFD395f037Eb357539",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Original Lean proof of the exact OptimalOTS byte-packing equality, arbitrary-length truncation/zero-extension formula and iff codec characterization over the pinned definitions, with the four-layer anti-duplicate check recorded in the novelty field."
+  },
+  "limitations": "This is an encoding law for the pinned OptimalOTS definitions only. It does not prove verifier correctness, security, compression or cycle bounds, and the basic length-n round trips already exist in the non-importable Witnesses library as disclosed; the claimed novelty is the byte-packing equality and arbitrary-length characterization."
+}

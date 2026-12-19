@@ -1,0 +1,78 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact variable-length encoding law for the WOTS+C grinding counter: LEB128/gamma/Rice, golden-ratio optimal Rice",
+  "claim": "The WOTS+C signer grinds a counter to the constant-sum layer; the verifier must know it, so its length is signature bytes. For layer (c,v,S), A=M c v S, N=(c+1)^v, p=A/N, q=1-p; the least accepted counter C is geometric, P(C>=t)=q^t. Core Lean, no imports, for all parameters and q in [0,1) (aux lemmas: layer total/support/density bound), the bundle proves: exact thresholds (LEB128 exceeds w bytes iff C>=128^w; Elias gamma reaches 2j+1 bits iff C>=2^j-1; Rice exceeds 1+r+t bits iff C>=(t+1)2^r); expected lengths by tail-sum with proved tail bounds, LEB128 E=1+q^128+q^16384+... bytes (tail beyond J at most q^(128^(J+1))/(1-q^127)), gamma E=1+2(q+q^3+q^7+...) bits, Rice E(r)=1+r+q^(2^r)/(1-q^(2^r)) bits with exact partial remainder q^((J+1)2^r)/(1-q^(2^r)); step identity E(r+1)-E(r)=1-x/(1-x^2), x=q^(2^r), so larger r helps iff x^2+x>1 (x above the golden-ratio conjugate (sqrt5-1)/2), and r is optimal among Rice parameters iff x^2+x<=1 and (r=0 or the previous step helped). Pinned leanXMSS (3,58,106), leanSPHINCS (3,64,128), C13 (7,43,151), 144-bit (15,36,270); exact DP: LEB128 1.607/2.319/1.032/1.157 bytes, optimal Rice 9.54 (r=7)/15.34 (r=13)/6.74 (r=5)/7.66 (r=6) bits, fixed 2-byte exhaustion 8.9e-112/0.0115/0/0; at leanSPHINCS fixed 3 bytes wastes ~0.68 byte/signature over LEB128 (~1.08 over optimal Rice), fixed 2 bytes exhausts 1.15%. No 5-tuple claim; no FORS predicate.",
+  "novelty": "Track PR title census 2026-12-13 (1166 total): elias/gamma/golomb/rice/universal/prefix code, expected length/bytes, geometric zero hits; varint/leb128 one hit, #1064 (open: LEB128 length frontier/Kraft, no expected length). Nearest #1043 (open): Rice E(m), m=6 optimum only p in (1/70,1/69], entropy floor; #1137 (open): joint 3-counter rank/fast path, expected bytes model-only. Here: universal q in [0,1), LEB128+gamma+Rice, tail bounds, golden-ratio iff optimality for all r/q, four pinned regimes. Fixed widths/exhaustion (#352/#155 merged, #883) never state expected variable length; index-set/antichain/Kraft encodings (#938, #930/#889, #825 merged, #961) encode sets/codewords/Merkle shape; grinding laws (#498/#489 merged) give counter law, no byte length. Different statistic from #847/#872/#895 (index sums, digit profiles, work): encoded bytes, universal in q.",
+  "prior_art": [
+    {
+      "reference": "Golomb, Run-length encodings, IEEE Trans. Inf. Theory 1966; Rice, Some practical universal noiseless coding techniques, 1979",
+      "relationship": "Classical Golomb/Rice, geometric sources; no priority claimed. Here exact length at WOTS+C density, golden optimality."
+    },
+    {
+      "reference": "Elias, Universal codeword sets, IEEE Trans. Inf. Theory 1975; LEB128 (DWARF)",
+      "relationship": "Classical gamma/LEB128; no priority claimed. Exact lengths/tail bounds at counter density here."
+    },
+    {
+      "reference": "Track #352 (trial caps/counter widths, merged), #883 (finite-counter alias/exhaustion), #155 (exhaustion, merged)",
+      "relationship": "Fixed-width/exhaustion only; no expected variable length/optimal Rice. Nothing reused."
+    },
+    {
+      "reference": "Track #938 (PORS/HORST index-set encoding), #930/#889 (Sperner/antichain), #825 (auth-path Kraft, merged)",
+      "relationship": "Sets, codewords, Merkle shape; none encodes the geometric counter or its expected length."
+    },
+    {
+      "reference": "Track #498/#489 (merged) single-layer grinding laws; #1139 (open) total grinding law",
+      "relationship": "Counter law consumed here; no encoded length/optimality; nothing reused."
+    },
+    {
+      "reference": "Submitter's #847 (PORS subset-sum, credited), #872 (WOTS+C profile/orbit, credited), #895 (counter crossover)",
+      "relationship": "Different statistics (index sums; digit-profile orbits; grinding work) from encoded length; anti-splitting scope distinction."
+    },
+    {
+      "reference": "Track #1043 (open, optimal Rice, 144-bit), #1064 (open, varint frontier), #1137 (open, joint 3-counter rank)",
+      "relationship": "#1043 Rice only, one interval; #1064 lengths/Kraft, no expectation; #1137 joint rank, model expectation. Here universal q, three codes, tails, iff optimality."
+    }
+  ],
+  "research_direction": "WOTS+C signer counter encoding: expected signature bytes for the admitted grinding counter",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://eprint.iacr.org/2022/778",
+        "title": "SPHINCS+C: Compressing SPHINCS+ With (Almost) No Cost",
+        "authors": [
+          "M. Kudinov",
+          "A. Hülsing",
+          "E. Ronen",
+          "E. Yogev"
+        ],
+        "relationship": "Origin of WOTS+C constant-sum encoding; p=M c v S/(c+1)^v here is its layer density. No result reproved or used as a dependency.",
+        "priority_evidence": "2022 ePrint (IEEE S&P 2023) predates this submission; no priority for the encoding claimed."
+      },
+      {
+        "reference": "https://doi.org/10.1109/TIT.1966.1053907",
+        "title": "Run-length encodings",
+        "authors": [
+          "S. W. Golomb"
+        ],
+        "relationship": "Classical Golomb coding of geometric sources; its Rice-parameter optimality is characterised exactly here. No priority for the code claimed.",
+        "priority_evidence": "Published 1966, long predating this submission."
+      }
+    ],
+    "discovery_basis": "Known mathematics formalized here, not a discovery claim. Re-sweep 2026-12-13, all 1166 post-quantum-signatures PR titles: elias, gamma code, golomb, rice code, universal code, prefix code, expected length/bytes, geometric zero hits; varint/leb128 only #1064 (no expectation), Rice counter #1043 (one p-interval), joint rank #1137 (model expectation); neighbours fixed widths/exhaustion, index-set/Kraft encodings, grinding laws, none stating universal expected variable-length counter size/iff Rice optimality. Title search cannot exclude an untitled internal lemma; novelty is the complete machine-checked universal package."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/grinding-counter-prefix-encoding-law.json",
+    "reproduce": "pnp check research/submissions/grinding-counter-prefix-encoding-law.json; hosted six-checker: pnp preflight PR_NUMBER --wait. Locally extract source, LEAN_NUM_THREADS=1 lean -j1 -M 3072 (Lean 4.36.0, no imports); axioms exactly [propext, Classical.choice, Quot.sound]."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x09a4f43008320afc2846b92e9d7a8f31c19e860b",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Statement selection, Lean formalisation/proof, numeric validation (brute-force layers, Fraction identities, expectation sums, exact DP), by submitter's agent."
+  },
+  "limitations": "M is self-contained recursive, not EthLib; upstream reuse needs a bridge lemma. The geometric counter law at the exact layer density is the assumed model (proved for the random-oracle grinder in the credited single-layer grinding laws); the bundle formalises thresholds, tail-sum expected lengths with tail bounds, Rice closed form and optimality for that law, not a probability space; LEB128/gamma are partial sums with tail bounds (Rice closed). Pinned counts/optimal r are exact DP evaluations, not kernel decide equalities; theorem instantiates positivity, totals, law at pinned regimes via the universal A/N clause. LEB128/gamma/Rice are classical, no priority claimed; deployed formats may fix counter width, so a design law, not a deployed-format/total-size/gas/security claim."
+}

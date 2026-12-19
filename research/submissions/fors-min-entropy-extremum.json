@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact min-entropy and uniform extrema for the FORS multi-query collision polynomial on [0, 2/(r+1)]",
+  "claim": "Purely algebraic rational theorem (`Contribution.result`, 2 transparent helper defs `hitProb` and `flatTopHit` in signature, `imports: []`) on the polynomial P_r(q) = 1 - sum_x q_x (1 - q_x)^r for finite probability lists q : List Rat with q.sum = 1 and r >= 1. Under the modeled interpretation for a FORS tree of t leaves, P_r(q) is the single-attempt collision probability of a fresh draw against r independent non-adaptive prior signatures. Core claims: (1) On the cryptographic regime max_x q_x <= 2/(r+1), the uniform distribution uniquely minimizes P_r(q): 1 - (1 - 1/t)^r <= P_r(q), with equality iff every entry equals 1/t. (2) Under a min-entropy / L_inf cap 0 < p <= 2/(r+1) with m*p <= 1 < (m+1)*p, P_r(q) is maximized by the flat-top distribution: P_r(q) <= 1 - m*p*(1-p)^r - (1-m*p)*(1-(1-m*p))^r, with an explicit length-t attainment witness whenever t >= m + 1_{m*p < 1} (and integer min-entropy corollary p = 1/m giving P_r(q) <= 1 - (1 - 1/m)^r). (5) Threshold sharpness: outside max_x q_x <= 2/(r+1), uniform is no longer a minimizer, witnessed at t = 2, r = 4 where P_4([1/4, 3/4]) = 235/256 < 15/16 = P_4([1/2, 1/2]). Auxiliary corollary (4): taking a product over k' trees and scaling by (1/2)^z yields a two-sided sandwich for independent multi-tree FORS / FORS+C expressions. Concrete in-regime non-vacuity witness (verified in `in_regime_vacuity_check`): at r = 2, t = 3, p = 1/2 <= 2/3, m = 2, z = 1, P_2([1/3,1/3,1/3]) = 5/9 < P_2([1/2,1/3,1/6]) = 11/18 < P_2([1/2,1/2,0]) = 3/4, and (1/2)*(5/9)^2 = 25/162 <= (1/2)*(5/9)*(11/18) = 55/324 <= (1/2)*(3/4)^2 = 9/32.",
+  "novelty": "A keyword search of 493 merged records and 357 open PRs in post-quantum-signatures found none that formalizes non-uniform or min-entropy-capped FORS leaf-hit extrema (open PR #348 was checked by title/snippet only): PR #528 optimizes dyadic tree heights under uniform leaf draws, PR #419 derives FORS+C grinding probabilities under uniform free coordinates, and PR #296 / PR #889 treat WOTS+C reuse and hash-chain antichain costs rather than the FORS collision polynomial 1 - sum_x q_x(1-q_x)^r. A subsequent open PR #1056 (head 55c6dedd, checked in full) formalizes the r = 1 two-draw quadratic case S/W^2 = sum_i q_i^2 over positive integer weights with uniform floor 1/k and linear weight-cap bound c/W; our theorem overlaps with #1056 at r = 1 (matching c/W when c | W and strictly tightening it when c does not divide W), while extending to general multi-query r >= 1 polynomials 1 - sum_x q_x(1-q_x)^r, the exact 2/(r+1) concavity boundary, the t=2, r=4 sharpness counterexample, iff uniform uniqueness, and multi-tree leaf-level products. Parts (1) and (2) follow from Schur-concavity of x(1-x)^r on [0, 2/(r+1)] (Marshall-Olkin-Arnold). The contribution is a self-contained, derivative-free Lean 4.36.0 formalization with the exact regime boundary 2/(r+1), explicit flat-top attainment witness, and the t=2, r=4 sharpness counterexample. No claim of new mathematics.",
+  "prior_art": [
+    {
+      "reference": "Bernstein et al., The SPHINCS+ Signature Framework, ACM CCS 2019 (https://doi.org/10.1145/3319535.3363229)",
+      "relationship": "Abstract/snippet reviewed: defines FORS and interleaved target subset resilience (itsr) for uniform leaf draws; does not cover min-entropy-capped non-uniform leaf distributions."
+    },
+    {
+      "reference": "Kudinov, Hulsing, Ronen, Yogev, SPHINCS+C: Compressing SPHINCS+ With (Almost) No Cost, ePrint 2022/778 / IEEE S&P 2023 (https://eprint.iacr.org/2022/778)",
+      "relationship": "Abstract/snippet reviewed: introduces FORS+C with (k-1)-tree compression and 2^-z forced-zero grinding under uniform leaf draws; does not cover non-uniform min-entropy extrema."
+    },
+    {
+      "reference": "Berend and Kontorovich, The missing mass problem, Stat. Probab. Lett. 82(6):1102-1110, 2012 (https://doi.org/10.1016/j.spl.2012.02.014)",
+      "relationship": "Abstract/snippet reviewed: studies tight bounds on expected missing mass sum_i q_i(1-q_i)^r = 1 - P_r(q) over unconstrained finite/countable spaces (no min-entropy L_inf cap and no Lean formalization), so it does not directly cover our capped flat-top extremum or Lean proof."
+    },
+    {
+      "reference": "Berend, Kontorovich, Zagdanski, Entropy 19(7):315, 2017 (https://www.mdpi.com/1099-4300/19/7/315) and C. D. Long, hexagon:2611.00732v1, Nov 2026 (https://hexagonmath.org/2611.00732v1)",
+      "relationship": "Abstract/snippet reviewed: both optimize sum_i q_i(1-q_i)^r under a Shannon entropy constraint H(q) <= h (Long includes a Lean 4 formalization), not our min-entropy L_inf cap max_i q_i <= p <= 2/(r+1), so neither directly covers our flat-top cap bound, attainment witness, or t=2, r=4 threshold counterexample."
+    },
+    {
+      "reference": "A. W. Marshall, I. Olkin, B. C. Arnold, Inequalities: Theory of Majorization and Its Applications, 2nd ed., Springer, 2011, ISBN 978-0-387-40087-7",
+      "relationship": "Abstract/snippet reviewed: general Schur-concavity framework for sums of concave functions; parts (1) and (2) follow mathematically from this principle on [0, 2/(r+1)], formalized here via derivative-free rational Robin-Hood transfers in pure Lean 4.36.0."
+    },
+    {
+      "reference": "Open PR #1056, Weighted FORS instance-selection occupancy extremum (https://github.com/MuncleUscles/post-quantum-signatures/pull/1056, head 55c6dedd)",
+      "relationship": "Full PR reviewed (open, preflight passed, unmerged as of 2026-12-13): proves r = 1 two-draw collision bounds for S/W^2 = sum_i q_i^2 over positive integer weights (uniform floor 1/k, concentration max, and linear weight-cap bound S/W^2 <= c/W). Overlaps with our r = 1 case where P_1(q) = sum q_x^2 (matching c/W when c | W and strictly tightening it when c does not divide W); does not treat general r >= 2 polynomials 1 - sum_x q_x(1-q_x)^r, the 2/(r+1) concavity boundary, the t=2, r=4 sharpness counterexample, iff uniform uniqueness, or multi-tree leaf-level FORS/FORS+C products."
+    }
+  ],
+  "research_direction": "Non-uniform and min-entropy multi-query collision bounds for FORS and FORS+C hash-based signatures.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Small-case rational verification (t=2,3; r=1..10) identified the exact 2/(r+1) concavity boundary and t=2, r=4 counterexample, followed by a derivative-free symmetric-polynomial Robin-Hood proof in pure Lean 4.36.0."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/fors-min-entropy-extremum.json",
+    "reproduce": "Replay Contribution.result with the Policy v7 Lean 4.36.0 verifier (zero imports, zero custom axioms)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xcf5a3EF75A6AC801669282741Ff914C8AA9BD06c",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Filed by @ajfaysal. Small-case verification, derivative-free algebraic Lean 4.36.0 formalization, and prior-art audit."
+  },
+  "limitations": "(1) The extremal bounds require max_x q_x <= 2/(r+1); outside this regime uniform is no longer a minimizer (witnessed at t = 2, r = 4 where P_4([1/4,3/4]) = 235/256 < 15/16 = P_4([1/2,1/2])). (2) The Lean theorem is purely algebraic; its FORS interpretation models independent, non-adaptive leaf draws and a single forgery attempt without adaptive adversaries or correlated grinding bias. (3) The (1/2)^z factor for FORS+C in part (4) is a routine scalar multiplication."
+}

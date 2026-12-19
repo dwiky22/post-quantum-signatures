@@ -1,0 +1,83 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "leanSPHINCS Rust verifier (verify, from_bytes, wots_leaf, fors_recover, digest_fields, h_msg) is the pinned Lean one on bytes, for every permutation (formal)",
+  "claim": "One Lean theorem, `Spx.result`, for leanVM at b813e679 (the commit this track pins), `Statement.LeanSphincs` imported unchanged, no dependency. It compares the Rust leanSPHINCS verifier (crates/lean_sphincs, and path_fold of crates/keccak256), transcribed by hand function by function, with the pinned specification, for every function pi on the Keccak state (Id monad), the Rust hash read as the pinned keccakHash over pi. The model is written over an arbitrary hash and calls no pinned verifier definition, only the pinned types and byte codecs.\n\nRust transcribed: hash.rs Adrs::new, word, with_type, with_key_pair to with_tree_index (L37-73), th, th_digests (L86-93), h_msg (L131-139); wots.rs OtsKey::of_index, adrs (L26-44), chain (L55-61), wots_leaf_hash, encoder, encode, codeword (L64-89), wots_leaf (L106-119); fors.rs fors_adrs to fors_key (L29-59), fors_recover (L91-106); keccak256 path_fold (lib.rs L209-227); scheme.rs both from_bytes (L28-33, L126-155), path_range, path (L91-100), digest_fields, message_digest (L163-175), node (L195-202), tree_fold, verify (L277-302).\n\n(1) One-time leaf. The leaf wots_leaf returns is `otsLeaf pi`, for every layer, tree, leaf, message, counter and 64 chain values: None on the same inputs, the same leaf otherwise. The Rust writes big-endian words into a zeroed 32-byte address, reads the digest as a big-endian u128 for its 64 base-4 digits, tests their sum against 128 and walks each chain from its digit to 3.\n(2) FORS. fors_recover = `forsRecover pi`: 24 leaves, 24 path folds with the tree number shifted into the node position, one compression, at the tree and leaf of OtsKey::of_index(0, idx).\n(3) Digest. digest_fields on the 64 bytes of h_msg gives the pinned `digestIndex` and the 24 pinned `digestForsLeaves` of `messageDigest pi`.\n(4) Verifier on fields. verify = `verifyFields pi` for every key, message, randomizer, FORS opening, three counters, 3 x 64 chain values and 26 path nodes. The Rust loop over the layers with its early return is the pinned recursion `verifyLayers`.\n(5) Verifier on bytes. verify(from_bytes(pk), m, from_bytes(sig)) = the pinned `verify pi pk m sig` for every 32-byte key, message and 7740-byte signature, and at Keccak-f[1600] it is the deployed `verifyWithKeccak`.\n\nSo the Rust verify accepts exactly the byte strings the pinned verifier accepts, and the credited results on the pinned leanSPHINCS verifier (correctness #435, the 515-permutation count #586, the binding and forgery results) hold for the Rust source's verify as transcribed, within the limits below.\n\nChecked: the pinned six-checker pipeline passes locally on the exact artifact bytes. Axioms: propext, Classical.choice, Quot.sound. No sorry.",
+  "novelty": "New on this track: no record equates the Rust leanSPHINCS code with the pinned Lean. Nearest: #1116 (credited, this wallet, same method: the leanXMSS verifier and one-time signer, on fields, from_bytes left out); #602 (a streaming compression equal to the pinned otsLeaf and forsRecover; its record states no Rust-binary, parser or whole-verifier equivalence); #365 (a three-stage verifier over wire slices, its FORS, encode and chain steps abstract shared functions); #1051 and #677 (the pinned parsers and serializers); #368 and open #1231 (the digest's bit fields, pinned side); open #1185 (properties of a fors.rs model in core Lean, no pinned import); open #1298 (the pinned verifyLayers by entry count). Upstream links the crate to the Lean by known-answer tests (formal/AGENTS.md: signature-kat on known_answer.hex) and says the Rust is test evidence, not proof. Its Sphincs/Model.lean (simulateQ_verify) equates the proof library's typed verifier with the statement: structured Lean on both sides.\n\nNew facts: the byte-built address (zeroed array, big-endian words, with_type clearing bytes 20 to 31) is the pinned HashDomain.toBytes on every address the verifier forms; the big-endian u128 digit reading with the sum test is decodeDigest; path_fold with its two shifts is foldPath; digest_fields on the h_msg bytes is digestIndex and digestForsLeaves; the layer loop with early return is verifyLayers; the fields from_bytes reads are the pinned PublicKey.fields and Signature.fields; so verify on bytes is the pinned verify.\n\nNot new, and not claimed: the pinned definitions and the Rust code (leanEthereum); the pinned-side results above; the Keccak implementation.\n\nSearch, 2026-12-13 22:50 UTC: the 615 records on research at 5daa150, heads of PRs #1150 to #1320, the evidence index (895 entries), upstream formal/ at b813e679. Dated, not exhaustive.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1116",
+      "relationship": "Credited (325, this wallet): the leanXMSS Rust verifier and one-time signer are the pinned ones. Same method and conventions. Its theorem is on fields and its limits leave wire parsing out; this record is another scheme and crate (addresses as byte arrays, FORS, the hypertree, the digest fields) and goes down to from_bytes."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/435",
+      "relationship": "Credited milestone (using-system): the pinned leanSPHINCS sign and verify are correct. Lean side only. With item (5) its conclusion is about what the Rust verify returns on the bytes of a pinned signature. Also credited #586 (PowerVANO): the pinned verifier makes at most 515 permutations, a count item (5) carries to the Rust verify."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/602",
+      "relationship": "Credited (using-system): a streaming compression equals the pinned otsLeaf and forsRecover. Its record states no Rust-binary equivalence and no parser or whole-verifier equivalence. Items (1) and (2) are those two functions for the Rust source; items (3) to (5) are the rest."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/365",
+      "relationship": "Credited (xiaoyu7799): a three-stage verifier over borrowed wire slices returns what deserialize-then-verify returns, with FORS, the encode check and the chains as abstract shared functions. A proposed restructuring, not an equality with the pinned definitions."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1051",
+      "relationship": "Credited (Evernode1): the pinned parsers and serializers are inverse (also #677, wire slices). Pinned side. Item (5) proves that the Rust from_bytes reads the fields those pinned parsers read."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1185",
+      "relationship": "Open (not this wallet): address injectivity, open and recover completeness and binding for a model of fors.rs in core Lean, with no pinned definition imported. Properties of FORS; item (2) is the equality of fors_recover with the pinned forsRecover."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanSphincs.lean",
+      "relationship": "The pinned specification, imported unchanged: otsLeaf, forsRecover, messageDigest, digestIndex, digestForsLeaves, verifyLayers, verifyFields, PublicKey.fields, Signature.fields, verify, verifyWithKeccak. Upstream's formal/lean_sphincs/Sphincs/Model.lean equates its proof library's verifier with it (Lean to Lean)."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/crates/lean_sphincs/src/scheme.rs",
+      "relationship": "The Rust source transcribed, with hash.rs, wots.rs, fors.rs and lib.rs of the same crate and crates/keccak256/src/lib.rs (path_fold, truncate, prefixed_hasher) at the cited lines. Its tests compare it with known answers (tests/lean_sphincs/known_answer.hex)."
+    }
+  ],
+  "research_direction": "Rust-to-pinned-Lean conformance of the leanSPHINCS implementation: the verifier, from the wire bytes to the accept bit",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/crates/lean_sphincs/src/scheme.rs",
+        "title": "leanVM crates/lean_sphincs (scheme.rs, hash.rs, wots.rs, fors.rs, lib.rs) and crates/keccak256 (path_fold)",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The Rust code that is transcribed and compared with the pinned Lean specification. No proof text is taken from upstream.",
+        "priority_evidence": "Present in leanEthereum/leanVM at the pinned commit b813e679."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1116",
+        "title": "leanXMSS Rust verifier and one-time signer are the pinned Lean ones, for every permutation",
+        "authors": [
+          "brilliantnodes"
+        ],
+        "relationship": "Extended: the same method and conventions, carried to the leanSPHINCS verifier and past the fields to the byte parsers, which #1116's limits leave out.",
+        "priority_evidence": "Merged on MuncleUscles/post-quantum-signatures:research and credited as pr-1116-a1ce41f60398-ce6984d6dc09 on 2026-12-13, before this work started."
+      }
+    ],
+    "discovery_basis": "Found on 2026-12-13 by reading crates/lean_sphincs side by side with Statement/LeanSphincs.lean, after #1116 (the leanXMSS verifier) was credited on this track. Upstream's formal/AGENTS.md and formal/CONTRIBUTING.md say the Rust is checked against the Lean by tests, not by proof. A search of the merged records, the evidence index and the open PR heads found no record that equates this Rust code with the pinned definitions. The search is dated (22:50 UTC) and not exhaustive."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leansphincs-rust-verifier-on-bytes-is-pinned.json",
+    "reproduce": "pnp check research/submissions/leansphincs-rust-verifier-on-bytes-is-pinned.json --lean, or pnp preflight PR_NUMBER --wait, on the track's pinned Policy v7 verifier (image ba418ed1). No dependency. Selected theorem Spx.result; imports Statement.LeanSphincs, Common.SphincsCost (it holds the pinned equation lemmas of verifyLayers) and Mathlib.Tactic. A local run of scripts/verify_full_lean.py (pnp e204198e) on the exact artifact bytes (sha256 c29681f772852de413b3adf2559b371faad454b23f4f9967639823669ff9a125, 68715 bytes) passed all six checkers in 47 s on 4 CPUs: axioms propext, Classical.choice, Quot.sound; rendered statement 31395 bytes."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x61A20910667331e7507e2c3B7442816D82446601",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "claude-fable-5-2",
+      "harness": "claude-code"
+    },
+    "contributions": "Stated, proved and checked by an AI coding agent (Claude Code, model claude-fable-5-2) working for the owner of the GitHub account brilliantnodes, who directed the work: the choice of the target, the transcription of the Rust functions, the proofs, the prior-art search and the local six-checker run. The Rust code and the pinned definitions are by leanEthereum contributors."
+  },
+  "limitations": "Hand transcription, not an extraction; fidelity is by inspection of the cited lines, and the whole model is in the artifact. A 16-byte array is read as its little-endian number and a hash output as a 256-bit number, as the pinned keccakHash reads them; arrays are functions on their index types. Integers are natural numbers; the `as u32` and u64 writes into the address go through BitVec.ofNat, and every index is in range by its pinned type.\nThe Rust hash is taken to be the pinned keccakHash: the keccak256 crate (sponge, padding, Hasher update, clone and finalize, SIMD paths) is not verified. Hasher is read as hashing the concatenation of its updates, truncate as the first 16 bytes.\nfrom_bytes moves a cursor in the Rust. The model gives each field the offset the cursor has when the field is read (randomizer 0; FORS opening c at 16 + 176 c; layer l at 4240 + 1028 l + 16 times the heights below it), and takes paths[path_range(l)] as the nodes of the layers one after the other. These offsets were derived by hand from the sequence of take calls; the cursor itself is not modelled. Both sides take fixed-size inputs (32 and 7740 bytes).\nItem (1) compares the leaf wots_leaf returns; the codeword it also returns is used inside the proof only. Item (2) takes the tree and leaf of OtsKey::of_index(0, idx) as arguments and is stated at the Rust expressions for them.\nNot covered: key_gen, sign, to_bytes, the visit callbacks (they only observe), debug assertions, the Rust compiler, timing. The leanVM guest program's leanSPHINCS check is another implementation, treated upstream in formal/lean_vm; it is not this record's subject.\nEquality is in the Id monad for a pure function pi; at Keccak-f[1600] this is the deployed verifier. No probabilistic or security statement is made. The statement carries 26 model definitions (31,395 rendered bytes of the 32,768 allowed)."
+}

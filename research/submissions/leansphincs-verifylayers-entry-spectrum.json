@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact entry spectrum of pinned leanSPHINCS hypertree walk: 0/≥4 reject, 1 top-only, 2 middle+top, 3 full deployed walk (formal)",
+  "claim": "For every permutation π in every monad, every public seed, 26-bit index, signature fields and message digest, over the pinned Statement.LeanSphincs (leanEthereum/leanVM@b813e679): (1) verifyLayers entered with 0 layers left, and with any n ≥ 4 layers left, is exactly pure none — the entry guard layersLeft < layerCount = 3 rejects before any one-time leaf is recovered, with no permutation query. (2) Entry 1 is exactly the top layer alone: recover K_2(idx) signing the supplied message and fold its height-10 path, skipping the FORS key and both lower layers. (3) Entry 2 is exactly the middle layer signing the supplied message followed by the entry-1 top walk on the middle root. (4) Entry 3 is exactly the bottom layer signing the supplied message followed by the entry-2 suffix walk on the bottom root — the full 8/8/10 hypertree walk. (5) layerPath reads the signature's authentication-path entry below each layer height and the zero digest at or past it; the heights are exactly 8, 8, 10. (6) Deployed verifyFields enters the walk at exactly 3, on the FORS public key recovered from the message digest, so no suffix walk and no rejecting entry is reachable from deployed verification. Contribution.result is the conjunction, with no custom definitions in the statement.",
+  "novelty": "Four-layer check on 2026-12-14: (1) all 1295 open and merged PR titles in MuncleUscles/post-quantum-signatures contain no verifyLayers, layersLeft or hypertree-entry result; (2) same-family open/merged work is the Keccak work spectrum and permutation count, which bound the walk's cost for n ≤ 3 and on acceptance but state no entry equation, no n ≥ 4 rejection and no suffix identification; (3) the credited research tree (604 submissions on research) mentions verifyLayers only inside correctness, binding, distinct-input and cost records, with no entry-spectrum record; (4) in the pinned library, Statement.LeanSphincs defines verifyLayers/layerPath with no theorem about them, and EthLib's Permutations module proves only count bounds for the walk. The claimed novelty is the exact entry spectrum: rejecting entries 0 and ≥4, suffix entries 1 and 2, full entry 3, and deployed verification reaching only entry 3.",
+  "prior_art": [
+    {
+      "reference": "leanEthereum/leanVM@b813e6792f81be77b6b6bef8baae539a0426fe48 formal/Statement/LeanSphincs.lean Verification.verifyLayers/layerPath/verifyFields",
+      "relationship": "Pinned Policy v7 definitions whose entry behaviour is characterized exactly."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures credited hashsig-verify-work-spectrum and leansphincs-verifier-keccak-permutation-count",
+      "relationship": "Exact permutation-cost spectrum/bound of the verifier walk for n ≤ 3 and on acceptance; no entry equations, no n ≥ 4 rejection, no suffix identification. Disclosed and distinguished."
+    },
+    {
+      "reference": "ethereum/EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c EthLib/Cryptography/Proofs/LeanSphincs/Permutations.lean count_verifyLayers",
+      "relationship": "Library count bound for the walk, exact when it returns a root; not an entry characterization."
+    }
+  ],
+  "research_direction": "Exact machine-checked entry-boundary laws for the pinned leanSPHINCS hypertree verifier.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanSphincs.lean",
+        "title": "leanSPHINCS statement: hypertree verification walk",
+        "authors": [
+          "leanEthereum"
+        ],
+        "relationship": "Defines verifyLayers, layerPath, layerHeight and verifyFields at the pinned commit.",
+        "priority_evidence": "Pinned Policy v7 library commit b813e6792f81be77b6b6bef8baae539a0426fe48."
+      }
+    ],
+    "discovery_basis": "Anti-duplicate search on 2026-12-14: all 1295 post-quantum-signatures PR titles (open and merged) with no verifyLayers/layersLeft entry result, credited research tree on research (604 submissions) mentioning verifyLayers only inside correctness/binding/cost records, and the pinned Statement.LeanSphincs definitions with no theorem about verifyLayers/layerPath; EthLib Permutations proves only walk count bounds."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leansphincs-verifylayers-entry-spectrum.json",
+    "reproduce": "Run pnp check research/submissions/leansphincs-verifylayers-entry-spectrum.json --lean with the pinned Policy v7 verifier; the version-2 bundle imports Statement.LeanSphincs and proves Contribution.result. A core-Lean stub with the walk definitions copied in shape also typechecks under Lean 4.36.0."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xa43955052959E3708E3c3fdFD395f037Eb357539",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Original Lean proof of the exact verifyLayers entry spectrum (rejecting entries 0 and ≥4, suffix entries 1 and 2, full entry 3), the layerPath boundary at heights 8/8/10, and deployed verifyFields entering only at 3 on the recovered FORS public key, over the pinned definitions, with the four-layer anti-duplicate check recorded in the novelty field."
+  },
+  "limitations": "This is an entry-boundary law for the pinned leanSPHINCS definitions only. It does not prove verifier correctness, security or permutation counts (credited separately), and the suffix entries 1 and 2 are characterized as walks, not shown reachable or unreachable from any other caller than verifyFields."
+}

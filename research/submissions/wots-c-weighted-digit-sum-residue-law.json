@@ -1,0 +1,40 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact weighted WOTS+C digit-sum residue law: flat on multiples of gcd(weights, m), empty elsewhere; uniformity iff weights collectively coprime to m",
+  "claim": "For digit words x : Fin l -> Fin w (WOTS+C hash chains, radix w), chain weights a : Fin l -> Nat, and modulus m dividing w, let d = gcd (gcd_i (a i)) m and let resCount w l m a r count the words whose weighted digit sum S x = sum_i a i * x i lies in residue class r modulo m. Then for every r < m: if d divides r then m * resCount w l m a r = d * w^l exactly, and if d does not divide r then resCount w l m a r = 0. Consequently the weighted checksum is perfectly uniform modulo m (every residue class contains exactly w^l / m words, so counter grinding to any target residue has expected attempts exactly m) if and only if gcd (gcd_i (a i)) m = 1. When d > 1 some target residues are unreachable at any counter value and the reachable ones are over-weighted by exactly the factor d (expected attempts m / d). The statement is for all w, l, m, a with 0 < w, 0 < m, m | w, proved in Lean 4.36.0 with Mathlib (Contribution.weighted_digit_sum_residue_law), axioms propext, Classical.choice, Quot.sound only; no sorry, native_decide or bv_decide.",
+  "novelty": "The unweighted digit-sum residue law (all weights 1, sufficiency of m | w) is classical and already formalized in open PR #940 on this track. This result is the weighted generalization with the exact necessity direction: arbitrary chain weights, the full distribution (flat with factor d on multiples of d, empty elsewhere), and the if-and-only-if uniformity criterion gcd (gcd_i (a i)) m = 1. No credited submission or open PR on this track characterizes weighted digit-sum uniformity; searches of the 576 credited submission files and open PR titles for uniform/Fourier/weighted (2026-12-14) found only the unweighted law and unrelated uniform-layer byte floors. The proof is elementary (cyclic digit translation invariance plus a Bezout combination of the weights), not a Fourier argument.",
+  "prior_art": [
+    {
+      "reference": "post-quantum-signatures open PR #940: WOTS+C digit-sum residue-class law (unweighted, m | w)",
+      "relationship": "Special case a i = 1 of the sufficiency direction here (d = 1). This result adds arbitrary weights, the exact factor-d distribution, empty classes, and the necessity iff."
+    },
+    {
+      "reference": "rom-wotsc-grind-uniform-layer (credited)",
+      "relationship": "Random-oracle grinding to a constant-sum layer; does not address weighted checksum residue distribution or uniformity criteria."
+    },
+    {
+      "reference": "wots-c-layer-autocorrelation (credited)",
+      "relationship": "Autocorrelation of unweighted constant-sum layer sizes; different quantity from weighted residue classes."
+    }
+  ],
+  "research_direction": "WOTS+C / FORS+C checksum grinding laws: exact residue distribution of weighted digit sums",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Derived from the WOTS+C constant-sum grinding pattern generalized to weighted checksums (chain-position weights as in adaptor/weighted variants). Prior-art search 2026-12-14: 576 credited post-quantum-signatures submission files grepped for digit/uniform/fourier/checksum and open PR titles searched via GitHub API for uniform (6 hits, closest #940 unweighted) and fourier (0 hits); no weighted uniformity characterization found."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/wots-c-weighted-digit-sum-residue-law.json",
+    "reproduce": "Check Contribution.weighted_digit_sum_residue_law in the pinned Lean 4.36.0 environment with the policy v7 formal verifier. Verified locally: lake env lean exit 0, axioms exactly propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xFfaF44971C7e861f2642d7eDF5C670C88bf18342",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Derived the exact weighted residue law and uniformity criterion and formalized them in Lean via cyclic digit-translation invariance, a finite-family Bezout combination, and fiber counting."
+  },
+  "limitations": "Requires m | w (the standard grinding regime, e.g. m = w = 16); the distribution for m not dividing w is not characterized here. Counts digit words uniformly; it does not model hash-output bias, Fiat-Shamir derivation, or correlations between chains."
+}

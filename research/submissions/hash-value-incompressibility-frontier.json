@@ -1,0 +1,57 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact incompressibility frontier for uniform hash values: under 2 bits average saving, tail bound, equality profile",
+  "research_direction": "Signature-size coding limits: exact optimality frontier for lossless compression of uniform hash-based signature values.",
+  "claim": "Take a uniform m-bit hash value x in [0,2^m) (a hash output inside a hash-based signature, or a whole signature modelled as one uniform value) and any lossless container encoding: x is stored as the l(x)-bit codeword c(x) with c(x) < 2^l(x), the container framing telling the decoder each length, and distinct values get distinct (length, codeword) pairs. No restriction on the scheme: dictionary, run-length, arithmetic coding, or any injective map is an instance. Then: (1) Tail frontier: for every j, at most 2^j - 1 values have codeword length below j; at most a 2^-k fraction save more than k bits. (2) Average frontier: total length over all 2^m values is at least optTotal m = sum_{j<m} (2^m - 2^{j+1} + 1), equivalently totalLen + 2*2^m >= m*2^m + m + 2: the average saving over the raw m bits is below 2 bits per value, at any m. (3) Some value needs at least m bits. (4) Equality profile: total length equals optTotal m only if every length is at most m, exactly 2^j values have length j for each j < m, and exactly one value has length m. (5) The frontier is attained by the explicit code l(x) = bitlen(x+1) - 1 with c(x) = x + 1 - 2^l(x), the top value 2^m - 1 taking length m and codeword 0; it is valid and its total length is exactly optTotal m, so it has the equality profile. (6) Instantiations: a uniform 256-bit hash value saves below 2 bits on average under any lossless encoding, and at most 2^248 - 1 of the 2^256 values compress below 248 bits; a uniform 62848-bit (7856-byte, SLH-DSA-128s-sized) signature value saves below 2 bits in total on average. No parameter set or 5-tuple is claimed; this is the exact coding-theoretic floor under signature compression.",
+  "novelty": "Deduped 2026-12-13 against all 451 research-branch submissions and 974 PR titles (open and closed, through #975) in post-quantum-signatures, plus pq-theory (178 submissions, 436 PR titles): incompressible, dictionary, run-length, entropy/source coding, Shannon, Huffman, arithmetic coding, Golomb/Rice, multiset, stars-and-bars, average/expected/mean length, bit length, counting bound, lossless-compression terms all zero hits in both tracks. Nearest neighbours: optimal prefix encoding of N signature indices (#961, Kraft bound for prefix codes over an index alphabet, not arbitrary injective container encodings of uniform hash values, no tail frontier or equality profile), optimal fixed-length encoding of PORS/HORST revealed-index sets (#938, subset rank encoding), lossless bundling of SLH-DSA signatures by sharing hypertree authentication paths across signatures (#37, structural redundancy between signatures, not compression of a single uniform value), WOTS+C public-key compression budgets (#896, verifier replay/cache costs, not a coding lower bound), signature size lower bound (#151, parameter-level size floor). Candidate pivots abandoned on dedupe: birthday/multi-target bounds (#650/#673/#548), batch verification (#769), tree traversal/pebbling frontier (#761/#588), antichain/Sperner WOTS encodings (#459/#490), grinding optimality (dense), MDS/erasure optimality (dense in pq-theory), checksum digit-count (#490). None states the tail bound countBelow j <= 2^j - 1, the under-2-bits average frontier with its exact total, the equality length profile, or the attaining bitlen code for uniform hash values.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/961",
+      "relationship": "Exact optimal prefix encoding of N signature indices via the Kraft bound. Prefix codes over an index alphabet; not arbitrary injective container encodings of uniform hash values, and no tail frontier, worst-case, or equality length profile."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/938",
+      "relationship": "Exact optimal fixed-length encoding of PORS/HORST revealed-index sets. Subset rank encoding; not compression of uniform hash values."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/37",
+      "relationship": "Lossless bundling of SLH-DSA signatures sharing hypertree authentication paths across signatures. Exploits structural redundancy between signatures; no lower bound for compressing a single uniform value."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/896",
+      "relationship": "Dynamic root-cache and framed relay budgets for WOTS+C public-key compression. Verifier replay/cache costs; not a coding-theoretic incompressibility bound."
+    }
+  ],
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.205",
+        "title": "Stateless Hash-Based Digital Signature Standard (FIPS 205)",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "Hash-based signature context (uniform hash values and the 7856-byte SLH-DSA-128s signature size); no text or code copied.",
+        "priority_evidence": "FIPS 205, published 2024."
+      }
+    ],
+    "discovery_basis": "Slot counting: values with length below j map injectively via x |-> 2^l(x) - 1 + c(x) into the 2^j - 1 bitstrings of length below j, giving the tail frontier. Layer cake: total length equals the sum over layers j < m of the count of values with length above j, plus excess above m; the tail bound bounds each layer, giving the exact optimal total, and equality forces every layer tight and zero excess, which is the length profile. The bitlen(x+1)-1 code fills every length class exactly (2^j values of length j < m, one of length m), attaining the frontier."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/hash-value-incompressibility-frontier.json",
+    "reproduce": "Verify HashValueIncompressibility.exact_hash_value_incompressibility_frontier under Lean 4.36 Policy v7; locally compiled lean --trust=0 -DwarningAsError=true exit 0, axioms propext/Classical.choice/Quot.sound only, canonical statement approx 12771 B by the export-size estimator."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x5699664f94Bc006a1C693951a1DdB84e1c60aB2B",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "Muse"
+    },
+    "contributions": "Original formalisation and proof by the contributor's agent; kernel-checked locally under Lean 4.36.0, axioms propext/Classical.choice/Quot.sound only, no sorry."
+  },
+  "limitations": "The counting argument (few short codewords exist) is classical information theory; the contribution is the exact formalized frontier package in this track's territory (tail bound for every j, exact optimal total with under-2-bits average saving, worst-case floor, equality length profile, explicit attaining bitlen code, 256-bit and 62848-bit instantiations), none of which appears in the deduped submissions or PR titles. Model scope: a single uniform m-bit value under an arbitrary injective container encoding whose framing supplies codeword lengths for free; prefix-free codes are a special case with a stronger bound (average at least m, cf. #961) not reproved here. The bound does not preclude exploiting structure or redundancy (shared authentication paths #37, index-set encodings #938/#961, non-uniform distributions, or joint encoding of correlated components); it bounds compression of the uniform component itself. Per-component containers would additionally pay framing overhead not counted here. No parameter set, byte/gas floor for a full signature scheme, or 5-tuple claimed."
+}

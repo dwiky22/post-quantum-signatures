@@ -1,0 +1,107 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "leanXMSS pruned-key forgery extraction: an accepted signature is the signer's own, opens a boundary surrogate, or locates a collision or chain preimage (formal)",
+  "claim": "One Lean theorem, `Prn.result`, for leanVM at b813e679, over the pinned Statement.LeanXmss and the pruned key and signer of credited #503 (dependency pr-503-dde02afd3c78-aca61c6b4720), for every function pi in place of the Keccak permutation (in Id), every P, seed S and range [first, last]. No hash assumption.\n\nA pruned key covers a range of leaf indices; a node above none of them is a surrogate Th(P, enc(6, 0, level, j), S), in the paper's words a hash that nobody can open. #503 proves that the signer's signatures verify and leaves open which others do; #645 answers that for the full key only; this record for every range, in both directions.\n\n(1) Extraction. If verifyFields accepts (M, sigma) under the pruned root, the digest is a codeword x and one of:\n(i) HonestSig: sigma's leaf index e is in the range, its chain values are the key's at the digits of x, its path is the key's prunedPath.\n(ii) OpensSurrogate: e is outside the range; at the level l where the node j above e is not real and its parent is, the verifier's node (a hash at a verifier address) is j's surrogate; from l up the path is the key's.\n(iii) NodeCollision: at a real node above e, the verifier's payload and that of the key's two children differ and hash alike.\n(iv) ChainCollision: on a chain, at a step from the digit on, sigma's walk and the key's differ and step to one value.\n(v) LeafCollision: the recovered chain ends are not the key's and have the key's leaf hash.\n(iii) to (v) each give two different payloads with one Th output at a named address.\n(2) Converse. (i) at the digest's codeword and (ii) with the recovered leaf are accepted: apart from (iii) to (v), the accepted signatures are exactly (i) and (ii).\n(3) Signer. For S, P of a secret key, every signature of #503's prunedSign is (i) at its digest's codeword. A signature that is (i) at x has a digit below the chain end; and against any sigma0 = prunedSign(e, M0) it is the same message and the same bytes, or another (message, randomizer) with the same digest, or on some chain it opens a lower position and, walked up, is sigma0's revealed value (a chain preimage).\n(4) Address separation. Under any parameters, a surrogate's hash input (type 6) is the input of no hash call of the verifier, key generation or the signer's randomizer base, whatever the payloads; an opening equates Truncate_16(H(.)) on two such inputs.\n(5) Boundary. For first <= last, node j of level l is not real with a real parent iff bit l of first is set and j + 1 = first >> l, or bit l of last is clear and j = (last >> l) + 1: at most two per level.\n(6) verify on bytes under #503's prunedKeygen is (1)'s verifier.\n(7) keygen is the full-range case (#503's theorem); there (ii) cannot occur.\n\nReading, one signature per leaf index: an accepted (M, sigma) the signer did not return gives a surrogate opening, a located collision, a message-digest collision, a chain preimage below a revealed digit, or, at an unused leaf index, the key's chain values at a codeword.",
+  "novelty": "New on this track: no record says which signatures the unchanged verifier accepts under a pruned leanXMSS key. Nearest:\n- #503 (credited, 0x1C906659; the dependency) defines the pruned key and signer and proves correctness, conservativity and range separation. Its limits say it proves no unforgeability for pruned keys and that LIMITATIONS.md's pruned-key gap is open. This record takes up that gap, in both directions.\n- #645 (credited, 0xb922EF71) extracts forgeries for the full key only (its limit 4), one direction. New here: every range; the surrogate outcome (ii), which the full key does not have; the converse (2); parts 4 and 5. On the full range, parts 1, 3 and 7 give #645's classification again: that case is not claimed. Outcomes (iv), (v) and part 3's comparison follow its shape. #645 is not imported.\n- #826, #1052 (credited, 0xb922EF71): collisions from two accepted signatures at one leaf. No range, no surrogate.\n- #596 (credited, 0xFb5f4cbA): a bound for a guarded scheme on an abstract key tape; #532: N independent full keys. Neither reads the pinned verifier under a pruned key.\n- This wallet's #1235 (credited): the Rust pruned key and signer are #503's, so this is about what the Rust code produces.\nUpstream: main.tex says nobody can open a surrogate, without argument; formal/ has nothing on pruned keys.\n\nNew facts: the extraction for every range, with the surrogate outcome located at the boundary level; its converse; the signer's signatures are (i), and any (i) is compared with them; the type-6 address is disjoint from every verifier and derivation address; the boundary nodes in closed form.\n\nNot claimed: the scheme, the pinned and #503's definitions, #503's theorem, the full-key classification (#645), the standard chain and Merkle arguments.\n\nSearch, 2026-12-14 02:19 UTC: the 632 records on research at 3105c18, the unmerged records in the heads of PRs #1000 to #1380, the evidence index (942 entries), upstream formal/ at b813e679. Dated, not exhaustive.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/503",
+      "relationship": "Credited (325, 0x1C906659), imported as the dependency: the pruned key's and signer's definitions and their correctness, conservativity and range separation. Its limits leave unforgeability of pruned keys open. This record proves which signatures are accepted under that key and uses its conservativity in part 7."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/645",
+      "relationship": "Credited (475, 0xb922EF71): forgery extraction for the full key (keygen) only, one direction. Its outcomes (A) to (D) are the full-range case of (iv), (v), (iii) and of (i) with part 3. The surrogate outcome, every other range, the converse, address separation and the boundary are not in it. Not a dependency."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/826",
+      "relationship": "Credited (475, 0xb922EF71): two accepted signatures at one leaf with different one-time leaves give a node collision, for any key (also #1052, same wallet). No range and no surrogate."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/596",
+      "relationship": "Credited (325, 0xFb5f4cbA): a probabilistic multi-user bound for a guarded pruned-key scheme on an abstract key tape with requested-range verification. Not the pinned verifier, and no statement about surrogate nodes."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1235",
+      "relationship": "Credited (award 150, this wallet): the Rust tree, key generation and signer compute #503's pruned key and signatures on every range. Through it this record speaks about what the Rust code builds."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/LIMITATIONS.md",
+      "relationship": "Upstream's own statement of the gap: a pruned key, with the subtrees outside its range replaced by random surrogate nodes, is not the statement's scheme."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanXmss.lean",
+      "relationship": "The pinned specification, imported unchanged: verifyFields, verify, otsLeaf, treeFold, chainWalk, recoverChain, leafHash, messageDigest, Codeword.decode, tweakableHash, thInput, otsSign, keygen."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/crates/lean_xmss/src/tree.rs",
+      "relationship": "The Rust tree the definitions follow: above (L24-26), node_or_surrogate (L30-41) with TWEAK_SURROGATE = 6 (hash.rs L35), Tree::path (L127). Read, not transcribed: the Rust side is #1235's."
+    }
+  ],
+  "research_direction": "Security of leanXMSS pruned keys under the unchanged verifier: forgery extraction, surrogate openings and the boundary nodes",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/503",
+        "title": "leanXMSS pruned keys are correct: every in-range signature verifies, and the full range is exactly the specification's key",
+        "authors": [
+          "post-quantum-signatures contributor of #503"
+        ],
+        "relationship": "Extended and imported as a dependency: its definitions are the objects of this record, and its theorem (conservativity) is applied in part 7. Its limits name the open question this record answers.",
+        "priority_evidence": "Merged on MuncleUscles/post-quantum-signatures:research and credited as pr-503-dde02afd3c78-aca61c6b4720."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/645",
+        "title": "leanXMSS forgery extraction: an accepted signature is the signer's own, or locates a collision, a chain preimage or honest chain values (formal)",
+        "authors": [
+          "post-quantum-signatures contributor of #645"
+        ],
+        "relationship": "Extended in scope, from the full key to every range. The one-time outcomes and part 3's comparison follow its statement's shape, and the remark that a codeword has a digit below the chain end uses the same sum bound (133 < 64 * 3). It is not imported, and the proofs here were written for the pruned tree.",
+        "priority_evidence": "Merged on MuncleUscles/post-quantum-signatures:research and credited as pr-645-b43fbc8e2f86-31933a2d2e6a."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/doc/lean_xmss/main.tex",
+        "title": "leanXMSS specification, section Pruned keys",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The source of the construction and of the informal claim that nobody can open a surrogate node. No proof text is taken from upstream.",
+        "priority_evidence": "Present in leanEthereum/leanVM at the pinned commit b813e679."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1235",
+        "title": "leanXMSS in Rust on every key range: tree, key generation and whole signer",
+        "authors": [
+          "brilliantnodes"
+        ],
+        "relationship": "Motivation: it ties #503's pruned key to the Rust code, which raised the question of what that key accepts.",
+        "priority_evidence": "Merged on MuncleUscles/post-quantum-signatures:research and credited as pr-1235-2431337b311a-70079833a8d3 on 2026-12-13."
+      }
+    ],
+    "discovery_basis": "Found on 2026-12-14 by reading #503's limits and formal/LIMITATIONS.md after this wallet's #1235, and then the pinned verifier against #503's prunedNode: a walk down from the root stays on the key's nodes until it locates a collision, reaches a leaf of the range, or meets the first node that is not real; below the key's leaf the chains are compared as in #645. A search of the merged records, the evidence index and the open PR heads found no record on acceptance under pruned keys or on surrogate nodes beyond #503 and #596. The search is dated (2026-12-14 02:19 UTC) and not exhaustive."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanxmss-pruned-key-forgery-extraction.json",
+    "reproduce": "pnp check research/submissions/leanxmss-pruned-key-forgery-extraction.json --lean, or pnp preflight PR_NUMBER --wait, on the track's pinned Policy v7 verifier (image ba418ed1). Dependency pr-503-dde02afd3c78-aca61c6b4720. Selected theorem Prn.result; imports Statement.LeanXmss, LeanXmss.Codec and Mathlib.Tactic. A local run of scripts/verify_full_lean.py (pnp e204198e) on the exact artifact bytes (sha256 138a4906aaa0c66a9a0dd60a13b5f092d710429f0347ac0385110405dd1984ed, 70350 bytes), with #503's accepted artifact passed as --dependencies, passed all six checkers in about 1 minute on 4 CPUs: axioms propext, Classical.choice, Quot.sound; proof_body_uses lists the dependency; rendered statement 30687 bytes."
+  },
+  "dependencies": [
+    {
+      "id": "pr-503-dde02afd3c78-aca61c6b4720",
+      "use": "Its definitions prunedNode, prunedPath, surrogateNode, prunedParameter, prunedKeygen, prunedSign, firstLeaf and lastLeaf are the objects of every part. Its selected theorem PrunedXmss.result is applied in the proof of part 7: its second conjunct (conservativity) rewrites the statement's keygen as the pruned key over every leaf index.",
+      "importance": "Without it this record would be about a tree and a signer of its own definition. With it the theorem is about the credited pruned key, which #1235 ties to the Rust code, and the full-range case is the statement's own key."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x61A20910667331e7507e2c3B7442816D82446601",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "claude-fable-5-2",
+      "harness": "claude-code"
+    },
+    "contributions": "Stated, proved and checked by an AI coding agent (Claude Code, model claude-fable-5-2) working for the owner of the GitHub account brilliantnodes, who directed the work: the choice of the target, the statement, the proofs, the prior-art search and the local six-checker run. The pruned key's definitions are #503's; the pinned definitions and the Rust code are by leanEthereum contributors."
+  },
+  "limitations": "Deterministic, in the Id monad, for every function pi: no probability, no query bound, no model of the hash. It neither uses nor implies leanVM's leanXmssStronglyUnforgeable, and it is not a SUF-CMA theorem for pruned keys: it reduces acceptance to explicit events and proves the converse for (i) and (ii). The game reading in the claim is prose over the theorem: one signature per leaf index is what makes the signer's signature at a leaf unique; part 3 quantifies over every signature the signer returns there.\n(iii), (iv), (v) are located collisions of the tweakable hash (Keccak-256 truncated to 16 bytes) at one address: two payloads that differ, one computed from the signature and one from the key, and one output. (ii) is an equality of truncated hashes of two different inputs (part 4). No cost is proved for any of them, and none is a collision of Keccak-f[1600]. As a remark only: (ii) is a preimage-type search against 128-bit values, of which part 5 leaves at most two per level.\nAt a leaf index of the range that never signed, the outcome is the key's chain values at the forged codeword, below the public chain end on some chain; a one-wayness bound from that needs a model of the hash.\nThe converse for (ii) takes the recovered leaf as given (otsLeaf = some v): a forger must still supply chain values whose digest decodes.\nPart 5 is an equivalence for each level and node, not a cardinality; only it needs first <= last.\nOne key. Several pruned keys of one seed (LIMITATIONS.md's multi-key gap) are not treated; parts 1 and 2 hold for each key separately.\nThe key and signer are #503's value-level definitions, in Id. That the Rust code computes them is #1235's subject, within its limits.\nPart 4 covers the addressed hash calls (types 0, 1, 2, 3, 5, 7, 12), not the scheme seed's own hash, which has no address.\nThe statement carries nine definitions of its own: above, RealNode, Accepts, DigestIs and the five outcomes. Rendered statement: 30,687 of 32,768 bytes."
+}

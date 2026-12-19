@@ -1,0 +1,65 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact register frontier for hash-tree evaluation: Strahler number is necessary and sufficient, full height-h XMSS/FORS tree needs exactly h+1 slots (formal)",
+  "claim": "HashTreeRegister.result proves, in core Lean 4.36.0 with imports [] and no dependencies, the exact register frontier for evaluating a binary hash tree (XMSS/FORS tree, WOTS L-tree) when leaf values are produced on demand and an internal hash needs both children resident. Fits T r means the root of shape T can be evaluated holding at most r node values at once (one subtree with all r slots, its root held in one slot, the other subtree with r-1 slots, either order). The theorem is the conjunction of: (1) for every shape T and slot count r, Fits T r iff strahler T <= r, so the Horton-Strahler number is the exact minimum slot count, attained and optimal; (2) a shape needing s slots has at least 2^(s-1) leaves, and this frontier is sharp and fully attained: for every s>=2 and every leaf count l>=2^(s-1) some shape with exactly l leaves needs exactly s slots; (3) the full height-h tree (the XMSS/FORS shape) has 2^h leaves, height h, Strahler number h+1, and fits in r slots iff h+1<=r, so h slots never suffice and h+1 always do; (4) the comb shape with n+1 leaves and height n needs at most 2 slots, exactly 2 once n>=1; (5) no shape needs more than height+1 slots; (6) one slot suffices only for a single leaf. This is the exact resident-node budget for streaming hash-tree root evaluation in hash-based signers/verifiers: e.g. a height-24 XMSS tree root needs exactly 25 resident node values under optimal evaluation order, and no evaluation order does better, while unbalanced L-tree shapes collapse to 2.",
+  "novelty": "The Sethi-Ullman register allocation law and Horton-Strahler numbers are classical (see prior art); the contribution here is the machine-checked formalization specialized to hash-tree evaluation for XMSS/FORS/WOTS L-trees, in the exact iff form with both directions proved (sufficiency by the optimal-order strategy, necessity against every evaluation order), plus the sharp leaf-count frontier 2^(s-1) with attainment at every s>=2 and every larger leaf count, and the exact full-tree (h+1) and comb (2) instantiations, all in one core-Lean bundle with no imports or dependencies. Checked 2026-12-13 against this track: zero hits for strahler/sethi/ullman/horton/pebbling/register/stack-slot/tree-evaluation across 366 open PR titles and 505 credited slugs; nearest Merkle work covers shared authentication-path nodes (PR #976), PORS common-prefix (#1016) and sibling blocks (#1023 merged), which count shared path nodes, not the resident-slot evaluation frontier.",
+  "prior_art": [
+    {
+      "reference": "Sethi & Ullman, The generation of optimal code for arithmetic expressions, JACM 1970",
+      "relationship": "Classical source of the register-need law for expression trees: minimum registers equals the Strahler-style numbering. This submission formalizes that law for binary hash-tree shapes and adds the sharp leaf frontier and XMSS/FORS full-tree and comb instantiations in Lean."
+    },
+    {
+      "reference": "Horton 1945 / Strahler 1952, stream-order (Horton-Strahler) numbers",
+      "relationship": "Origin of the Strahler number used here as the exact slot count. The classical definition is reused; the iff characterization against the Fits evaluation predicate and the attainment frontier are proved in the bundle."
+    },
+    {
+      "reference": "post-quantum-signatures open PR #976 (XMSS two-leaf shared authentication-path law)",
+      "relationship": "Nearest track work on Merkle-tree geometry: counts shared sibling/authentication nodes between leaves. It does not address how many node values must be simultaneously resident to evaluate a tree root, which is the quantity settled exactly here."
+    }
+  ],
+  "research_direction": "Exact resource frontiers (resident node values / register slots) for hash-tree evaluation in XMSS, FORS and WOTS L-trees under optimal evaluation order.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.1145/321607.321620",
+        "title": "The generation of optimal code for arithmetic expressions",
+        "relationship": "Sethi-Ullman register allocation: the classical theorem that the Strahler-style numbering gives the minimum number of registers for an expression tree, formalized here for hash-tree shapes.",
+        "priority_evidence": "JACM 17(4), 1970, pp. 715-728; the register-need numbering and optimality proof are the direct classical antecedent of fits_iff.",
+        "authors": [
+          "Ravi Sethi",
+          "Jeffrey D. Ullman"
+        ]
+      },
+      {
+        "reference": "https://en.wikipedia.org/wiki/Strahler_number",
+        "title": "Strahler number",
+        "relationship": "Definition and standard properties of the Horton-Strahler number (leaf 1; equal children increment, otherwise max), matching the strahler definition in the bundle.",
+        "priority_evidence": "Standard reference summary of Horton 1945 and Strahler 1952 stream ordering; definition coincides with the Lean definition used here.",
+        "authors": [
+          "Robert E. Horton",
+          "Arthur Newell Strahler"
+        ]
+      }
+    ],
+    "discovery_basis": "Prior-art search 2026-12-13: swept 366 open PR titles and 505 credited slugs on this track for strahler/sethi/ullman/horton/pebbling/register/stack-slot/tree-evaluation with zero hits; adjacent Merkle results (#976, #1016, #1023, FORS occupancy #1018/#488) cover shared auth nodes and occupancy, not evaluation slot count. The underlying mathematics is classical Sethi-Ullman/Horton-Strahler, hence formalization mode with sources cited; the Lean development, Fits predicate, sharp leaf frontier with full attainment, and full/comb instantiations were written for this submission."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/xmss-fors-hash-tree-register-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/xmss-fors-hash-tree-register-frontier.json --lean (core Lean 4.36.0, imports [], theorem HashTreeRegister.result); axioms are propext and Quot.sound only."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xc4a08bd5e19306a12c669cee52be1956a3ee7220",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark-1.3",
+      "harness": "muse-app"
+    },
+    "contributions": "Wrote the complete core-Lean development (Tree/Fits/strahler definitions, both directions of the iff, leaf frontier and attainment, full-tree and comb laws) and the submission record, with AI agent assistance (Muse Spark via Muse); proof verified locally under Lean 4.36.0 before submission."
+  },
+  "limitations": "This is a theorem about the stated evaluation model only: leaf values produced on demand, an internal hash needs both children resident, one subtree root held while the other evaluates, either order allowed. It does not model recomputation/pebbling tradeoffs (recomputing subtrees to save slots), parallel evaluation, memory bandwidth, hash-function cost, or concrete XMSS/FORS parameter sets and signature sizes; it gives no security reduction and no byte/gas figures. Shapes are abstract binary trees, not tied to EthLib XMSS/FORS definitions. The classical result itself is not new; novelty is the verified formalization and the exact frontier/attainment package for this track."
+}

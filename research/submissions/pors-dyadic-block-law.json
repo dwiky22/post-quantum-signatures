@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact dyadic-block law for PORS+FP revealed leaves: maximal-subtree decomposition distribution, partition, sibling-corrected mean",
+  "claim": "PorsDyadicBlock.result proves, in core Lean 4.36.0 with imports [], the exact dyadic-block law for revealed leaves of a Merkle tree. A PORS+FP signature reveals k leaves of one height-h tree; the revealed set decomposes uniquely into maximal complete subtrees (dyadic blocks) that partition it, and D is the number of blocks. cnt(h,k,d) counts the k-subsets with D = d and is defined by the exact half-split convolution recurrence, with the full-tree branch k = 2^h giving D = 1 rather than the additive 2 (verified against explicit subset enumeration for h <= 4, all k). The theorem proves for all h, k: (1) the partition sum over d of cnt(h,k,d) = C(2^h,k); (2) the exact mean identity sum over d of d*cnt(h,k,d) + df(2,h,k) = df(1,h,k) + [k = 2^h], where df(b,h,k) is the level sum over block sizes s = 2^(h-d-1) of 2^(d+1)*C(2^h-b*s, k-b*s) (zero when b*s > k): a maximal block of size s contributes C(2^h-s, k-s) - C(2^h-2s, k-2s), the block being full while its sibling is not. Hence E[D] at h = 10, k = 32 is 31.5149 of 32 leaves, and at h = 8, k = 16 it is 15.5287. This is the exact distribution of the canonical dyadic decomposition size of a revealed-leaf set, the block count behind range-cover and batch-opening encodings of PORS+FP openings.",
+  "novelty": "Checked 2026-12-14 against all 471 open PR titles and all 678 credited submission slugs in the research tree at tip 9d73b4a: zero hits for a dyadic-block distribution law for uniform openings. The closest records are our credited pors-multiproof-size-law (PR #1168), which distributes the authentication-node count; brute force at h = 4 shows D is not determined by (k, authentication size) - k = 5 with 5 authentication nodes gives D in {2,3,4} - so this is not a function, let alone a shift, of #1168. Open PR #1372 gives the minimum dyadic node set for a deterministic append-only interval, and open PR #1375 dyadic subtree allocation under a Kraft budget; neither distributes the block count of a uniform k-subset. Credited xmss-dyadic-revocation-arbitrary-set and exact-dyadic-accumulator-frontier concern revocation and accumulators. Our credited pors-index-xor-law (#1267) distributes a GF(2)^h aggregate of the indices, and #863/#916/#1016/#1114 occupancy, positional, pairwise-geometry and intersection statistics; the maximal-block partition count is obtained from none of them by parameter substitution, window shift, complementation, or telescoping. An isolated-run candidate was rejected because open PR #1500 states exactly that law. This is not a parameter sweep: the recurrence, partition, and mean identity hold for every h and k.",
+  "prior_art": [
+    {
+      "reference": "post-quantum-signatures credited pors-multiproof-size-law (PR #1168), same author",
+      "relationship": "Closest prior art: exact distribution and mean of the multiproof authentication-node count. The dyadic block count D is not determined by (k, authentication size): at h = 4, k = 5, authentication size 5 occurs with D = 2, 3 and 4, so no shift or function of #1168 gives this law."
+    },
+    {
+      "reference": "post-quantum-signatures open PR #1372: consistency-proof frontier, minimum dyadic node set pc(m)+f(m,n)",
+      "relationship": "Deterministic minimum dyadic cover of an append-only interval [m,n). Here the set is a uniform random k-subset of leaves and the full distribution and mean of its maximal-block decomposition are proved."
+    },
+    {
+      "reference": "post-quantum-signatures open PR #1375: XMSS dyadic subtree allocation, Kraft sum and fragmentation",
+      "relationship": "Deterministic allocation of dyadic subtrees under a Kraft budget. It states no distribution of the decomposition size of a uniform revealed-leaf set."
+    },
+    {
+      "reference": "post-quantum-signatures credited xmss-dyadic-revocation-arbitrary-set and exact-dyadic-accumulator-frontier",
+      "relationship": "Revocation of arbitrary leaf sets and accumulator frontiers in dyadic terms. Neither counts maximal complete subtrees of a uniform opening or its mean."
+    },
+    {
+      "reference": "post-quantum-signatures credited pors-index-xor-law (PR #1267), pors-distinct-parent-law (#863), pors-adjacency-law (#916), pors-common-prefix-law (#1016), pors-two-opening-overlap-law (#1114), same author",
+      "relationship": "XOR aggregate, occupancy, positional, pairwise-geometry and intersection statistics of openings. None evaluates the maximal dyadic block partition, so none determines this distribution or its level-sum mean."
+    }
+  ],
+  "research_direction": "Exact maximal dyadic block decomposition distribution for uniform PORS+FP revealed-leaf sets",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Prior-art search on 2026-12-14: fetched all 471 open PR titles and all 678 credited submission slugs from the research tree at tip 9d73b4a, and searched both for dyadic, block, decomposition, cover, isolated, and related terms. No record states a dyadic-block distribution for uniform openings; the closest records (credited multiproof-size law, open PR #1372 consistency-proof dyadic cover, open PR #1375 dyadic allocation, credited dyadic revocation/accumulator records, and our own six credited opening laws) are disclosed in prior_art with the distinction for each. Selection tests recorded before opening the PR: not a routine transform of any credited result of ours (brute force shows D is not determined by (k, multiproof size); an isolated-run candidate was rejected because open PR #1500 states it), object and technique both differ from our last credited mechanism (#1267 index-XOR), and the named non-routine obstacles are the full-tree branch breaking half-split additivity and the sibling-not-full correction C(N-s,k-s)-C(N-2s,k-2s) in the mean level sum. The statement was verified by brute force over all subsets for h <= 4 before the Lean proof was written."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/pors-dyadic-block-law.json",
+    "reproduce": "Run pnp format on both JSON files, then pnp check research/submissions/pors-dyadic-block-law.json, and hosted preflight (Open-Mathematics-Check) for the isolated 6-checker verification. Locally the artifact source compiles with Lean 4.36.0 --trust=0 -DwarningAsError=true, zero sorry, axioms exactly propext/Quot.sound, imports []. Python brute force over all subsets for h <= 4 (all k) confirms the recurrence counts, the partition, and the mean level-sum identity."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xA28dB82840F325172ED74F9739ec1eCad253B877",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: formulated the exact dyadic-block distribution with its half-split convolution recurrence, full-tree branch, partition, and sibling-corrected mean level-sum identity, verified it by Python brute force over all subsets for h <= 4 (including that D is not determined by (k, multiproof size)), wrote the self-contained core-Lean proof (430 lines: Pascal binomial, Vandermonde convolution, shifted convolution, partition and mean by induction on height), and performed the credited-record and open-PR duplication search described in provenance. No third-party proof material is used."
+  },
+  "limitations": "Dyadic-block law only: openings are modelled as uniform k-subsets of the 2^h leaf indices of one complete binary tree, without hash, tweak, address, or security structure, so it does not prove unforgeability, a QROM bound, or any gas or byte floor, and it claims no new signature parameters. cnt is defined by the half-split recurrence whose counting meaning is verified by enumeration for h <= 4; the theorem proves the partition and mean identity for that recurrence for all h, k, rather than a separate semantic grounding theorem over an explicit subset type. Local verification was Lean 4.36.0 core compilation plus axiom check; the production 6-checker run happens through hosted preflight or the worker."
+}

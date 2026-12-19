@@ -1,0 +1,65 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Plain n-of-n multisignatures: existential security bound and exact recombination frontier for strong freshness (formal)",
+  "claim": "Proves Multisig.result in Lean 4.36.0 (import Statement.HashSignatures; dependency pr-532) over leanVM@b813e679's random-permutation SUF-CMA game. Multisig.multisigScheme A N rm fm e is the plain concatenation multisignature over a generic SufCma.Scheme A: N keys, every signer signs each request, the response is the component vector, a forgery is a message with a vector whose components embed to base forgeries on that message verifying under every key, and the winning condition is existential freshness (message never requested, read off the transcript's request list Multisig.reqs). (1) For 0 < N, if key generation/signer cost at most K/S permutation calls per path and a new-message forgery wins A's game (hEUF), then StronglyUnforgeable A (N*Qs) slack bits bounds every N-signer multisignature adversary with q own calls and Qs requests by (N*(q+N*K+N*Qs*S+slack))*2^-bits, by coupling to the multi-key adversary of credited pr-532 that asks each key separately and outputs signer 0's component. (2) Strong freshness has an exact recombination threshold: for two responses v,w to one request, every componentwise recombination is v or w iff v and w differ in at most one coordinate; if they differ at two coordinates i!=j, the mixed vector is different from both, componentwise drawn from returned responses, strongly fresh against the two-entry transcript, verifies whenever both responses do, and is scored false by the existential winning condition on any transcript whose requests are exactly [r,r]. Local hosted-exact measurement: canonical statement 23,356/32,768 bytes, proof-reference ticks 89,541/200,000, dependency theorem MultiKey.result present in the reduced proof references.",
+  "novelty": "Collision gate 2026-12-13: gh pr list --state all --limit 1000 title scan; multisig 0 hits, multi-signature hits are WOTS/FORS/PORS subset work, n-of-n is secret sharing (#966), recombination is FORS (#524). Near neighbours distinguished: pr-532 multi-key (forgery against one of N keys, reused as dependency), pr-537 hybrid (two different schemes, both-new winning condition), #632 index-bound hybrid pair SUF-CMA with pair mix-and-match necessity, #971 threshold distinct-signer counting. None states the same-message n-of-n scheme over one generic scheme, its existential bound, or the exact two-coordinate recombination dichotomy (recombinations are exactly the two responses iff at most one coordinate differs), which sharpens the pair necessity to an iff threshold for any number of signers.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures (credited pr-532, multi-key SUF-CMA)",
+      "relationship": "N-key game and factor-N bound; snapped dependency used for the existential multisignature bound via the ask-each-key adversary."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures (credited pr-537, hybrid signatures; PR #632 index-bound hybrid)",
+      "relationship": "Pair concatenation of two different schemes and index binding to recover pair-level SUF-CMA; this submission is the plain same-scheme n-of-n frontier those constructions avoid."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/SufCma.lean",
+      "relationship": "The SUF-CMA game, StronglyUnforgeable and query costs, used unchanged."
+    }
+  ],
+  "research_direction": "Multisignatures and freshness notions in the pinned random-permutation SUF-CMA game",
+  "provenance": {
+    "mode": "formalization",
+    "discovery_basis": "Prior-art search before writing: title scan of 1000 PRs (open+closed+merged) for multisig/multi-signature/n-of-n/recombination/threshold/hybrid/multi-key/aggregate on 2026-12-13; neighbours pr-532, pr-537, #632, #971 read and distinguished. The exact dichotomy was derived by analysing componentwise recombination of two transcript responses: a mixed vector is new iff the responses differ in at least two coordinates. Limits: search covers this track's PR titles and credited corpus at writing time; concurrent unmerged work under different terminology could exist.",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures (credited pr-532)",
+        "title": "Multi-key SUF-CMA from leanVM's one-key game (pr-532)",
+        "authors": [
+          "MuncleUscles contributors"
+        ],
+        "relationship": "Snapped dependency: multiScheme, keyLog, eager/fixed-permutation machinery and the factor-N bound.",
+        "priority_evidence": "Credited record pr-532-d943fbe24b94-22d4e1c1d832 on the research branch."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/SufCma.lean",
+        "title": "leanVM formal statements (b813e679)",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The pinned SUF-CMA game the result is stated over.",
+        "priority_evidence": "Track policy pin leanEthereum/leanVM@b813e679."
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/multisig-euf-recombination-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/multisig-euf-recombination-frontier.json --lean."
+  },
+  "dependencies": [
+    {
+      "id": "pr-532-d943fbe24b94-22d4e1c1d832",
+      "use": "MultiKey.multiScheme, keyLog, implWM, genKeys/gen1, eager, fixedImpl and result (factor-N multi-key bound)",
+      "importance": "Provides the multi-key game and bound the existential multisignature security reduces to"
+    }
+  ],
+  "attribution": {
+    "wallet": "0x2161258CDde4065182C83A6e792b6e5841cCB7B5",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Defined the plain n-of-n multisignature scheme, the ask-each-key transformed adversary and its transcript coupling to the multi-key game, the query-cost accounting, and the exact recombination dichotomy with the mixed-vector attack. Written with AI assistance (Muse) under the contributor's direction; all statements checked by the hosted preflight."
+  },
+  "limitations": "Existential bound assumes a new-message forgery wins the base scheme's game (hEUF, the usual not-returned winning condition) and loses a factor (n+1) from the multi-key bound; it is not a strong-unforgeability bound, and part (2) shows none holds for plain concatenation in general. The attack clause assumes both transcript responses verify componentwise (as pure-true verification computations) on the request message. Classical adversaries, random-permutation model, no QROM, no rogue-key or key-registration modelling beyond independent key generation."
+}

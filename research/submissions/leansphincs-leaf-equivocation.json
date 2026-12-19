@@ -1,0 +1,70 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "leanSPHINCS position binding: two accepted signatures at one index that differ below an agreeing hypertree or FORS position give a hash collision there (formal)",
+  "claim": "SphincsEquiv.result, over the pinned Statement.LeanSphincs (leanVM@b813e679), every permutation pi (Id monad); only pinned definitions in the statement. Two parts.\n\n(A) Let a key (P, root) accept signatures s b of messages m b (b : Bool) whose digests give one index idx. Their transcripts exist, pinned by the verifier's own functions: R b k = forsTreeRecover (the 24 FORS roots), forsPublicKey (R b) = r b 0, and per layer l otsLeaf of r b l = some (L b l) and treeFold of L b l = r b (l+1), with r b 3 = root. Where the two agree above a position and differ below it, the two signatures' own payloads at that position differ and hash alike (no free witnesses: each payload is named from the transcript). (A1) At a layer l with r(l+1) equal (always at the top) and L l different: a level h < layerHeight l, the walk values w b = treeFold of L b l to height h with w false != w true, and the payloads x b = nodePayload of w b and the sibling layerPath (s b) l h, in idx's bit order, differ and collide at the node (l, tree(l, idx), h+1, leaf(l, idx) / 2^(h+1)). (A2) If the FORS keys agree and R false != R true: digestsPayload (R false) != digestsPayload (R true) with one FORS_ROOTS(idx) hash. (A3) At a FORS tree k where both digests select one leaf s, the roots agree and the secrets differ: their 16-byte encodings differ and collide at the FORS leaf (idx, k, s), or the two openings' walk values at a level h differ and their payloads with their own siblings collide at the FORS node (idx, k, h+1, s / 2^(h+1)).\n\n(B) Graft: layers from k up whose walk reaches root from r1 k, joined to a randomizer, FORS opening and layers below k reaching the same r2 k = r1 k for the message's digest, form an accepted signature. With an (A1) or FORS_ROOTS collision this hangs a second subtree or FORS instance under one key at one index.\n\nUnlike leanXMSS, binding is per position and does not cross a layer: an owner who reuses a one-time key gets one leaf L(l) over different roots r(l) with no collision, so (A1) assumes the roots above agree. The FORS positions have no leanXMSS counterpart. Proof: verifyFields unfolded into the transcript, induction on foldPath (the first merge level), injectivity of nodePayload, digestsPayload and the 16-byte encoding. Standard axioms only.",
+  "novelty": "No record states position binding of the pinned leanSPHINCS hypertree or FORS. #826 (ours, credited) is leanXMSS leaf binding: one tree whose root is the key; here three trees chained by WOTS+C, binding per layer that one-time key reuse stops at a layer, FORS leaf, node and roots positions, and a graft converse. #626 (ours, credited) binds messages through (index, FORS key) for an honest key's layers; (B) holds for any upper part. #685, #507 and #831 (credited) are key binding, honest-key extraction and the foldPath overshoot; #864 and #861 (open) are QROM bounds, #944 (open) a generic tagged XMSS tree, #716, #751 and #757 (open) cost budgets of the leanXMSS treeFold verifier. No theorem of another record is used.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/826",
+      "relationship": "Credited (ours): leanXMSS leaf binding, one tree whose root is the key. Not a dependency."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/626",
+      "relationship": "Credited (ours): leanSPHINCS message binding through (index, FORS key) for an honest key. Not a dependency."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/685",
+      "relationship": "Credited: leanSPHINCS key binding (RP model). Not a dependency."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/507",
+      "relationship": "Credited: leanSPHINCS extraction against an honest key and its signing oracle. Not a dependency."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/831",
+      "relationship": "Credited: the pinned foldPath past the tree height; not binding. Not a dependency."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/864",
+      "relationship": "Open: QROM recording bound for leanSPHINCS FORS root binding. Not a dependency."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/861",
+      "relationship": "Open: QROM path binding for multi-user leanSPHINCS hypertrees. Not a dependency."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/944",
+      "relationship": "Open: position binding of a generic tagged XMSS tree. Not a dependency."
+    }
+  ],
+  "research_direction": "Position binding of the pinned leanSPHINCS hypertree and FORS: two accepted signatures at one index.",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanSphincs.lean",
+        "title": "leanVM formal statement library: Statement.LeanSphincs",
+        "authors": [
+          "leanEthereum/leanVM contributors"
+        ],
+        "relationship": "leanSPHINCS's verifier (verifyFields, forsRecover, otsLeaf, treeFold) and nodePayload, digestsPayload (HashSignatures).",
+        "priority_evidence": "Pinned at b813e679 in the Policy v7 image before this submission."
+      }
+    ],
+    "discovery_basis": "A sweep of the track's PR titles and bodies on 2026-12-12 (docs/candidates/sweep-post-quantum-signatures.md, Batch 3, row 25, in the submitter's repository) found no record that states position binding of the pinned leanSPHINCS hypertree or FORS."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leansphincs-leaf-equivocation.json",
+    "reproduce": "Use the track-pinned tools: pnp check research/submissions/leansphincs-leaf-equivocation.json --lean (Policy v7 image; no dependencies; six-kernel check of SphincsEquiv.result). Imports Statement.LeanSphincs."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xb922EF713Eb02f449765Ef7fAc969AF8bB9E32F4",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "acastellana, with Claude Opus 5.5. leanVM's Statement.LeanSphincs supplies the verifier; the fold and byte lemmas follow the submitter's #826 and #626 proofs; the statement is new."
+  },
+  "limitations": "(1) Deterministic, no bound: a 128-bit node collision costs about 2^64 calls by the birthday count (a remark). (2) No claim across a layer: one leaf L(l) may carry different roots r(l) (one-time key reuse, or a WOTS+C chain or encoding collision). (3) FORS trees whose digests select different leaves carry two legitimate openings. (4) The converse is a graft over given transcripts: the owner still builds the lower part and grinds the index; no FORS-node converse. (5) Binding against a malicious key owner, not unforgeability."
+}

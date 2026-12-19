@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Bounded-reuse FORS risk: packed load exact worst case for k >= 2 in regime k*s <= T, exact best case at k = 1, cap-monotone worst case",
+  "claim": "SELECTED THEOREM `NonceReuse.result`. Model: L FORS instances, k trees of T leaves, q signatures under a deterministic load schedule gamma : Fin L -> Nat with sum gamma = q and gamma i <= s (bounded reuse cap s, e.g. nonce replay under fork/rollback). Per-instance factor f g = (1-(1-1/T)^g)^k, risk gamma = (sum_i f (gamma i))/L, packedRiskValue = ((q/s)*f s + f (q%s))/L. For 1 <= T, L != 0, 1 <= s, the conjunction proves: (1) nonce specialisation: every load <= 1 gives risk exactly q/(L*T^k); (2) increment convexity: for 2 <= k, k*s <= T, g+1 <= s, incr g <= incr (g+1) where incr g = f (g+1) - f g; (3) packed worst case: for 2 <= k, k*s <= T, every cap-s schedule has risk <= packedRiskValue; (4) k = 1 reversal: for every cap s, packedRiskValue at k=1 <= risk of every cap-s schedule; (5) cap monotonicity: for 2 <= k, k*(s+1) <= T, q <= L*s, packedRiskValue s <= packedRiskValue (s+1); (6) cap 1 packed risk equals q/(L*T^k) for q <= L.",
+  "novelty": "Credited pr-426 compares nonce-indexed selection (cap 1) against random selection and explicitly leaves nonce replay/fork safety unproved. This submission closes the deterministic bounded-reuse interpolation: for every cap s it identifies the exact extremal schedule (packed, by a globalised transfer argument over the finite schedule space), proves the k>=2/k=1 extremality dichotomy extends from cap 1 to arbitrary caps in the regime k*s <= T, and proves worst-case risk is monotone in the cap, so the cap-1 nonce risk is the floor of the k>=2 worst-case curve. No credited or open work states a deterministic load-schedule extremum for FORS instance reuse; credited pr-904/pr-817 and pr-1117 are random-selection load distributions, open pr-1222 is single-instance revealed-tuple counting.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/426",
+      "relationship": "Credited nonce-indexed vs random selection dichotomy (k>=2 nonce wins, k=1 never) under kernel condition k*q <= T; its stated not-proved list includes nonce replay/fork safety, which is the gap closed here. The cap-1 formula q/(L*T^k) and the regime shape k*s <= T are anchored to it."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/418",
+      "relationship": "Credited exact treeHits occupancy counting giving the per-instance hit factor ((T^g-(T-1)^g)/T^g)^k = (1-(1-1/T)^g)^k used as f g here; cited as model anchor, not imported (the schedule extremum needs only f)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/904",
+      "relationship": "Credited exact maximum-load law for random stateless instance reuse (distribution of the max load), a different object from the deterministic schedule extremum proved here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/413",
+      "relationship": "Credited stateful rollback leaf-reuse failure mode motivating bounded-reuse caps under fork/rollback."
+    }
+  ],
+  "research_direction": "Exact extremal load schedules and reuse-cap risk curves for stateless/stateful FORS instance selection under replay, fork and rollback.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Gap-check rerun 2026-12-14 before packaging: credited set of post-quantum-signatures (483 bricks, local index generated 2026-12-13T13:51Z) searched for nonce/reuse/replay/packed/load-schedule/instance-selection (nearest: pr-426 anchor, pr-904/pr-817 random load laws, no deterministic schedule extremum); 56 research merges after the index timestamp title-checked (nearest pr-1117 load spectrum, random); all 350 open research-base PR titles read live via gh (nearest open pr-1222 few-time revealed-tuple law, pr-1018 subset coverage, pr-1273 WOTS+C query allocation; none states this schedule extremum)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/fors-bounded-reuse-packed-risk.json",
+    "reproduce": "Run pnp check research/submissions/fors-bounded-reuse-packed-risk.json for static diagnostics; hosted Lean verification runs after the signed claim. The source compiles locally under Lean 4.36.0 with Mathlib-only imports, and NonceReuse.result depends only on propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x94AF8e8a5c54168174C47e7b8e8F07065E675352",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formulated and proved the bounded-reuse schedule extremum: increment convexity in regime via quadratic Bernoulli bounds, signed lexicographic extremiser globalisation (at most one partial load), k=1 reversal, and cap monotonicity via Abel summation of increment levels."
+  },
+  "limitations": "Deterministic-schedule risk law in the occupancy model of pr-418/pr-426, not a full EUF-CMA/QROM reduction and not a concrete parameter set. The k>=2 packed worst case and cap monotonicity are proved in the regime k*s <= T (resp. k*(s+1) <= T); outside it f turns concave and packing extremality can reverse, which is not characterised here. The balanced-load minimum for k>=2 and the packed-vs-random-selection crossing threshold are not claimed; randomRisk is defined in the source for reference only. Schedules are deterministic loads; randomised/adaptive adversary choice of schedule is out of scope."
+}

@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Sparse Merkle compressed paths: populated sibling levels at most min(D, m-1), sharp at every value, exact byte saving, bitmap reconstruction",
+  "claim": "SparseMerkleCount.result proves, in core Lean 4.36.0 with imports [], the exact populated-count law for compressed sparse-Merkle authentication paths. Depth D, populated leaf set S (nodup list, m = |S|), leaf x, and t(x) = number of levels l < D whose sibling subtree (same parent block of 2^(l+1) leaves, other half of 2^l; formalized as y/2^(l+1) = x/2^(l+1) and y/2^l != x/2^l) contains a populated leaf. (1) Bound: t(x) <= min D (m - (1 if x in S else 0)). Sibling subtrees at distinct levels are proved pairwise disjoint from the division geometry, so one witness leaf per populated level injects into S \\ {x}; no index bound is needed. Hence a populated leaf's compressed path carries at most min D (m-1) sibling hashes however deep the tree. (2) Sharpness: for every k <= D, S = {0} u {2^l : l < k} is nodup inside the leaf range and t(0) = k exactly, attaining every value of the bound. (3) Reconstruction: with abstract node combiner, empty roots E_0 = e, E_(l+1) = Node E_l E_l, and recursive subtree roots, the bitmap (= populated levels) plus true sibling roots at populated levels folds bottom-up, substituting E_l at unpopulated levels (proved equal to the empty sibling subtree root), to the dense fold and to the tree root for x < 2^D; an injective tagged combiner makes each step determine accumulator and sibling uniquely. (4) Exact saving: dense D*n bytes vs compressed t*n + ceil(D/8), difference exactly (D-t)*n - ceil(D/8), winning iff ceil(D/8) < (D-t)*n; at D = 256, n = 32 winning iff t <= 254, guaranteed for a populated leaf once m <= 255.",
+  "novelty": "Sparse-Merkle bitmap compression with default empty roots is folklore engineering (e.g. sparse Merkle tree authentication proofs omitting empty subtrees), but the exact worst-case count law t(x) <= min D (m-1) with attainment at every k, the reconstruction fold equality from the recursive subtree-root definition, and the exact break-even byte formula are, to our knowledge, not formalized in this track. Nearest in-track records differ: merkle-forest-dedup-expected-siblings computes exact expectations of deduplicated sibling counts over uniform committees in a forest (average-case, multi-tree), not a worst-case per-leaf bound, sharpness family, or bitmap reconstruction; leanxmss-sibling-subtree-path bounds signing scratch for computing siblings; xmss-auth-path-position-binding-law is about index-bit flips preserving the root; xmss-authpath-kraft-defect-optimality prices dense auth-path profiles via Kraft defect, not populated-set sparsity. Distinct from the author's credited XMSS parity-bit storage law (signer-state encoding) and RMFE work: this is a tree-geometry counting law for authentication-path size as a function of populated-leaf count, the sizing rule for sparse XMSS/sparse-Merkle paths in hash-based signatures.",
+  "prior_art": [
+    {
+      "reference": "merkle-forest-dedup-expected-siblings (post-quantum-signatures, credited record in research/submissions)",
+      "relationship": "Exact uniform expectation of deduplicated Merkle-forest sibling counts over committees. Average-case and forest-wide; it neither states nor implies the worst-case per-leaf bound t(x) <= min D (m-1), its sharpness family, bitmap reconstruction, or the break-even byte formula proved here."
+    },
+    {
+      "reference": "leanxmss-sibling-subtree-path (post-quantum-signatures record)",
+      "relationship": "Bounds leanXMSS signing scratch when computing authentication siblings separately. A signer-memory result, not a compressed-path size law in terms of populated-leaf count."
+    },
+    {
+      "reference": "xmss-auth-path-position-binding-law (post-quantum-signatures record)",
+      "relationship": "Index-bit flip preserves the XMSS root iff sibling equals current node. Position binding of dense paths; no sparsity count, compression, or saving formula."
+    },
+    {
+      "reference": "xmss-authpath-kraft-defect-optimality (post-quantum-signatures record)",
+      "relationship": "Kraft-defect optimality of dense XMSS/FORS authentication-path profiles. Prices dense profiles; this bundle prices bitmap-compressed paths against populated-set size, a different quantity."
+    },
+    {
+      "reference": "Sparse Merkle tree folklore: bitmap/default-empty-root compressed authentication proofs",
+      "relationship": "The compression scheme itself is standard engineering practice and is not claimed as new. The contribution is the exact formalized count bound, sharpness, reconstruction equality, and break-even formula."
+    }
+  ],
+  "research_direction": "Sparse Merkle / XMSS authentication-path compression: exact populated-count bound, sharpness, bitmap reconstruction, byte break-even",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Sibling subtrees of a leaf at distinct levels are pairwise disjoint, so each populated level consumes a distinct populated leaf other than x itself, giving t(x) <= m-1; the family {0} u {2^l : l < k} shows every value occurs. Formalized from scratch in core Lean: division-geometry sibling predicate, disjointness and witness injection counting, sharpness family, recursive subtree roots with empty-root substitution and fold reconstruction, injective-step uniqueness, exact byte-saving identity and depth-256 threshold. Nearest in-track records checked in the local research checkout (2026-12-13) and listed in prior_art."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/sparse-merkle-populated-count.json",
+    "reproduce": "pnp check research/submissions/sparse-merkle-populated-count.json --lean under Policy v7; locally the artifact source compiles with Lean 4.36.0 (core only, imports [], 655 lines) in about 2 s on a throttled VM, zero sorry/admit/native_decide/axiom declarations, no warnings; #print axioms SparseMerkleCount.result gives propext, Classical.choice, Quot.sound. Supporting lemmas popCount_le, sharp, reconstruction, step_unique, saving, example_256 are in the same source."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x4B7457E50B6226A0c973A96236cB50b82d124365",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    },
+    "contributions": "AI-assisted: discovery of the populated-count bound and sharpness family, core-Lean formalization (sibling-subtree geometry, witness-injection counting, subtree-root reconstruction, byte-saving law), and nearest-record check in the local research checkout."
+  },
+  "limitations": "The combiner is abstract: no hash function, domain separation, or collision-resistance/security statement is proved; injectivity is assumed only for the step-uniqueness clause, and reconstruction equality needs no injectivity. Supplied sibling values at populated levels are assumed to be the true subtree roots (that is what a proof carries); leaves off S are assumed to carry the empty value e. Byte counts are for the authentication-path component only (t hashes plus a ceil(D/8)-byte bitmap), not a full signature 5-tuple, and compare against the dense D-hash path, not against other compressions (e.g. multi-proof sharing across leaves, which can do better when many paths are sent together). m counts all populated leaves in the tree, so the bound is weak when the tree is dense (t = D is then possible and compression loses by the bitmap bytes, exactly as the break-even formula states). The model is a self-contained division-geometry formalization, not an import of EthLib XMSS/sparse-Merkle types; instantiation is by the stated geometry."
+}

@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "imports": [
+    "OptimalOTS.OracleAlgorithm"
+  ],
+  "source": "open OptimalOTS OptimalOTS.OracleAlgorithm\n\nnamespace Contribution\n\n/-- Exact least-cost dichotomy for the verification-cost set of an\n`OptimalOTS.OracleAlgorithm.Scheme`: whenever some verification budget is\nattainable, there is a unique least attainable budget `c`; a budget `n` is\nattainable iff `c ≤ n`; and for an admissible scheme the least budget is\ncapped by `verifyBudget`. -/\ntheorem verifyCostAtMost_exact_least_cost\n    (S : Scheme) (h : ∃ n, S.VerifyCostAtMost n) :\n    ∃ c, S.VerifyCostAtMost c ∧\n      (∀ n, S.VerifyCostAtMost n ↔ c ≤ n) ∧\n      (S.Admissible → c ≤ verifyBudget) ∧\n      (∀ c', S.VerifyCostAtMost c' ∧\n        (∀ n, S.VerifyCostAtMost n ↔ c' ≤ n) → c' = c) := by\n  classical\n  refine ⟨Nat.find h, Nat.find_spec h, ?_, ?_, ?_⟩\n  · intro n\n    constructor\n    · intro hn\n      exact Nat.find_min' h hn\n    · intro hle\n      exact Scheme.VerifyCostAtMost.mono S (Nat.find_spec h) hle\n  · intro hadm\n    exact Nat.find_min' h hadm.verifyCost\n  · intro c' ⟨hc', hdich⟩\n    have h1 : c' ≤ Nat.find h := (hdich (Nat.find h)).mp (Nat.find_spec h)\n    have h2 : Nat.find h ≤ c' := Nat.find_min' h hc'\n    omega\n\n\nend Contribution\n",
+  "theorem": "Contribution.verifyCostAtMost_exact_least_cost",
+  "dependencies": []
+}

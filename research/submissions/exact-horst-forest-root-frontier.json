@@ -1,0 +1,40 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact HORST forest-root frontier: combined pk+signature optimum iff 2^(x-1) <= k <= 2^x, power-of-two ties only",
+  "claim": "Contribution.result proves, in core Lean 4.36.0 with imports [], the exact forest-depth frontier of HORST, the few-time signature inside the original SPHINCS: t=2^tau secret elements, k revealed per signature, and the public key cut to a forest of 2^x roots so each revealed secret carries an authentication path of length tau-x. Combined public-key plus signature size in hash values is combined k tau x = k*(tau+1-x) + 2^x. (1) One more forest level saves exactly k signature values and costs exactly 2^x roots: combined (x+1) + k = combined x + 2^x. (2) The step is downhill iff 2^x < k and flat iff 2^x = k. (3) Depth x is globally optimal iff 2^(x-1) <= k (or x=0) and k <= 2^x (or x=tau), and an optimum always exists. (4) Two distinct optima are adjacent and occur exactly at the power-of-two tie k=2^x. (5) Instances: SPHINCS-256 HORST (tau=16, k=32) has exactly the optima x=5 and x=6, both 416 combined hash values (32 roots + 384 signature values, resp. 64 + 352), against 545 at x=0 and 448 at x=7; tau=10, k=16 has optima x=4,5 at 128 values; tau=14, k=14 has optimum x=4 at 170 values with neighbours 176 and 172. No HORST security bound is claimed; this is the exact size frontier of the forest cut.",
+  "novelty": "Checked 2026-12-13 against all 4056 open and merged PR titles to research across the six ethpq tracks, fetched fresh via gh (post-quantum-signatures 846, verified-ethereum 853, keccak-proving 569, pq-theory 390, pq-ratchets 451, pq-evm-blueprints 947): horst appears only in #938 (optimal rank encoding of PORS/HORST revealed-index sets, a different object), and forest roots / combined public-key-plus-signature size have zero hits. Nearest in-track work: #502 (QROM bound for addressed FORS forests), #143/#380 (Merkle-forest sibling deduplication for threshold/committee proofs), and #1061/#1165 (subtree roots for revocation and recorded paths); none prices the HORST forest cut or characterizes its optimum. Distinct from the author's dyadic accumulator (#1000) and seed/erasure/fingerprint records. Discrete convexity of the size function is classical and disclosed; the contribution is the exact iff package with the tie classification and SPHINCS-256 instances.",
+  "prior_art": [
+    {
+      "reference": "Bernstein et al., SPHINCS: practical stateless hash-based signatures (2015), HORST section: combined size k*(tau-x+1)+2^x minimized over x",
+      "relationship": "HORST and its forest-cut size function are from the SPHINCS paper, which states the quantity to minimize. This record proves the exact optimality iff 2^(x-1) <= k <= 2^x in core Lean, existence, the adjacent power-of-two tie classification, and the tau=16, k=32 optima x=5,6 at 416 values."
+    },
+    {
+      "reference": "post-quantum-signatures #938 PORS/HORST revealed-index rank encoding; #502 addressed FORS forests QROM",
+      "relationship": "Adjacent HORST/FORS results on index encoding and security. Neither states the forest-root versus authentication-path size frontier or its optimum characterization."
+    }
+  ],
+  "research_direction": "Exact HORST forest-root versus authentication-path combined size frontier",
+  "provenance": {
+    "mode": "extension",
+    "discovery_basis": "HORST and the combined-size function k*(tau+1-x)+2^x are from the SPHINCS paper; discrete convexity is classical. The extension is the exact frontier package: the step identity combined(x+1)+k=combined(x)+2^x, downhill/flat iff, global optimality iff 2^(x-1) <= k <= 2^x with boundary cases, existence of an optimum, and the theorem that distinct optima are adjacent power-of-two ties. Instances: SPHINCS-256 HORST tau=16, k=32 (optima 5 and 6, 416 values), tau=10, k=16 (128 values), tau=14, k=14 (170 values). Prior-art search 2026-12-13: all 4056 open/merged PR titles on all six ethpq tracks via gh; horst only in #938.",
+    "sources": []
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/exact-horst-forest-root-frontier.json",
+    "reproduce": "pnp check research/submissions/exact-horst-forest-root-frontier.json under Policy v7, then hosted preflight; locally the artifact source compiles with Lean 4.36.0 (core only, imports []) via lean --trust=0 -DwarningAsError=true with zero sorry/admit/native_decide and #print axioms Contribution.result gives exactly propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x507Cb71FC9f2a5f2452FA34461587B8EAE10A408",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: HORST forest-cut combined size frontier, step identity, optimality iff, tie classification, core-Lean formalization, and duplicate check against all open and merged track PR titles."
+  },
+  "limitations": "Sizes are counted in hash values for the plain HORST forest cut: no deduplication of shared authentication-path nodes between the k revealed secrets, no index-set compression (cf. #938), and no security, signing-cost or key-generation accounting is claimed. The optimum is for combined public-key plus one signature; a deployment that transmits the public key once and many signatures should weight the two terms differently, which changes the effective k in the iff. Byte sizes follow by multiplying by the hash length."
+}

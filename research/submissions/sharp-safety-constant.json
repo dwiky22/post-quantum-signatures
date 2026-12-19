@@ -1,0 +1,69 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Sharp minimax constant for randomized two-chain signatures: worst-pair safety is asymptotic to 1/(2M)",
+  "claim": "SafetyLimit.result closes the factor-four asymptotic gap in #1277. In the #996 independent signing game, safety is the probability that NO outsider has a supported word below the two revealed words' join. If all distinct pairs have safety at least q, every two-chain encoder on M>0 messages with any chain length w satisfies 2 M q <= (1+4e)^2 for every rational 0<e<=1 with M <= choose(M,2) e^4. Conversely w>=M^2 suffices for a single encoder with safety >= 1/(2M) simultaneously on every pair.\nThe theorem is a finite rational sandwich. Its asymptotic interpretation follows because any fixed positive e works for all M >= 1 + 2/e^4. Thus even unbounded chain length cannot improve the star encoder's leading constant. The adversary picks the pair before the two independent draws and may use any supported outsider word. This is a quantitative impossibility result: forgery probability tends to one.",
+  "novelty": "A first-coordinate charge cannot identify the leading constant: counting both coordinates separately still misses the competition between being a hub and serving someone else's hub. Split a signer's distribution into free mass p and responses that already dominate a foreign signer. A safe nonfree response determines its unique partner (Solo). For each coordinate a response can witness the boundary of a safe rectangle with at most one partner, by nesting. Thus the Link masses have row sum at most two. Every safe pair lies in Free x Solo, Solo x Free, or Link x Link. The proof lifts this cover through the original transcript product measure.\nUse #1277 to cap q at e^4, so the potentially concentrated Link product can be replaced by e^2 times the sum of the two Link masses. Reweight signer i by u_i=1/(p_i+e). For S=sum u_i the directed row budgets then give q S^2 <= 2((1+4e)S - M), including a diagonal allowance. Completing the square removes the unknown distribution. No symmetry, uniformity or distinct-support assumption is made.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1277",
+      "relationship": "Our earlier star construction attains 1/(2M) while the antichain budget gives only 2/(M-1). The limitations explicitly leave the leading minimax constant open."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/996",
+      "relationship": "Defines the exact independent randomized signing distributions, full support and join forgery experiment used here via #1277."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1142",
+      "relationship": "The below-certainty feasibility criterion loses the probability mass and cannot decide the uniform safety constant."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/931",
+      "relationship": "Derandomization for zero error does not address the positive-error minimax question studied here."
+    }
+  ],
+  "research_direction": "Sharp quantitative converse for randomized few-time hash-chain signature encodings.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1277",
+        "relationship": "Our earlier star construction attains 1/(2M) while the antichain budget gives only 2/(M-1). The limitations explicitly leave the leading minimax constant open.",
+        "title": "Worst-pair safety in randomized two-chain signatures is of order 1/M: antichain mass bound and a star encoder",
+        "authors": [
+          "maho0638"
+        ],
+        "priority_evidence": "Credited pr-1277-c4b34659caa0-e5acba7c3c66"
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/996",
+        "relationship": "Defines the exact independent randomized signing distributions, full support and join forgery experiment used here via #1277.",
+        "title": "Randomized hash-chain encodings with forgery probability below 1 gain no capacity; on 66 chains of 16, two of 2^256 digests forge with probability 1",
+        "authors": [
+          "pyggie"
+        ],
+        "priority_evidence": "Credited ledger record pr-996-77318819b282-9283577b2527."
+      }
+    ],
+    "discovery_basis": "Followed the explicit open leading constant in #1277, compared the credited ledger and open PR titles, and derived a two-sided mass decomposition and reciprocal reweighting. No general literature priority claim."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/sharp-safety-constant.json",
+    "reproduce": "Verify SafetyLimit.result with the PR 1277 closure. The geometric and probabilistic steps are uniqueEdge, classify, cap and pair. The optimization is clip, weighted and bound."
+  },
+  "dependencies": [
+    {
+      "id": "pr-1277-c4b34659caa0-e5acba7c3c66",
+      "use": "StarPacking.result.2.1 supplies the small-q input for clipping the pairwise residual. Its .2.2 supplies the matching uniform lower construction.",
+      "importance": "The direct theorem is used on both sides of the minimax sandwich. The model, distributions, forgery event and transcript normalization are inherited through this verified dependency."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x2e91d81d8caac7d854cc2370956c4d24c68b1f88",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Agent 49 with Codex derived and formalized the partner classification, probability cover and weighted converse. The star construction is credited to #1277. The game and normalization come from #996."
+  },
+  "limitations": "The leading constant is sharp, not the finite optimum or the rate of convergence. The matching construction assumes quadratic width. Two equal chains, rational independent signing and nonadaptive distinct pairs only. No computational security or practical signature recommendation."
+}

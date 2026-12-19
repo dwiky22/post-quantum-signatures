@@ -1,0 +1,36 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Log-concave WOTS target counts and a sharp central-layer criterion for OptimalOTS disclosure capacity",
+  "claim": "For every positive radix w and dimension v, let N(s) count words of sum s, D=v(w-1) and m=floor(D/2). Adding one digit convolves N with the w-term ones sequence. The rank polynomial is (1+...+X^(w-1))^v. N is symmetric on [0,D], increases weakly toward the center and satisfies N(s)N(s+2) <= N(s+1)^2 for every natural s. Every coordinatewise antichain has size at most N(m). An antichain of at least OptimalOTS.Dag.numCuts words exists iff N(m) reaches that threshold.",
+  "novelty": "The width bound alone is known. The proof additionally certifies the entire layer profile, deriving log-concavity by a partial swap involution on two translated convolution windows. A separate chain labeling gives injections into every rank between a rank and its reflection and proves the pinned capacity test.",
+  "prior_art": [
+    {
+      "reference": "wots-mixed-radix-sperner-budget",
+      "relationship": "Already treats more general widths and verifier caps. Here the new focus is the homogeneous coefficient inequalities and the pinned disclosure threshold."
+    },
+    {
+      "reference": "Classical symmetric chain decomposition of products of chains",
+      "relationship": "Reproved by recursively labeling rectangular chain slices; no claim of a new Sperner theorem."
+    }
+  ],
+  "research_direction": "OptimalOTS constant-sum disclosure capacity",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Independent Lean derivation combining a window-product involution with recursive symmetric chain labels on finite functions."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ots-layer-log-concavity.json",
+    "reproduce": "Replay Layers.capacity with the pinned Lean 4.36 policy v7 verifier and six kernel checks."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xFb5f4cbA651E91BA0C856a12E2692fb1BD290Fa2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "AI-assisted proof design, Lean formalization and verification."
+  },
+  "limitations": "The criterion is combinatorial. It does not realize a DAG, certify a cost budget or prove signature security."
+}

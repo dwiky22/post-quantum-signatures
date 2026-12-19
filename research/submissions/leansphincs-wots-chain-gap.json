@@ -1,0 +1,32 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Pinned leanSPHINCS: exact WOTS+C chain displacement and serialized address separation",
+  "claim": "Distinct valid words cross in both directions and have minimum total absolute chain displacement two, attained by changing the first two digits of the all-twos word to 1 and 3. From any word the minimum displacement to any sum from 0 through 192 is the absolute sum difference; equality for increasing sums is exactly coordinatewise advance. Address serialization is injective. The seven hash and two keygen constructors yield pairwise distinct addresses at legal FORS node heights. Chain bytes determine all five indices. A height-zero FORS node can coincide with a leaf.",
+  "novelty": "Connects a sharp distance-to-each-sum theorem on the pinned Encoding type to the byte-level distinction between chain positions. The shared FORS type word does not separate leaves and nodes: the proof uses the serialized height and exhibits the boundary collision.",
+  "prior_art": [
+    {
+      "reference": "Statement.LeanSphincs: TargetSum.Valid, hashDomainFields, keygenDomainFields and Address.toBytes",
+      "relationship": "Provides the exact code and address layout, not an abstract family of independent hash tags."
+    }
+  ],
+  "research_direction": "WOTS+C chain displacement and serialized tweak separation",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Derived from pinned definitions by balancing directed displacement, interpolating ordered words and recovering individual bits from big-endian fields. Comparison limited to the supplied track digest and pinned sources; no priority claim for the antichain fact."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leansphincs-wots-chain-gap.json",
+    "reproduce": "Replay ChainGap.result from the formal bundle with the pinned Lean 4.36 policy checker."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xFb5f4cbA651E91BA0C856a12E2692fb1BD290Fa2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Constructed the witnesses and proved the distance, interpolation and serialization lemmas in Lean."
+  },
+  "limitations": "Displacement counts digit changes, not hash inversion cost. The theorem separates addresses, not hash outputs, and does not establish unforgeability or reachability of words by counter search."
+}

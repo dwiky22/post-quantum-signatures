@@ -1,0 +1,40 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Antichains exactly characterize descending-chain extraction for indexed WOTS walks",
+  "claim": "For any subset of Fin v -> Fin w, incomparability is equivalent to universal extraction from equal endpoints of distinct words. At a descending coordinate the second path either supplies the immediate predecessor of the first opening or merges with the first path at a step at or above that opening. For every comparable ordered pair and every family of maps, advancing each opening by the digit difference preserves every endpoint. The generic iterator agrees on valid intervals with HashSig.OverPermutation.walkChain in Id.",
+  "novelty": "The certificate identifies both inputs as actual intermediate values, not arbitrary witnesses to global noninjectivity. The converse specifies the transferred vector component by component. Neither conclusion needs a checksum or fixed weight.",
+  "prior_art": [
+    {
+      "reference": "Statement.HashSignatures, HashSig.OverPermutation.walkChain",
+      "relationship": "Pinned digest walk used for the refinement equality, including its position indexing."
+    },
+    {
+      "reference": "wots-constant-sum-qrom-binding",
+      "relationship": "Studies fixed-word QROM binding rather than an order equivalence for arbitrary codebooks and deterministic maps."
+    },
+    {
+      "reference": "wots-mixed-radix-checksum-exact",
+      "relationship": "Checksum design gives antichains; this result instead characterizes what antichains imply for actual intermediate chain values."
+    }
+  ],
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ots-antichain-walk-binding.json",
+    "reproduce": "Replay Main.binding with the pinned Lean 4.36 full Lean verifier."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xFb5f4cbA651E91BA0C856a12E2692fb1BD290Fa2",
+    "contributions": "AI-assisted formulation, Lean proofs and verification.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Deterministic endpoint equality only. No oracle probability bound, compressed root reduction or claim that preimages are hard to find.",
+  "research_direction": "III-E: order characterization of indexed chain binding",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Induct on the shared suffix endpoint and split on equality one step earlier."
+  }
+}

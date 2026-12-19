@@ -1,0 +1,55 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Sharp Winternitz signing capacity under simultaneous checkpoint erasure budgets",
+  "claim": "For one WOTS+/WOTS+C chain, store a durable seed and n−1 distinct internal checkpoints. There are n+t possible signing digits. For every k from 1 to n impose a worst-case cap of k−1+c(k) forward hashes per digit after up to k−1 checkpoint erasures. A single placement satisfies all caps iff every list of widths k ≤ n with total width at least n has total price Σ c(k) at least t. The formal model quantifies all possible neighboring surviving endpoints. Any such pair i<j with j−i≤k is realizable by erasing just the intervening checkpoints. The endpoint n denotes the exclusive end. A query immediately before the next endpoint incurs the maximum replay cost for that gap. The proof extends short windows backwards or forwards, pays for disjoint blocks, and constructs a placement by adding min(t, minimum cover price for prefix i) to i. This handles arbitrary integral profiles and includes overshooting covers. For a 16-digit chain with 4 interior checkpoints, replay caps 5,5,8,18,19 for losses 0 through 4 fail by the mixed cover 2+3 at price 10 < 11. Raising only the one-loss cap to 6 permits positions 0,6,7,9,14 with end 16.",
+  "novelty": "One placement must meet every loss level, even though the signer can choose different cached values to resume from. Repeating one width at a time misses mixed obstructions. In the 16-digit example every pure width test passes. The little cover 2+3 still rules out the joint guarantee. The proof supplies both a short impossibility certificate and a constructive converse for every budget. It uses the interval structure of forward-only digit recovery and unit minimum spacings, with a general minimum-price cover argument.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/893",
+      "relationship": "The no-erasure placement result motivates the gap model. This theorem prices simultaneously merged neighboring gaps under all erasure counts."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1113",
+      "relationship": "Optimizes weighted checkpoint work. Here the guarantee concerns the worst possible signing digit and a nested family of erasure budgets."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1219",
+      "relationship": "Uses a global checkpoint budget across chains with constant digit sum. This result gives robust per-chain bounds for arbitrary radix."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/766",
+      "relationship": "A related replay and loss dual for forked XMSS trees. This proof treats erasures of interior values on one Winternitz chain and derives a scalar covering formula over widths."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1159",
+      "relationship": "Treats missing signature disclosures in OptimalOTS DAGs. Here unavailable values are private signer checkpoints and the objective is bounded forward recomputation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1378",
+      "relationship": "The single-distance coverage bound allows uniform placement. Multiple loss levels here impose different constraints on the same checkpoint positions."
+    }
+  ],
+  "research_direction": "Winternitz signer memory versus worst-case online hashes under joint checkpoint loss constraints",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "I searched open and closed track PRs for Winternitz checkpoints, erasure, loss, replay, recovery, and periodic caches. The cited proposals are the closest I found. I derived the mixed cover criterion and clipped construction independently. The underlying minimum-cost path idea is standard. I claim the reduction for this simultaneous signer model, subject to the limits of a repository search."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/wots-erasure-envelope.json",
+    "reproduce": "Use the pinned client to run pnp check research/submissions/wots-erasure-envelope.json --lean and inspect WinternitzRecovery.exactRecovery."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x22e76E791C964748EF1ce679205aB6eDC8f0d02A",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "codex"
+    },
+    "contributions": "Codex derived the mixed cover characterization, wrote the Lean proof, and checked it independently by enumerating checkpoint placements and erasure masks."
+  },
+  "limitations": "The Lean statement starts from surviving interval endpoints and a one-way unit-cost hash chain. It excludes loss of the seed, corrupted values, variable hash costs, and changes during one lookup. It gives a component bound. It does not optimize across chains, assume the maximizing digits can all occur in one constant-sum word, or establish a new signature parameter set or cryptographic security theorem. The radix-16 example and finite checks are explanatory applications."
+}

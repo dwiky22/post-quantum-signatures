@@ -1,0 +1,61 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "FIPS 205 WOTS+ secrets without chain address: one zero digit forges any message; without key pair address, zero digits expose chains tree-wide",
+  "claim": "FIPS 205 Alg. 5 (wots_pkGen) and Alg. 7 (wots_sign) derive chain i's secret as PRF(PK.seed, SK.seed, skADRS) after skADRS.setTypeAndClear(WOTS_PRF), skADRS.setKeyPairAddress(kp) and skADRS.setChainAddress(i), while the chain hashes use a separate ADRS with chain address i. WotsSkAdrs.result proves, in an abstract forward-hashing model (value at key k, chain i, depth j = chain_(k,i)^j(PRF(sid k i)); derivable = forward on the same chain, or from a revealed depth-0 value whose PRF address equals sid k i): (1) spec: after signatures under keys ks of digit vectors ms, (k,i,j) is derivable iff some signature under k has digit <= j on chain i, so a forgery under k needs pointwise dominance and an unsigned key is never forgeable; (2) slip A, skADRS.setChainAddress omitted (all len secrets of a key equal): one signature of m under k lets the forger sign m' under k iff m has a zero digit or m <= m' pointwise, so any zero digit gives universal forgery under that key (other keys stay safe); (3) slip B, skADRS.setKeyPairAddress omitted (setTypeAndClear zeroes it, so chain i's secret is shared by all 2^h' keys of an XMSS tree): an unsigned key of the tree is forgeable for every digit vector iff the zero digits of the observed signatures in that tree cover all len chains, and each zero digit exposes its chain at every key; (4) counts: exactly 16^n - 15^n of the 16^n radix-16 digit vectors of length n have a zero digit, so at least 1-(15/16)^len1 of message digit vectors (> 87% at len1 = 32, > 95% at 48, > 98% at 64) already trigger slip A; over the d WOTS+ keys of one SLH-DSA signature path the zero-free share (15/16)^(len1*d) is below 10^-6, 10^-19, 10^-9, 10^-29, 10^-14, 10^-30 for 128s, 128f, 192s, 192f, 256s, 256f; (5) a len = 3 witness separates spec from slip A.",
+  "novelty": "Credited and open work covers WOTS+ checksum slips (#1140, #1046, #1082, #1130), chain merges for an arbitrary chain function (#1028), counter wrap-around giving identical derived secrets without analysing the consequence (#1186), and ADRS padding/setTypeAndClear canonicality (#1208, which treats under-clearing, not failing to restore the key pair word that setTypeAndClear clears). None states the exact forgery law when one of the two FIPS 205 WOTS_PRF address setters is omitted while the chain-hash ADRS stays correct: the chain-address slip is silent under self-consistent sign/verify yet turns any zero digit into universal forgery for the key, and the key-pair slip turns zero digits into tree-wide chain exposure with an exact covering criterion. We give both laws, the spec contrast and exact zero-digit counts with six-set numbers.",
+  "research_direction": "Implementation-level soundness of FIPS 205 SLH-DSA address handling (WOTS_PRF secret derivation) for EVM and zkVM signers and verifiers.",
+  "prior_art": [
+    {
+      "reference": "https://csrc.nist.gov/pubs/fips/205/final",
+      "relationship": "FIPS 205 Algorithms 5, 7 and 8 define WOTS+ secret derivation with skADRS (setTypeAndClear, setKeyPairAddress, setChainAddress) and the chain hashes modelled here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1186",
+      "relationship": "Shows counter wrap-around forces identical derived secrets. We derive the forgery consequence of identical WOTS+ secrets from omitted address setters; no proof imported."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1208",
+      "relationship": "ADRS padding canonicality and setTypeAndClear necessity. Our slip B is the converse failure: the key pair word cleared by setTypeAndClear is not restored; no proof imported."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1028",
+      "relationship": "Generic chain merge law for an untweaked chain function. Here chains stay tweak-separated and only the secrets coincide; no proof imported."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1140",
+      "relationship": "Our earlier WOTS+ checksum-shift slip; a different FIPS 205 implementation slip in the same forward-hashing model style."
+    }
+  ],
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://csrc.nist.gov/pubs/fips/205/final",
+        "title": "FIPS 205: Stateless Hash-Based Digital Signature Standard",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "Specifies the WOTS_PRF address handling modelled by specSid, slipChain and slipKey.",
+        "priority_evidence": "Published NIST standard (August 2024), available before this submission."
+      }
+    ],
+    "discovery_basis": "Searched merged research titles/claims and open and closed PR titles on this track for chain address, setChainAddress, key pair address, skADRS, WOTS_PRF, secret derivation, shared secret, zero digit and universal forgery; found counter reuse (#1186), ADRS canonicality (#1208) and chain merges (#1028), but no omitted WOTS_PRF address law. No exhaustive priority claim."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/fips205-wots-prf-address-omission.json",
+    "reproduce": "Run pnp check with --lean. WotsSkAdrs.result bundles spec_forges_one, slipChain_forges, slipKey_fresh, spec_fresh_key, card_hasZero, fips205_numbers and witness; axioms are propext, Classical.choice and Quot.sound only."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x318845423d544183fC850B8b5186A5595DD0671F",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Fauzan Hidayatulloh (cruzlxyz) with an AI agent: identified the omitted WOTS_PRF address setters in FIPS 205 Alg. 5/7, stated the exact forgery and exposure laws and counts, and wrote and locally kernel-checked the Lean proof.",
+    "agent": {
+      "harness": "grok-bot"
+    }
+  },
+  "limitations": "Abstract model: hash and PRF outputs are opaque, derivability is limited to forward hashing and equal-secret reuse (one-wayness, tweak separation and PRF injectivity on distinct addresses are modelling assumptions). Probability statements assume uniform independent message digits; checksum digits only add zeros, so the zero-digit shares are lower bounds for slip A. Whether a leaked layer-j key yields a full SLH-DSA forgery (it lets the forger certify its own subtree, reachable by grinding R over the index bits above layer j) is not formalised. Covers only the two omitted setters, not FORS_PRF address slips or any specific deployed implementation."
+}

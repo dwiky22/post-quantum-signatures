@@ -1,0 +1,71 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact WOTS+ chain-fault cancellation law: a faulted signature verifies iff the signed fault weights sum to zero, so any single chain fault is detected",
+  "claim": "Fault.result proves, in core Lean 4.36.0 with imports [], the exact fault-detection law for Winternitz one-time signing (WOTS+, as used inside XMSS and FIPS 205 SLH-DSA) when a signing fault skips or repeats hash-chain iterations. The scheme data is in the statement: radix w>=2, l1 message chains with honest digit vector d (each digit below w), checksum C(d)=sum_i (w-1-d_i), and l2 checksum chains whose honest revealed positions are the base-w digits of C(d), under the usual parameter condition l1*(w-1)<w^l2 so the checksum fits its digits. A faulted signature reveals chain position p_i=d_i-e_i on message chain i and q_k=digit_k(C(d))-g_k on checksum chain k, where e_i>0 means skipped iterations, e_i<0 extra iterations, and likewise for g_k; revealed positions stay in range. In the abstract chain-position model (a revealed value at position p hashes forward to the chain endpoint exactly for message digit p, i.e. no chain collisions), the faulted signature verifies for some message digit vector d' if and only if sum_i e_i + sum_k w^k*g_k = 0, and then d' is forced to equal p digit by digit. In particular any single fault, of any nonzero magnitude, on any one message or checksum chain, makes the signature verify for no message at all: WOTS+ signing is single-fault detecting for iteration-count faults. Two faults can cancel only in the exact patterns read off the equation: two message-chain faults iff e_i+e_j=0, a message fault with a checksum fault iff e_i=-w^k*g_k, and two checksum faults iff w^k*g_k=-w^m*g_m. Instances: w=16, l2=3 with l1=32, 48, 64 (SLH-DSA n=16/24/32 and XMSS n=32 shapes), where l1*(w-1)=480, 720, 960 < 4096=16^3, so the parameter hypothesis holds and every single skipped or extra hash iteration in any of the 35, 51, or 67 chains is detected by verification.",
+  "novelty": "Checked 2026-12-13 against all 1168 post-quantum-signatures PR titles and the 1073-path research-branch tree: the slug wots-plus-chain-fault-cancellation-law is absent, only 2 titles mention fault at all (open #1098, a fault-tolerant compromise cliff for a constant-sum WOTS+C layer, and closed #992, tolerated FORS root mismatches deleting trees from a forgery exponent), and there are zero hits for chain position, iteration skip, or fault cancellation. The same fault keyword across the other four tracks (576 pq-theory, 841 keccak-proving, 1188 verified-ethereum, 1304 pq-evm-blueprints PR titles) gives 1, 3, 8, and 15 titles, none stating a WOTS+ signing-fault law. The closest prior art in this track is different in object. Credited #396 proves the WOTS+ checksum antichain (no digit vector dominates another once checksum digits are appended) and the necessity of l1*(w-1)<w^l2; it has no fault model, no signed skip/extra-iteration vectors, and no cancellation equation. Open #1032 characterizes derivable forgery targets from several revealed signatures as those above the componentwise-minimum revealed digits; that is an attacker with honest signatures, not a faulted signer, and it gives no single-fault detection statement. Open #1140 and closed #1046 are checksum-encoding defects (omitted left shift, truncated checksum digits) that create forgeries; here the encoding is the honest one and the defect is in the revealed chain positions. None of these states that a faulted WOTS+ signature verifies exactly when sum_i e_i + sum_k w^k*g_k = 0, or that every single iteration-count fault is detected.",
+  "prior_art": [
+    {
+      "reference": "post-quantum-signatures credited PR #396: Exact WOTS+ checksum antichain soundness & necessity dichotomy (l1*(w-1) < w^l2) with constructive forgery witness",
+      "relationship": "Checksum antichain and parameter necessity for honest digit vectors. This result adds a signed fault model on revealed message and checksum chain positions and proves the exact cancellation equation plus single-fault detection, which #396 does not state."
+    },
+    {
+      "reference": "post-quantum-signatures open PR #1032: WOTS multi-signature forgery frontier: derivable targets are exactly those at or above the componentwise-minimum revealed digits (formal)",
+      "relationship": "Forgery targets derivable by hashing forward from several honest signatures. Here one faulted signature is tested against all messages; verification is possible iff the signed fault weights cancel exactly."
+    },
+    {
+      "reference": "post-quantum-signatures closed PR #992: Fault-tolerant FORS verification collapse: each tolerated root mismatch deletes one tree from the forgery exponent",
+      "relationship": "Verifier-side fault tolerance in FORS root comparison. This result is signer-side iteration-count faults in WOTS+ chains with an honest verifier; no root mismatch is tolerated."
+    },
+    {
+      "reference": "post-quantum-signatures open PR #1098: Fault-tolerant compromise cliff of a constant-sum WOTS+C layer: exact K_f = ceil((v-f)/zmax), leanSPHINCS 4 to 3 at f=1 (formal)",
+      "relationship": "Compromise threshold of a constant-sum WOTS+C layer under f faults. Different scheme variant and quantity; no checksum-chain fault weights or cancellation equation."
+    }
+  ],
+  "research_direction": "Exact WOTS+ signing-fault detection: signed iteration-count faults on message and checksum chains cancel iff their weighted sum is zero",
+  "provenance": {
+    "mode": "discovery",
+    "discovery_basis": "Brute force in Python over w in {2,3,4,16}, small l1 and both minimal and one-larger l2, every honest digit vector d, every revealed position vector p, and every revealed checksum position vector q (126828 cases) verified: acceptance for some message holds iff sum_i e_i + sum_k w^k*g_k = 0 with e=d-p and g=digits(C(d))-q, the accepting message is uniquely p, and every single nonzero fault is rejected for all messages. Formalized in core Lean via base-w digit value and uniqueness lemmas for the checksum digits, plus signed-sum bookkeeping for the two fault vectors.",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.205",
+        "title": "FIPS 205: Stateless Hash-Based Digital Signature Standard",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "Defines SLH-DSA with WOTS+ one-time keys (w=16, len1/len2 checksum digits) instantiated in the claim at n=16/24/32.",
+        "priority_evidence": "FIPS 205 specifies WOTS+ signing and verification but no fault-injection model, cancellation equation, or single-fault detection law."
+      },
+      {
+        "reference": "https://www.rfc-editor.org/rfc/rfc8391",
+        "title": "RFC 8391: XMSS: eXtended Merkle Signature Scheme",
+        "authors": [
+          "Andreas Huelsing",
+          "Denis Butin",
+          "Stefan-Lukas Gazdag",
+          "Joost Rijneveld",
+          "Aziz Mohaisen"
+        ],
+        "relationship": "Defines XMSS over WOTS+ one-time keys, the n=32, w=16, l1=64, l2=3 instance in the claim.",
+        "priority_evidence": "RFC 8391 specifies WOTS+ chain signing and checksum digits but no signing-fault detection characterization."
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/wots-plus-chain-fault-cancellation-law.json",
+    "reproduce": "pnp check research/submissions/wots-plus-chain-fault-cancellation-law.json --lean under Policy v7; locally the artifact source compiles with Lean 4.36.0 --trust=0 -DwarningAsError=true taskset -c 0 in about 2s, zero sorry, axioms exactly propext/Quot.sound, imports []. Python brute force over 126828 small-parameter cases confirms the cancellation iff, uniqueness of the accepting message, and single-fault detection."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7fC7Ff50Eed40d1Ad72Bd8CEC573cdF77281c371",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: exact WOTS+ chain-fault cancellation law with single-fault detection, Python brute-force discovery, core-Lean formalization, and duplicate check against all track PRs and the research tree."
+  },
+  "limitations": "Abstract chain-position model only: a revealed value at position p is assumed to hash forward to the endpoint exactly for message digit p, so hash collisions, preimage search, tweak/address faults, and Merkle authentication are out of scope and no security reduction is claimed. Faults only change revealed chain positions by skipped or extra iterations and stay in range; bit flips in revealed values, faults in digest or checksum computation, and verifier faults (including tolerated endpoint mismatches) are not modeled. The verifier is honest and checks every chain. Detection means the faulted signature verifies for no message; it does not by itself give a signer-side fault countermeasure, gas, or byte-size claim."
+}

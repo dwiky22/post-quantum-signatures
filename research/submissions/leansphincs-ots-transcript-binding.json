@@ -1,0 +1,70 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "leanSPHINCS strong-forgery binding: a second accepted signature with one randomizer holds a located collision or a lowered-digit chain preimage (formal)",
+  "claim": "SphincsOtsBind.result, over the pinned Statement.LeanSphincs (leanVM@b813e679), every function pi (Id monad; any permutation among them), every public key (P, root); only pinned definitions in the statement, on the field-level verifier (SignatureFields). To fit the statement cap it names its terms by defining equations over pinned definitions: H = tweakableHash pi P, V = verifyFields of M under the key, e the 16-byte encoding, tr l and lf l a layer's tree and leaf, np the fold payload in bit order, upL and upF the one-field replacements; and each signature's transcript: W the FORS folds, r 0 the FORS key, and per layer l of the 3: g the encoding digest of (r l, counter), x = base2bDigits g its codeword, E the recovered chain ends, L the one-time leaf, F the tree folds and r (l+1) the tree root. Two parts.\n\n(A) Let one key accept two different signatures s1 != s2 of one message M with one randomizer (so one index and one set of FORS leaves). Then one of these events holds, between the two signatures' own transcript values: the FORS roots payloads differ with one FORS key; a FORS secret pair with one leaf hash; a FORS node whose two payloads differ while the node value above agrees; or at a layer l: (N) a tree node whose payloads differ while the node value above agrees; (L) E1 != E2 with one leaf; (C) a chain i and step t at or above both openings where the two walks differ and the .chain step hash of their payloads agrees; (P) a chain i with x2_i < x1_i whose walk from s2's value reaches s1's opened value (a lowered-digit chain preimage); (Enc) two different encoding payloads (root, counter) with one digest. Equal codewords force equal digests (base2bDigits permutes the 128 bits) and two different codewords of digit sum 128 lower some digit.\n\n(B) Conversely, for each accepted signature s b, replacing one field by a different value whose hash agrees with the original's at that position gives an accepted signature of M: (B1) a chain value with the same first step (t = x_i), (B2) a fully opened chain value (x_i = 3) with the same leaf, (B3) a layer path sibling, (B4) a FORS secret with the same FORS leaf, (B5) a FORS path sibling, (B6) a layer counter with the same encoding digest.\n\nSo the extra condition SUF-CMA puts over EUF-CMA at a signed message and randomizer is covered by these located events (a cover: several may hold at once), and a second preimage at a position the signature controls is enough for one. (A) and (B) are two implications, not an iff: deeper chain collisions, leaf collisions at chains not fully opened, node collisions whose fold values differ, the FORS roots collision, an encoding collision whose signed roots differ, and the lowered digit (P) are located but not grafted here (#553 grafts the lowered digit). Proof: verifyFields unfolded, induction on chainWalk and foldPath, injectivity of base2bDigits, digestsPayload and nodePayload. Standard axioms only; no sorry.",
+  "novelty": "No record states binding below the one-time leaves of the pinned leanSPHINCS verifier. #994 (ours, credited) binds positions above an agreeing hypertree or FORS position at one index and stops at the one-time leaf; here the leaves may agree and the encodings, chains or counters differ, with grafts (B). Unlike leanXMSS (#1052, ours, open: chain, leaf and node collisions), where message and randomizer fix the codeword, a leanSPHINCS one-time key signs (root, counter), both set by free signature fields (the FORS opening and lower layers give the root; the counter is free), so two signatures can open one key at two codewords; this adds the encoding collision (Enc), the lowered-digit preimage (P) and the counter graft (B6). #507 (credited) extracts against keygen's honest key; here any key, two signatures, no signer. #553 (ours, credited) grafts with a chain preimage per lowered digit; #626 (ours, credited) is message binding; #524 (credited) FORS recombination; #1007 and #995 (open) are a hypertree fork recording bound and a verifier decomposition against a reference opening; #1078 (open) characterizes decodeDigest. None states this law. No theorem of another record is used.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/994",
+      "relationship": "Credited (ours): leanSPHINCS position binding above an agreeing hypertree or FORS position, stopping at the one-time leaf. Not a dependency."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/507",
+      "relationship": "Credited: leanSPHINCS forgery extraction against keygen's honest key. Not a dependency."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/553",
+      "relationship": "Credited (ours): grafting forgery with a chain preimage per lowered codeword digit, the graft of (P). Not a dependency."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/626",
+      "relationship": "Credited (ours): leanSPHINCS message binding through (index, FORS key). Not a dependency."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/524",
+      "relationship": "Credited: FORS recombination forgery from returned signatures. Not a dependency."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1052",
+      "relationship": "Open (ours): the leanXMSS twin (chain, leaf and node collisions with grafts), no counter. Not a dependency."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1007",
+      "relationship": "Open: highest leanSPHINCS hypertree fork with a recording bound; no chain or encoding layer. Not a dependency."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1078",
+      "relationship": "Open: characterizes decodeDigest and base2bDigits of the target-sum code (one signature, no binding between two). Not a dependency."
+    }
+  ],
+  "research_direction": "Strong-forgery binding of the pinned leanSPHINCS verifier at a signed message: encoding, chain, leaf, node and FORS collisions and the lowered digit.",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanSphincs.lean",
+        "title": "leanVM formal statement library: Statement.LeanSphincs",
+        "authors": [
+          "leanEthereum/leanVM contributors"
+        ],
+        "relationship": "leanSPHINCS's verifier verifyFields (with forsRecover, verifyLayers, otsLeaf, encode and TargetSum.decodeDigest, which the proof unfolds), recoverChain, chainWalk, leafHash, treeFold, base2bDigits, digestsPayload, nodePayload (HashSignatures).",
+        "priority_evidence": "Pinned at b813e679 in the Policy v7 image before this submission."
+      }
+    ],
+    "discovery_basis": "A statement-stage screen of eight security candidates on 2026-12-13 (docs/candidates/sweep-post-quantum-signatures.md, Batch 5, row 38, in the submitter's repository) against the track's PR list found no record that states binding below the one-time leaves of the pinned leanSPHINCS verifier."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leansphincs-ots-transcript-binding.json",
+    "reproduce": "Use the track-pinned tools: pnp check research/submissions/leansphincs-ots-transcript-binding.json --lean (Policy v7 image; no dependencies; six-kernel check of SphincsOtsBind.result). Imports Statement.LeanSphincs."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xb922EF713Eb02f449765Ef7fAc969AF8bB9E32F4",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "acastellana, with Claude Opus 5.5. leanVM's Statement.LeanSphincs supplies the verifier; the walk, fold, byte and digit lemmas follow the submitter's #553, #994 and #1052 proofs; the statement is new."
+  },
+  "limitations": "(1) Deterministic, no bound: the generic costs (about 2^64 calls for a 128-bit collision, 2^128 for a second preimage of a fixed value) are remarks, not theorems. (2) One randomizer only: with a different randomizer either the message digest collides or the second signature opens another index and other FORS leaves; neither is covered. (3) (A) and (B) are not an iff: a chain collision deeper in a chain or between values neither signature reveals, a leaf collision at a chain not fully opened or at several chains, a node collision whose fold values differ, the FORS roots collision, an encoding collision whose signed roots differ and the lowered-digit preimage (P) are located by (A) but grafted by no part of (B). (4) A property of the pinned verifier for every key, not a probability in the SUF-CMA game; stated on verifyFields (SignatureFields): the byte encoding and its round trip are not part of the statement."
+}

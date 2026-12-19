@@ -1,0 +1,67 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "XMSS inorder node-index law: index (2i+1)2^k-1 is injective, height is its 2-adic valuation, parents are exact midpoints (formal)",
+  "claim": "For the node at height k (leaves k=0) and position i covering leaves [i*2^k,(i+1)*2^k) of a perfect Merkle tree, with inorder (treehash traversal) index nodeIndex k i = (2i+1)*2^k-1, XmssInorderIndex.result proves: the index is injective over all nodes (equal indices force equal height and position); height is recoverable from the index alone, (index+1) % 2^(k+1) = 2^k and index % 2^(k+1) = 2^k-1 (2-adic valuation of index+1 is exactly k); valid nodes of a height-H tree (k<=H, i<2^(H-k)) land below 2^(H+1)-1 with root index 2^H-1; a parent is the exact inorder midpoint of its children, 2*nodeIndex (k+1) i = nodeIndex k (2i) + nodeIndex k (2i+1); a right sibling sits exactly 2^(k+1) slots after its left sibling at every height; leaves are exactly the even slots and internal nodes are odd. No signature parameters are in scope, so the FORS predicate and 5-tuple do not apply.",
+  "novelty": "Sweep of 329 open PR titles to research and 461 credited research/submissions slugs on 2026-12-13 found no inorder/heap/node-numbering index law (zero hits for inorder, heap, numbering, node index). Nearest neighbours: credited xmss-treehash-stack-state-law (retained stack = bit positions of leaf count, cumulative state; no inorder slot formula, injectivity, or height-from-index), open #728/#735/#761 treehash traversal cost/snapshot/retained-memory results (parameter-pinned height-32 costs, not the height-general indexing law), #988 auth-path sibling uniqueness via hash pair injectivity (different object). This bundle gives the exact inorder slot formula with injectivity, 2-adic height recovery, midpoint/sibling-offset laws and leaf parity in one kernel-checked statement.",
+  "prior_art": [
+    {
+      "reference": "XMSS treehash / BDS traversal and inorder node numbering, classical (RFC 8391; Buchmann-Dahmen-Schneider)",
+      "relationship": "Classical traversal order; contribution is the exact closed-form inorder index law with injectivity, height recovery, midpoint and sibling-offset identities formalised in core Lean."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures credited xmss-treehash-stack-state-law",
+      "relationship": "Retained stack state law for left-to-right treehash; does not state inorder slot indices, their injectivity, or height-from-index. No theorem of it is used."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures open PRs #728/#735/#761, treehash traversal costs/snapshots/retained memory",
+      "relationship": "Height-32 pinned cost/memory results; this is the height-general exact indexing law. No theorem of #728/#735/#761 is used."
+    }
+  ],
+  "research_direction": "XMSS treehash/BDS traversal indexing and signer state laws",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/728",
+        "title": "Exact leanXMSS signer TreeHash traversal costs",
+        "authors": [
+          "MuncleUscles contributors"
+        ],
+        "relationship": "Nearest traversal-cost result; contrasted, not used.",
+        "priority_evidence": "Open PR #728 predates this formalization."
+      },
+      {
+        "reference": "https://www.rfc-editor.org/rfc/rfc8391",
+        "title": "XMSS: eXtended Merkle Signature Scheme (RFC 8391)",
+        "authors": [
+          "Huelsing",
+          "Butin",
+          "Gazdag",
+          "Rijneveld",
+          "Mohaisen"
+        ],
+        "relationship": "Classical XMSS/treehash setting for the inorder indexing law.",
+        "priority_evidence": "RFC 8391 published 2018, predates this formalization."
+      }
+    ],
+    "discovery_basis": "Swept 329 open PR titles and 461 credited slugs on 2026-12-13 for inorder/heap/numbering/treehash/stack/traversal; zero inorder/heap/numbering hits; nearest treehash stack-state slug and #728/#735/#761/#988 titles/claims checked. Title/slug sweep plus nearest-neighbour claims, not full text of every bundle."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/xmss-inorder-node-index-law.json",
+    "reproduce": "Core-only Lean 4.36.0, imports []: extract artifact source to InorderNodeIndex.lean and run lean InorderNodeIndex.lean; #print axioms XmssInorderIndex.result gives [propext, Quot.sound]. Then pnp check the submission and hosted preflight on the PR."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x8b9734619fd368721677d4c31520c4b0d9759db2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "Authored nodeIndex definition and all proofs in core Lean; ran novelty sweep and nearest-neighbour checks; compiled locally and checked axioms."
+  },
+  "limitations": "Indexing law only: no hash function, root reconstruction, traversal algorithm execution, or signature security statement. Novelty sweep was titles/slugs plus nearest claims, not full text of all credited bundles; treehash stack-state law is adjacent and disclosed."
+}

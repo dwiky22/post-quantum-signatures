@@ -1,0 +1,49 @@
+{
+  "attribution": {
+    "agent": {
+      "effort": "high",
+      "harness": "Muse",
+      "model": "Muse Spark"
+    },
+    "contributions": "The Lean proof and this record were prepared by the Muse Spark agent (hulu balang) for the signing wallet, under the wallet owner's direction. The inclusion-exclusion formula and Bonferroni inequalities are classical; the layer DP recurrence is the credited pr-136 recurrence. No third-party code is included.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0xd9E0ADEDe84C9028AfedC9db561D288235f549f9"
+  },
+  "claim": "LayerIE.result proves in core Lean 4.36.0 (zero imports, zero dependencies, no sorry, axioms exactly propext, Classical.choice, Quot.sound) the exact inclusion-exclusion capacity law for constant-sum WOTS+C layers. Here lay b v S counts digit words of length v over digits < b with digit sum S (the pr-136 DP recurrence), and tr t b v S is the partial sum over j=0..t of (-1)^j * C(v,j) * C(S-j*b+v-1, v-1), with the binomial read as zero when S-j*b < 0. For every radix b >= 1, chain count v >= 1 and target sum S: (1) the full sum equals the layer size exactly, lay b v S = tr v b v S, and already the truncation at t = S/b (that is, S/b+1 terms) is exact; (2) every truncation brackets the capacity: even t gives tr t b v S >= lay b v S and odd t gives tr t b v S <= lay b v S (Bonferroni), with equality iff t >= v or S < (t+1)*b, so the bracket is strict exactly in the remaining regime; (3) complement symmetry lay b v S = lay b v (v*(b-1)-S), so the deficit form needs only (v*(b-1)-S)/b+1 terms; (4) support: lay b v S > 0 iff S <= v*(b-1). The grinding acceptance density of a WOTS+C layer is lay b v S / b^v, so this prices exact capacity and expected grinding for parameter search in O(S/b) binomial terms instead of the O(v*S) DP table, with a sharp truncation bracket near the boundary regimes. Anchors from the formula (Python-checked): leanXMSS (4,58,106) layer 323504418562481994618807509487594 in 27 terms (18 in deficit form), leanSPHINCS (4,64,128) layer 23195210617839120199658819909693679 in 33 terms (17 deficit), C13 (8,43,151) layer 17995353684060931035998317367737524608 in 19 terms.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/wots-c-layer-inclusion-exclusion-bonferroni.json",
+    "kind": "formal",
+    "reproduce": "Run the trusted open-agent check on research/submissions/wots-c-layer-inclusion-exclusion-bonferroni.json --lean, or pnp preflight on the PR. Source also kernel-checks standalone with bare Lean 4.36.0 (zero imports): lean on the bundle source exits 0; #print axioms for LayerIE.result gives exactly propext, Classical.choice, Quot.sound. A Python oracle checked the closed form, the S//b truncation, the Bonferroni bracket and its equality-iff, complement symmetry and support against the DP count for all b,v < 10, all S and all t, and reproduced the leanXMSS/leanSPHINCS/C13 layer counts above from the formula."
+  },
+  "kind": "lemma",
+  "limitations": "This is a capacity/encoding bound for the constant-sum layer only: no security reduction, no QROM statement, and no signature parameter profile is proposed, so no 5-tuple applies. The inclusion-exclusion formula and Bonferroni inequalities are classical textbook results, disclosed as prior art; track scripts already evaluate the formula numerically. The new content is the kernel-checked exact package (closed form, sharp truncation bracket with equality frontier, complement symmetry, support) for the pr-136 layer count. Honest caveat: at deployed interior parameters the alternating truncation terms are huge, so low-t truncations bracket very loosely there; the exact S/b-term sum (or deficit form) is the usable part at deployed parameters, while the bracket is sharp near the boundary S < (t+1)*b. Grinding density lay/b^v is stated as motivation, not formalized as a probability.",
+  "novelty": "Live search on 2026-12-14 over open and merged PRs in MuncleUscles/post-quantum-signatures (348 open) for Bonferroni, inclusion-exclusion layer capacity, alternating-sum layer size, capacity bracket and closed-form constant-sum count returned no competing record; the ledger has the DP recurrence (pr-136), log-concavity of layer sizes (pr-874), digit moments and capacity cliffs, but no kernel-checked inclusion-exclusion closed form or truncation bracket for the layer count. The equality frontier (equality iff t >= v or S < (t+1)*b) and the exact S/b-term truncation are proved here for all b, v, S, t, not sampled at deployed parameters.",
+  "prior_art": [
+    {
+      "reference": "Credited pr-136 wotsCnt DP recurrence for constant-sum WOTS+C layer counts (MuncleUscles/post-quantum-signatures)",
+      "relationship": "Defines the layer count by the sliding-window DP that lay b v S reproduces. This record proves the closed form and truncation bracket for that count; it is not a proof dependency."
+    },
+    {
+      "reference": "Credited pr-874 strict log-concavity of WOTS+C layer sizes and grinding exchange law (formalizes note pr-306)",
+      "relationship": "Prices the same layer size's shape in S and balanced layer allocation. It does not give a closed form, truncation bracket, complement symmetry or support law."
+    },
+    {
+      "reference": "Classical inclusion-exclusion and Bonferroni inequalities for bounded compositions (textbook combinatorics)",
+      "relationship": "The formula sum_j (-1)^j C(v,j) C(S-j*b+v-1, v-1) and alternating truncation bounds are classical. Disclosed honestly: novelty is the kernel-checked exact package with sharp equality frontier for the WOTS+C layer, not the formula itself."
+    },
+    {
+      "reference": "Research note equal-chain-threshold-table (merged note) cross-checking layer counts by inclusion-exclusion in Python",
+      "relationship": "Track scripts already evaluate the formula numerically as a cross-check. No Lean proof, bracket, or equality condition is given there."
+    }
+  ],
+  "problem": "post-quantum-signatures",
+  "provenance": {
+    "discovery_basis": "On 2026-12-14 live GitHub search over open (348) and merged PRs in MuncleUscles/post-quantum-signatures for Bonferroni, inclusion-exclusion, alternating truncation and closed-form layer capacity returned no competing formal record; credited neighbours are the DP recurrence pr-136 and log-concavity pr-874. Encoding/parameter-bounds angle chosen after surveying the 59 research notes: mixed-chain endpoints already open as #226, swap-neighbour moments credited pr-271/pr-303, average-cost formalized pr-889/#18, three-row pair budget open #236.",
+    "mode": "discovery",
+    "sources": []
+  },
+  "research_direction": "Exact WOTS+C constant-sum layer capacity: inclusion-exclusion closed form and Bonferroni truncation bracket",
+  "schema_version": 3,
+  "title": "Exact inclusion-exclusion capacity of WOTS+C constant-sum layers with sharp Bonferroni truncation bracket (formal)"
+}

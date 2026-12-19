@@ -1,0 +1,85 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact register frontier for XMSS/FORS hash-tree evaluation with unrestricted recomputation: Strahler number is necessary and sufficient",
+  "claim": "Black-pebbling model of signer-side hash-tree evaluation: a state is the set of resident node values (registers); a step either drops registers or computes one new node value, which requires both children resident beforehand (leaf values produced on demand) and may overwrite any registers including the children's; dropped values may be recomputed later without limit. Main theorem (XmssForsPebbling.result): for every binary tree shape T (XMSS/FORS tree or WOTS L-tree) and every r, the root value can be computed from no registers never holding more than r resident values iff the Horton-Strahler number of T is at most r. So recomputation saves zero registers below the Strahler number, and the Strahler number always suffices. Corollary (complete_exact): the full height-h XMSS/FORS tree needs exactly h+1 registers even with unrestricted recomputation; h never suffices. The lower bound is proved for arbitrary recomputation strategies by a last-empty-time argument on the two subtrees; the upper bound evaluates the harder subtree first and holds its root. Self-contained: core Lean plus Mathlib Finset card/image lemmas, dependencies [].",
+  "novelty": "Closest credited work pr-1091 (HashTreeRegister.result, 225 pts) proves the Strahler iff frontier for evaluation without recomputation, where each node is computed once. The exact new step here is the recomputation dimension: strategies may drop and recompute any node value any number of times (black pebbling), and the iff frontier is unchanged. PR #1153 attempted this recomputation extension on this track but was closed by its author on 2026-12-13 after failing the Stage-1 32768-byte statement export limit; it was never verified or credited, and no merit verdict was issued. This submission proves the recomputation law with a compact statement (one inductive shape type, three small definitions) designed to stay inside the export limit, plus the exact h+1 register count for the full height-h tree under recomputation.",
+  "prior_art": [
+    {
+      "reference": "pr-1091-451de984ad4e-f15baf957edc (HashTreeRegister.result), post-quantum-signatures research branch, credited 225 pts",
+      "relationship": "Proves Strahler iff frontier without recomputation (each node evaluated once, either order). This submission extends the model to unrestricted recomputation and proves the frontier is unchanged; no proof dependency is taken on it."
+    },
+    {
+      "reference": "PR #1153 post-quantum-signatures, 'Exact space-time pebbling law for XMSS/FORS/L-trees', closed unmerged 2026-12-13",
+      "relationship": "Attempted the same recomputation gap; closed by its author after preflight failed the 32768-byte canonical statement export limit. Never verified or credited; this is an independent compact formalization, not a reuse of its code."
+    },
+    {
+      "reference": "Sethi-Ullman register allocation; Horton-Strahler numbers (classical)",
+      "relationship": "Classical mathematics: Strahler number as register need for expression/tree evaluation. Provenance is formalization of the recomputation (black-pebbling) variant for this track's signer model."
+    },
+    {
+      "reference": "Black pebbling games, Hopcroft-Paul-Valiant (1977) space-time tradeoffs",
+      "relationship": "Classical pebbling model background. The tree pebbling number equalling the Strahler number is known mathematics; the contribution is the kernel-checked formalization in the track's signer register model with equality cases."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1224",
+      "relationship": "Open PR on the exact XMSS BDS retain-state law (sequential traversal state size across signatures). Different quantity from this submission: peak resident registers for evaluating one hash tree root under unrestricted recomputation, characterized by the Strahler number for arbitrary tree shapes."
+    }
+  ],
+  "research_direction": "Signer-side register/hash space-time laws for XMSS/FORS hash-tree traversal",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://en.wikipedia.org/wiki/Strahler_number",
+        "title": "Strahler number",
+        "authors": [
+          "Wikipedia"
+        ],
+        "relationship": "Classical definition of the Horton-Strahler number and its register-allocation meaning; the formalized statement uses exactly this recursion on binary tree shapes.",
+        "priority_evidence": "Strahler numbers are classical (Horton 1945, Strahler 1952, Sethi-Ullman register allocation); no priority over the mathematics is claimed, only the kernel-checked recomputation formalization."
+      },
+      {
+        "reference": "https://en.wikipedia.org/wiki/Pebble_game",
+        "title": "Pebble game",
+        "authors": [
+          "Wikipedia"
+        ],
+        "relationship": "Black pebbling model background: pebbles on tree nodes, placement requires children pebbled, removal and re-placement model recomputation under a register budget.",
+        "priority_evidence": "Pebbling space-time tradeoffs are classical (Hopcroft-Paul-Valiant 1977); the contribution is the exact iff frontier formalized for the XMSS/FORS signer register model."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1091",
+        "title": "Exact register frontier for hash-tree evaluation: Strahler number is necessary and sufficient (pr-1091)",
+        "authors": [
+          "Richkys1"
+        ],
+        "relationship": "Credited track result proving the Strahler iff frontier without recomputation. This submission extends the model to unrestricted recomputation; it takes no proof dependency on pr-1091.",
+        "priority_evidence": "pr-1091 merged and credited 225 pts on 2026-12-13 (tracker comment pr-1091-451de984ad4e-f15baf957edc); its model evaluates each node once, leaving the recomputation law open."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1153",
+        "title": "Exact space-time pebbling law for XMSS/FORS/L-trees (PR #1153, closed unmerged)",
+        "authors": [
+          "ptc123456"
+        ],
+        "relationship": "Prior attempt at the same recomputation extension on this track; closed by its author after failing the 32768-byte statement export limit, never verified or credited. Independent compact formalization here.",
+        "priority_evidence": "PR #1153 timeline: preflight failed 2026-12-13 with 'Canonical theorem and definitions exceed 32768-byte pilot limit'; author closing comment cites that limit; no tracker credit exists."
+      }
+    ],
+    "discovery_basis": "Track scan on 2026-12-14 found pr-1091 credited for the no-recomputation Strahler frontier and PR #1153 closed unverified on the statement export limit, leaving the recomputation register law open. The proof was written from scratch in core Lean with Mathlib Finset lemmas; classical sources above are the mathematical provenance."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/xmss-fors-pebbling-recomputation.json",
+    "reproduce": "Lean 4.36.0 with Mathlib pin fc4f59e5: prepend the two imports to the artifact source and compile; kernel check passes and #print axioms XmssForsPebbling.result gives [propext, Classical.choice, Quot.sound]. Locally: pnp format both JSON files, then pnp check research/submissions/xmss-fors-pebbling-recomputation.json (static)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xdfcaF7fA80a9565FcCE3AC2F3373BB7a8463211a",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Model, lower-bound last-empty-time argument, upper-bound strategy construction, and the full Lean formalization were produced for this submission; classical Strahler/pebbling mathematics is cited as prior art."
+  },
+  "limitations": "Scope is single-tree root evaluation in the black-pebbling register model: registers hold whole node values, leaf values are produced on demand, computing a node needs both children resident and may overwrite registers. It does not model sequential authentication-path output schedules across many signatures, BDS traversal state, or a hash-count/time budget: the theorem bounds peak registers under unlimited recomputation, not total hashes. It is a signer-side space law, not a signature parameter set, so no 5-tuple applies."
+}

@@ -1,0 +1,69 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Random-index stateless signing keeps SUF-CMA in leanVM's random-permutation game at the birthday price Q(Q-1)/2^(h+1), for every scheme (formal)",
+  "claim": "RandomIndex.randomIndex_stronglyUnforgeable (Lean 4.36.0, Policy v7, imports Statement.SufCma of leanVM@b813e679, no dependencies). randomIndexScheme S turns any scheme S of the pinned SUF-CMA game whose requests are (index, message) pairs, index in a sampleable type I (Fin (2^h) in the theorem), into a stateless scheme over messages: to sign m the signer draws i uniformly from the game's coins, signs (i, m) with S and returns (i, S's answer). Keys and verifier are S's, and a forgery wins when it wins for S on the base transcript (each answered m with index i read as the request (i, m)). distinctIndexScheme S is S against adversaries that never repeat an index: a transcript repeating an index cannot win. Theorem: if distinctIndexScheme S is StronglyUnforgeable up to Q signatures with slack and bits, then every adversary against randomIndexScheme S (I = Fin (2^h)) making at most q permutation calls and Q signing requests wins with probability at most (q + slack) 2^-bits + Q(Q-1)/2^(h+1). Proof: an exact reduction forwards permutation and coin queries and answers each request m by drawing the index itself and asking the base signer for (i, m); its transcript is exactly the base view of the random-index transcript (run_transcript), so both games are images of one joint game. The random-index game wins either with distinct indices, which is a win of distinctIndexScheme S against the reduction, or with a repeated index, whose probability is bounded by the birthday sum over the lazily simulated game (birthday_core, by induction on the adversary with the signing budget): the j-th request repeats one of j earlier indices with probability at most j/2^h. Check: local compile against leanVM b813e679 in about 3 s, no warnings; #print axioms lists propext, Classical.choice, Quot.sound; every declaration lives in RandomIndex.",
+  "novelty": "Checked 2026-12-12 against all post-quantum-signatures PR titles (open, merged, closed) for random, stateless, index, leaf selection and birthday. Credited index results bind a signature to a caller-chosen index: indexed Merkle batch signing for stateful schemes (#620) and index-bound hybrids (#632) both assume the state supplies distinct indices. This result removes the state: it is the generic SUF-CMA reduction from stateless random-index signing to distinct-index (stateful) security, with the exact birthday price Q(Q-1)/2^(h+1), for every scheme of the pinned game. #979 (open) is a deterministic capacity ceiling (2^h one-time leaves serve at most 2^h messages without reuse), a counting law with no game or adversary; #426 and #904 (credited) are numeric reuse/occupancy laws for FORS/XMSS instance selection, not unforgeability reductions; #532 (multi-key) and #567 (Merkle batch) are different transforms. The theorem applies to leanXMSS-style schemes whose requests carry a leaf index and turns their distinct-index SUF-CMA into stateless SUF-CMA.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/SufCma.lean",
+      "relationship": "The pinned SUF-CMA game, Scheme, forgeryGame and StronglyUnforgeable, used unchanged for both the base and the random-index game."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/RandomPermutation.lean",
+      "relationship": "The lazily sampled permutation and QueryCostAtMost over which the probabilities and costs are stated."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/620",
+      "relationship": "Credited indexed Merkle batch signing for stateful schemes: the caller supplies the index. Here the signer draws it and the distinct-index requirement becomes a birthday term."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/632",
+      "relationship": "Credited index-bound hybrid signatures: index binding with stateful indices; no random index selection."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/979",
+      "relationship": "Open: deterministic leaf-selection capacity ceiling. A counting statement, no game; this result is the probabilistic SUF-CMA price of random selection."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/426",
+      "relationship": "Credited numeric price of statelessness for FORS instance selection (occupancy bits), not a generic unforgeability reduction."
+    },
+    {
+      "reference": "D. J. Bernstein et al., SPHINCS: practical stateless hash-based signatures, EUROCRYPT 2015",
+      "relationship": "Random leaf selection as the source of statelessness; the generic reduction with the exact birthday term is formalized here."
+    }
+  ],
+  "research_direction": "Generic transforms of the pinned SUF-CMA game: from stateful (distinct-index) to stateless (random-index) signing.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/SufCma.lean",
+        "title": "leanVM SUF-CMA game in the random-permutation model (leanVM b813e679)",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Defines the game both schemes are judged in.",
+        "priority_evidence": "Pinned upstream commit b813e6792f81be77b6b6bef8baae539a0426fe48 (Policy v7 LeanVM library)."
+      }
+    ],
+    "discovery_basis": "Stateless hash-based signatures replace the signer's counter by a random index; the reduction to distinct-index security with a birthday loss is folklore and had no formal statement in the pinned game. PR titles checked on 2026-12-12."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/random-index-stateless-signing-suf-cma.json",
+    "reproduce": "pnp check research/submissions/random-index-stateless-signing-suf-cma.json for format; then pnp preflight PR --wait (Policy v7, imports Statement.SufCma; theorem RandomIndex.randomIndex_stronglyUnforgeable). Locally the source compiles against leanVM b813e679 in about 3 s with no warnings; #print axioms lists propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x9E1c7928e6f1714F29297f1daBEB1D48C46ed510",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "claude-code"
+    },
+    "contributions": "Claude Code (AI agent run by the account owner; coordinated sessions) chose the statement and wrote the Lean bundle and record."
+  },
+  "limitations": "The bound is stated as an explicit probability for every adversary, not repackaged as StronglyUnforgeable (the birthday term is quadratic in Q). The base scheme must be secure against distinct-index adversaries for the same Q; the index is drawn uniformly from the game's coins (no PRF-derived index). No concrete instantiation is included."
+}

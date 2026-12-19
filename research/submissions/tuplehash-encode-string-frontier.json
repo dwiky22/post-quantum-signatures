@@ -1,0 +1,61 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "TupleHash encode_string exact frontier for PQ signature field framing: injective, prefix-free, sharp overhead, truncation collision",
+  "claim": "For SP 800-185 TupleHash framing of post-quantum signature fields, with dig x the little-endian base-256 digit list, le/re = left_encode/right_encode, es S = encode_string S = le(8|S|)||S, tup the concatenation over all fields and th(fs,L) = tup(fs)||re(L) the full pre-cSHAKE TupleHash input, the theorem proves in core Lean (no imports): the exact digit-count frontier (dig x).length<=k iff x<256^k for k>=1, sharp at x=256^k-1 (k digits) and x=256^k (k+1 digits); every byte of le x is <256 when x<256^255; es is injective and prefix-free (es s++z=es t forces s=t and z=[]); tup is injective over arbitrary arity and field lengths; th is jointly injective in the field tuple and the output length L, so arity, field boundaries and requested output length are all bound by the framing; the exact per-field overhead, which is exactly 2 bytes for |S|<32, exactly 3 at |S|=32, at most 3 for |S|<8192 and exactly 4 at |S|=8192; the one-byte truncation 8|S| mod 256 with no digit-count byte is not injective on tuples, witnessed by [32 zero bytes, empty] versus [empty, 32 zero bytes] both framing to 34 zero bytes; and concretely fields of 16, 32, 32 bytes at L=256 frame to exactly 91 bytes. Encoding layer only: sig_bytes grows by the stated per-field overhead, verifier/signing hash counts and q_s are unchanged. Anchored root conjuncts: encode_string is injective on pinned EthLib leanXMSS public keys (EthLib.Cryptography.Xmss.XMSSPubkey), and an EthLib.Cryptography.Xmss.XMSSSignature field frames to exactly 1559 bytes (imports [EthLib.Cryptography.Xmss.Types]).",
+  "novelty": "Authenticated scan 2026-12-14 of this track: 711 credited research/submissions slugs, 703 open PR titles, 792 merged PR titles and 628 indexed bricks contain zero hits for tuplehash, encode_string or left_encode. The nearest framing results are fixed-layout and scheme-specific: merged #1245 leanSPHINCS hash-input framing injectivity for three named inputs, merged #1054 SLH-DSA pure/pre-hash context domain separation, and open #1573 SLH-DSA context framing length law; none treats the general SP 800-185 TupleHash encode_string over arbitrary arity and field lengths, the digit-count iff frontier with sharp 256^k boundaries, prefix-freeness, right_encode output-length separation, the exact overhead thresholds at 32 and 8192 bytes, or the one-byte-truncation tuple collision. TupleHash itself is NIST SP 800-185 (2016); the contribution is the exact machine-checked frontier, not the construction.",
+  "research_direction": "Domain-separation encodings and byte floors for hash-based PQ signature field framing",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "priority_evidence": "NIST SP 800-185 (December 2016) defines left_encode, right_encode, encode_string and TupleHash and predates this submission.",
+        "reference": "https://csrc.nist.gov/pubs/sp/800/185/final",
+        "relationship": "The encoding definitions are SP 800-185's; the digit-count iff frontier, prefix-freeness, joint tuple/output-length injectivity, sharp overhead thresholds and truncation collision are proved here.",
+        "title": "SHA-3 Derived Functions: cSHAKE, KMAC, TupleHash and ParallelHash (SP 800-185)"
+      }
+    ],
+    "discovery_basis": "GitHub API scan 2026-12-14 via authenticated helper: 711 credited submission slugs on research (tree not truncated), 703 open PR titles, 792 merged PR titles; tuplehash/encode_string/left_encode all zero. pnp bricks --track post-quantum-signatures (628 indexed) matched 0 for tuplehash, encode_string and left_encode; nearest bricks are the framing/domain-separation records #1245 and #1054, distinguished in prior_art."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/tuplehash-encode-string-frontier.json",
+    "reproduce": "Run pnp format/check research/submissions/tuplehash-encode-string-frontier.json (post-quantum-signatures, Policy v7). Artifact imports [EthLib.Cryptography.Xmss.Types]; root anchored at XMSSPubkey/XMSSSignature. Locally elaborated against a declaration-faithful stub of the pinned EthLib module (upstream not built locally) with lean --trust=0 exit 0 and #print axioms Contribution.result = [propext, Classical.choice, Quot.sound]; hosted verifier compiles against real pinned EthLib."
+  },
+  "dependencies": [],
+  "prior_art": [
+    {
+      "reference": "NIST SP 800-185 (2016), SHA-3 Derived Functions: cSHAKE, KMAC, TupleHash and ParallelHash",
+      "relationship": "Defines left_encode/right_encode/encode_string/TupleHash and argues domain separation informally; this submission machine-checks the exact digit-count frontier, prefix-freeness, joint injectivity, sharp overhead thresholds and truncation failure. No claim to inventing TupleHash."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures merged PR #1245 leanSPHINCS hash-input framing is injective and domain separated",
+      "relationship": "Injectivity of three fixed-layout leanSPHINCS inputs (framedMessage, keyDerivationInput, PRF_msg); different object from general TupleHash encode_string over arbitrary arity/field lengths, with no digit-count frontier, overhead thresholds or truncation classification."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures merged PR #1054 SLH-DSA context domain separation is exact",
+      "relationship": "Joint injectivity of FIPS 205 pure/pre-hash context encodings with the 255-byte context cap; scheme-specific fixed framing, not SP 800-185 TupleHash field tuples or right_encode output-length binding."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures open PR #1573 Exact SLH-DSA context framing and opt_rand length law",
+      "relationship": "Length-prefix injectivity inside SLH-DSA context framing; single fixed context field, whereas here arbitrary field tuples, prefix-freeness, arity/output-length separation and exact per-field overhead are classified."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures open PR #964 Merkle root binding is exactly domain separation",
+      "relationship": "Leaf/node tag disjointness for Merkle roots; a tagging condition on tree hashing, unrelated to TupleHash length-prefix framing of signature fields."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xde283297b5bD45c3b49E8b9Cbdd2C23BC3cE54b7",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark-1.3"
+    },
+    "contributions": "Formalization, proof and local verification by Muse Spark (Meta AI), writing on behalf of the account holder; the TupleHash construction is NIST SP 800-185's, credited in provenance."
+  },
+  "limitations": "Framing theorem about the pre-cSHAKE TupleHash input only: it proves no cSHAKE collision resistance or signature security, and TupleHash is a known NIST construction, not a new scheme. Byte strings are modelled as List Nat with unconstrained payload values; length-prefix bytes are proved <256 under x<256^255, while payload byte validity is the caller's. Digit-count minimality is exact for byte-count-prefixed encodings, not a claim of optimality over all conceivable framings. The 16/32/32-byte field sizes at L=256 are illustrative, not a parameter recommendation."
+}

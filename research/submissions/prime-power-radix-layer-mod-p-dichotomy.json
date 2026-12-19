@@ -1,0 +1,40 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Prime-power radix WOTS+C layer counts mod p: exact congruence, sharp prime-power dichotomy, Lucas nonvanishing census",
+  "claim": "For l hash chains of radix w (digits in Fin w) let N l w S be the cardinality of the constant-sum layer of digit sum S. PrimePowerLayer.result proves, for every prime p: (0) upstream anchor: the layer count at radix HashSig.chainLength is exactly the cardinality of {x : Fin l -> HashSig.WinternitzDigit // HashSig.digitSum x = S} (HashSig, via EthLib.Cryptography.Proofs.HashSignatures), and at l = Sphincs.chainCount it is exactly the cardinality of {x : Sphincs.Encoding // HashSig.digitSum x = S}, the leanSPHINCS WOTS+C encoding layer (leanSPHINCS, via EthLib.Cryptography.Proofs.HashSignatures); (1) sharp dichotomy: the exact congruence N l w S = (-1)^S * choose (l*(w-1)) S in ZMod p holds for all l and S if and only if w = p^e for some e >= 1 (w >= 2), so odd prime-power radices w = 3, 5, 7, 9, 25, 27 satisfy the same closed congruence that the credited parity law gives only at p = 2, and every non-prime-power radix already fails at l = 1; (2) Lucas nonvanishing criterion: p does not divide N l (p^e) S iff every base-p digit of S is at most the corresponding digit of l*(p^e-1); (3) exact census: for every a, the number of layers S < p^a whose count is not divisible by p is exactly the digit product prod_{i<a} ((l*(p^e-1))/p^i mod p + 1). Example: l = 64 chains at radix 9 (p = 3), of the 513 layers exactly 81 have count not divisible by 3.",
+  "novelty": "Credited wotsc-layer-parity-lucas-submask is the p = 2, power-of-two-radix parity law (odd iff submask, 2^popcount census); its limitations state no general-c parity claim. This submission is the general-prime theory: the exact congruence value in ZMod p at every prime-power radix including odd radices 3, 5, 7, 9, 25, 27 where no parity world exists, the if-and-only-if characterization of the radices admitting the congruence (prime-power is necessary, with failure already at one chain, via Lucas at k = p^(factorization)), the digitwise Lucas nonvanishing criterion, and the exact digit-product census of nonvanishing layers. The sharpness direction and the odd-prime structure are not a reparameterization of the parity law: at odd p the sign (-1)^S and the digit product replace submask/popcount, and necessity has no p = 2 analogue in the credited work.",
+  "prior_art": [
+    {
+      "reference": "Credited wotsc-layer-parity-lucas-submask: layer odd iff submask of c*v, 2^popcount odd layers",
+      "relationship": "p = 2, radix a power of two, parity only. This submission: every prime p, exact ZMod p congruence value, iff prime-power characterization, Lucas digit criterion and digit-product census, covering odd prime-power radices."
+    },
+    {
+      "reference": "Credited wots-c-weighted-digit-sum-residue-law and constant-sum-count-and-sharp-completion",
+      "relationship": "Residue grouping of digit sums and exact layer cardinality closed forms. This submission determines layer cardinalities modulo a prime and exactly which radices admit the binomial congruence, a different invariant."
+    },
+    {
+      "reference": "EthLib.Cryptography.Proofs.HashSignatures: leanSPHINCS/HashSig definitions Sphincs.chainCount, Sphincs.Encoding, HashSig.chainLength, HashSig.WinternitzDigit, HashSig.digitSum",
+      "relationship": "Upstream definitions anchored in the root statement: the constant-sum layer at the deployed chain length is identified with the digitSum fibre of WinternitzDigit words, and at the leanSPHINCS chain count with the digitSum fibre of Sphincs.Encoding. No layer-count congruence is imported from upstream; the mod-p theory is proved here."
+    }
+  ],
+  "research_direction": "Hash-based one-time signatures: constant-sum WOTS+C layer structure at prime-power radices, grinding target-layer arithmetic.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Gap-check 2026-12-14 against latest upstream research submissions (661 files) and open research-base PR titles (435): prime-power/mod-p/lucas hits are the credited p=2 parity law and an unrelated threshold-reconstruction Lucas usage; no odd-prime layer congruence, sharpness dichotomy or digit-product census. Claim-time re-check required."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/prime-power-radix-layer-mod-p-dichotomy.json",
+    "reproduce": "Run pnp check on this submission for static diagnostics; hosted Lean verification runs after the signed claim. Source compiles locally under Lean 4.36.0 with Mathlib.Tactic, Mathlib.Data.Nat.Choose.Lucas, Mathlib.Data.Nat.Prime.Factorial and EthLib.Cryptography.Proofs.HashSignatures, axioms exactly propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x94AF8e8a5c54168174C47e7b8e8F07065E675352",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formulated the prime-power radix layer model over Fin/Finset digit vectors; proved the exact ZMod p congruence, the sharp prime-power dichotomy, the Lucas nonvanishing criterion and the digit-product census."
+  },
+  "limitations": "Combinatorial layer-count arithmetic only: no one-wayness, collision, quantum, byte/gas or deployed-parameter claim, and no claim that odd prime-power radices are deployed. The congruence determines layer counts modulo p, not exact counts (inclusion-exclusion territory). The census counts nonvanishing layers below p^a for every a; taking a with l*(p^e-1) < p^a counts all nonvanishing layers."
+}

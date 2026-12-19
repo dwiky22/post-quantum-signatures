@@ -1,0 +1,76 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Verifier-optimal radix-16 WOTS+C endpoint at minimal chains 34/50/66: exactly 211/326/442 verifier steps",
+  "claim": "M v T is the number of radix-16 constant-sum WOTS+C words on v chains with digit sum T; verifier steps for sum T are 15v-T, signer steps T. Kernel-checked exact capacity cliffs at the minimal chain counts of credited pr-1072: M 34 299 >= 2^128 and every T>299 has M 34 T < 2^128; M 50 424 >= 2^192 and every T>424 has M 50 T < 2^192; M 66 548 >= 2^256 and every T>548 has M 66 T < 2^256. Hence, subject to capacity at least 2^128/2^192/2^256, the least possible verifier steps at v=34/50/66 are exactly 211/326/442, attained at signer steps 299/424/548, with expected grinding 16^v/M in (128,256) at each level (about 255.0/251.5/254.6). Minimality of 34/50/66 is pr-1072, used in the proof body. The 442 endpoint equals credited pr-7's 442-step threshold; all three endpoints are less than half SLH-DSA WOTS+ worst-case verifier work 510/750/990.",
+  "novelty": "This is a new frontier dimension, not a parameter rerun of pr-1072: pr-1072 minimized signature size (chains) at the central sums, where verifier steps are 255/375/495. This result minimizes verifier work at that already-minimal size, locating the exact capacity cliff where shifting the constant sum up trades signer steps and grinding (still <256 expected attempts) for 44/49/53 fewer verifier steps. No credited brick or open PR states 211/326/442 or minimal verifier work at minimal chain count (checked 411 open research PRs and credited bricks on 2026-12-13). Credited pr-7 gives a 442-step threshold for a 66-chain encoding but not that the constant-sum layer attains it at minimal size, nor the 128/192 endpoints or grinding bounds. Open #1125 is a deployed 144-bit Pareto point (v=36, T=340), #226 balanced chain lengths under a 442 cap, #18 average verifier steps over all digests; none is the exact work-optimal endpoint at minimal chains.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1072",
+      "relationship": "Own credited exact minimal radix-16 chain counts 34/50/66 at central sums (verifier 255/375/495). Declared dependency, minimality iff used in proof body. It does not optimize verifier work or locate the capacity cliff."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/7",
+      "relationship": "Credited 66-chain radix-16 encoding of 2^256 digests with 442-step verification threshold. This result shows the constant-sum layer attains exactly 442 at minimal chains, plus 211/326 at 128/192 bits and grinding <256."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1125",
+      "relationship": "Open leanSPHINCS-144 deployed T=340 capacity/verifier/grinding Pareto frontier. Different point: 144-bit deployed v=36, not minimal-chain endpoints at 128/192/256."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/226",
+      "relationship": "Open balanced chain lengths maximize verifier-cost layers; 66 chains need length 990 at the 442-step cap. Chain-length allocation, not constant-sum layer capacity cliff or exact endpoint."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/18",
+      "relationship": "Open machine-check that 2^256 digests average fewer than 442 verifier steps. Average over digests, not exact least verifier steps subject to layer capacity at minimal chains."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1041",
+      "relationship": "Open WOTS+ digit-length frontier for SLH-DSA radix choice, including worst verifier work. Scheme digit constraints, not constant-sum WOTS+C endpoint."
+    },
+    {
+      "reference": "https://doi.org/10.6028/NIST.FIPS.205",
+      "relationship": "FIPS 205 SLH-DSA WOTS+ radix-16 lengths 35/51/67; worst-case verifier work 510/750/990 used only as comparison baseline."
+    }
+  ],
+  "research_direction": "WOTS+C constant-sum encoding: exact verifier-work optimum at minimal signature size, with signer/grinding tradeoffs.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.205",
+        "title": "Stateless Hash-Based Digital Signature Standard (FIPS 205)",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "SLH-DSA WOTS+ structure and radix-16 chain lengths 35/51/67 used as comparison baseline.",
+        "priority_evidence": "FIPS 205 published SLH-DSA WOTS+ radix-16 lengths 35/51/67 before this submission; used only as comparison baseline."
+      }
+    ],
+    "discovery_basis": "Searched credited bricks and all 411 open research PR titles on 2026-12-13 for 211/326/442, verifier-optimal, minimal verifier, Pareto and work-band claims; nearest neighbours pr-1072/pr-7 (credited), #1125/#226/#18/#1041 (open) disclosed. Endpoint sums and grinding independently recomputed by exact DP convolution in Python before formalization; capacity cliff log2 M exceeds bits by only 0.006/0.026/0.008."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/wotsc-verifier-optimal-endpoint.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/wotsc-verifier-optimal-endpoint.json --lean."
+  },
+  "dependencies": [
+    {
+      "id": "pr-1072-8878424a0b88-b5bfd8f68278",
+      "use": "Exact minimal chain counts 34/50/66 at 128/192/256 bits: the verifier-work endpoint is minimized at this already-minimal signature size, and its minimality iff is used in the proof body.",
+      "importance": "Supplies minimality of the chain counts at which verifier work is optimized; without it the endpoint would not be at minimal signature size."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xb8942Cf07e39e24279C1ff800CF0cA8B09C7D44A",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Agent formalized the capacity-cliff endpoint, tail impossibility past the endpoint sum, verifier-optimality and grinding bounds in Lean 4.36, building on credited pr-1072 minimality; counts independently recomputed by exact DP.",
+    "agent": {
+      "model": "claude",
+      "harness": "muse"
+    }
+  },
+  "limitations": "Combinatorial capacity of the constant-sum layer only: no hash-function, QROM, hypertree, or full SLH-DSA signature claim. Verifier/signer steps are hash-chain steps for a word of digit sum T (15v-T and T); grinding is the uniform-digit expected-trials ratio 16^v/M, cross-multiplied in Nat. Endpoint optimality is at the minimal chain counts 34/50/66; larger chain counts can reduce verifier work further at larger signature size and much higher grinding, which is a different Pareto point not claimed here."
+}

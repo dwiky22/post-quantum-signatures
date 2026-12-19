@@ -1,0 +1,85 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact minimal total chain length at minimal WOTS+C chain counts: S_min = 489/733/975 with heterogeneous caps",
+  "claim": "Mc es T counts constant-sum WOTS+C words with heterogeneous per-chain caps es (digit i at most es_i) and digit sum T; S = es.sum is total chain length = signer steps + verifier steps = key-generation hashes. At the minimal chain counts 34/50/66 of credited pr-1072, the exact minimal total chain lengths for capacity 2^128/2^192/2^256 are S_min = 489/733/975: every caps list of length 34/50/66 with each cap at most 15 and total at most 488/732/974 has Mc es T < 2^128/2^192/2^256 for every T (the 50-chain bound is razor-thin, balanced maximum 2^191.9995), while balanced caps 15^13 14^21, 15^33 14^17, 15^51 14^15 attain capacity at signer/verifier steps 244/245, 366/367, 487/488 with expected grinding 16^v/Mc in (128,256). This saves 21/17/15 total hashes versus uniform caps (S = 510/750/990). Minimality of 34/50/66 is pr-1072, used in the proof body; the caps-smoothing step is credited pr-830 exposure majorization, used in the proof body.",
+  "novelty": "New objective at the already-minimal signature size, honestly a third slice of the same constant-sum DP after pr-1072 (minimized chain count/bytes, uniform S=510/750/990) and pr-1151 (minimized verifier steps 211/326/442 at uniform caps, at signer cost 299/424/548). This result instead minimizes total chain length S = signer+verifier = key-generation work over heterogeneous caps, a different geometry: balanced 14/15 caps, near-equal signer/verifier split, grinding still <256. No credited brick or open PR states 489/733/975 or minimal total length at minimal chains (checked 344 open research PRs and credited bricks on 2026-12-13). Credited pr-830 gives the one-step exchange law but no S_min values; pr-1012/pr-627/pr-459 give portfolio/Sperner optimality for other objectives (verification cap, exponent profiles, antichains), not exact minimal total length. Open #226 is balanced lengths under a 442 verifier cap (67 chains total 953, 66 chains 990), not S_min at minimal chains; #1216 is separable convex cost minimizer profile, not capacity-constrained total length.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1072",
+      "relationship": "Own credited exact minimal radix-16 chain counts 34/50/66. Declared dependency, minimality used in proof body. Uniform caps S=510/750/990; does not optimize total length over heterogeneous caps."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1151",
+      "relationship": "Own merged verifier-optimal endpoint 211/326/442 at uniform caps. Different objective: verifier work alone, signer 299/424/548, total length unchanged 510/750/990. This result minimizes signer+verifier total via heterogeneous caps."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/830",
+      "relationship": "Credited exposure majorization exchange law. Declared dependency, smoothing step used in proof body. Gives one-step concentration inequality, not S_min values or balanced-terminal impossibility."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1012",
+      "relationship": "Credited OptimalOTS chain portfolios under verification cap and total budget. Portfolio/antichain optimality, not exact minimal total length at minimal chain counts for 128/192/256-bit capacity."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/627",
+      "relationship": "Credited optimal bit-sliced opening profiles over exponent profiles (caps 2^e-1). Does not cover arbitrary heterogeneous caps 14/15 or S_min."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/226",
+      "relationship": "Open balanced chain lengths maximize verifier-cost layers; 67 chains need total 953 and 66 need 990 at 442-step cap. Verifier-cap allocation, not minimal total length subject to capacity at minimal chains."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1216",
+      "relationship": "Open exact separable strictly-convex cost minimum of constant-sum layers, balanced words unique minimizer. Cost-profile result, not capacity-constrained S_min."
+    },
+    {
+      "reference": "https://doi.org/10.6028/NIST.FIPS.205",
+      "relationship": "FIPS 205 SLH-DSA WOTS+ radix-16 lengths 35/51/67 used only as comparison baseline."
+    }
+  ],
+  "research_direction": "WOTS+C constant-sum encoding: exact total-work (signer+verifier / key-generation) optimum at minimal signature size via heterogeneous chain caps.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.205",
+        "title": "Stateless Hash-Based Digital Signature Standard (FIPS 205)",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "SLH-DSA WOTS+ structure and radix-16 chain lengths 35/51/67 used as comparison baseline.",
+        "priority_evidence": "FIPS 205 published SLH-DSA WOTS+ radix-16 lengths 35/51/67 before this submission; used only as comparison baseline."
+      }
+    ],
+    "discovery_basis": "Searched credited bricks (generated 2026-12-13T13:51Z) and all 344 open research PR titles on 2026-12-13 for 489/733/975, heterogeneous caps, total chain length, balanced and S_min claims; nearest neighbours pr-1072/pr-1151/pr-830/pr-1012/pr-627 (credited), #226/#1216 (open) disclosed. S_min values, balanced profiles and grinding independently recomputed by exact DP convolution in Python before formalization; balanced maxima at S_min-1 are 2^127.930/2^191.9995/2^255.976 and at S_min 2^128.020/2^192.091/2^256.067."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/wotsc-min-total-chain-length.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/wotsc-min-total-chain-length.json --lean."
+  },
+  "dependencies": [
+    {
+      "id": "pr-1072-8878424a0b88-b5bfd8f68278",
+      "use": "Exact minimal chain counts 34/50/66; total length minimized at this minimal chain count, minimality used in proof body.",
+      "importance": "Supplies minimality of v at which S is minimized."
+    },
+    {
+      "id": "pr-830-656b0705e291-08dbd42b6c89",
+      "use": "Exposure majorization exchange law: concentrating capacity never increases layer count; smoothing caps toward balanced never decreases it, used in proof body.",
+      "importance": "Supplies exchange step reducing arbitrary caps to balanced caps."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xb8942Cf07e39e24279C1ff800CF0cA8B09C7D44A",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Agent formalized heterogeneous-cap layer counts, balanced-terminal smoothing via credited pr-830 exchange, packed base-2^272 kernel computation of balanced rows, exact S_min impossibility/witnesses and grinding bounds in Lean 4.36, building on credited pr-1072 minimality; counts independently recomputed by exact DP.",
+    "agent": {
+      "model": "claude",
+      "harness": "muse"
+    }
+  },
+  "limitations": "Combinatorial capacity of the heterogeneous constant-sum layer only: no hash-function, QROM, hypertree, or full SLH-DSA claim. Caps are per-chain digit maxima at most 15; signer steps T, verifier steps S-T for a word of digit sum T. Grinding is the uniform-digit expected-trials ratio 16^v/Mc in (128,256), cross-multiplied in Nat (not the capped-digit-space ratio). Optimality is at minimal chain counts 34/50/66; more chains can reduce total length further at larger signature size, a different Pareto point not claimed. This is a follow-on objective after pr-1072/pr-1151 on the same DP; the new content is the exact S_min values, balanced geometry, and razor-thin 50-chain impossibility."
+}

@@ -1,0 +1,61 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Hash-predicate grinding keeps SUF-CMA in leanVM's random-permutation game: retrying a signer until a Keccak-256 predicate holds costs no bits (formal)",
+  "claim": "Grind.result (Lean 4.36.0, Policy v7, imports Statement.SufCma, Statement.Keccak and VCVio's RandomPermutation.Conditioning of leanVM@b813e679 plus Mathlib.Tactic.IntervalCases, no dependencies). grindScheme B dig pred R is the grinding transform of any scheme B of the pinned SUF-CMA game with responses Option Sig and forgeries (message, signature): to sign m it runs B's signer up to R times and returns the first signature s for which pred m s (keccak256 (dig m s)) holds (or none); the verifier re-checks the predicate before B's verifier. Discarded attempts are never shown; a forgery wins when the signer did not return it. Theorem: if B's winning condition is the standard one, every predicate input fits L Keccak blocks, and B is StronglyUnforgeable for N R signatures with slack and bits, then grindScheme B dig pred R is StronglyUnforgeable for N signatures with slack + N R L and the same bits. Proof: a stateless reduction forwards permutation queries and grinds against B's signing oracle itself (at most N R requests and N R L extra permutation calls). Per fixed permutation (lazy permutation = average over fixed permutations), the two games run B's signer on the same coins; a joint simulation keeps both logs, and every attempt in B's log that the grinding log lacks is rejected by the predicate, which is a deterministic function of the permutation. A grinding forgery passes the predicate, so it is not such an attempt, and a grinding win is a win of B's game against the reduction. Check: the bundle compiles against leanVM b813e679 in about 7 s with no warnings; #print axioms lists propext, Classical.choice, Quot.sound; every declaration lives in Grind.",
+  "novelty": "Checked 2026-12-13 against all post-quantum-signatures PR titles (open, merged, closed) for grinding, retry, rejection sampling and predicate. Grinding PRs so far are numeric laws: retry-cap allocation (#946), pooling and schedules (#933, #912), target sums and byte floors (#907, #875, #1034), and an EthLib retry defect (#617). None is an unforgeability transform. This is the generic SUF-CMA theorem for predicate grinding (WOTS+C/FORS+C-style retry until a hash condition holds) for every scheme of the pinned game, with the exact price: no bits, slack N R L.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/SufCma.lean",
+      "relationship": "The pinned SUF-CMA game, Scheme and StronglyUnforgeable, used unchanged for B and the grinding scheme."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/Keccak.lean",
+      "relationship": "keccak256With over the game's permutation oracle, used for the predicate."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/946",
+      "relationship": "Credited retry-cap allocation law for grinding: a resource law, not a security transform."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/912",
+      "relationship": "Credited first-accept FORS+C grinding schedules: scheduling, not unforgeability."
+    },
+    {
+      "reference": "A. Hülsing, M. Kudinov et al., SPHINCS+C / WOTS+C (counter grinding)",
+      "relationship": "Grinding until a hash predicate holds; its generic SUF-CMA safety is formalized here."
+    }
+  ],
+  "research_direction": "Generic transforms of the pinned SUF-CMA game: predicate grinding of any signer.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/SufCma.lean",
+        "title": "leanVM SUF-CMA game in the random-permutation model (leanVM b813e679)",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Defines the game both schemes are judged in.",
+        "priority_evidence": "Pinned upstream commit b813e6792f81be77b6b6bef8baae539a0426fe48 (Policy v7 LeanVM library)."
+      }
+    ],
+    "discovery_basis": "WOTS+C and FORS+C grind signatures until a hash predicate holds; the generic SUF-CMA consequence had no formal statement in the pinned game. PR titles checked on 2026-12-13."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/hash-predicate-grinding-suf-cma.json",
+    "reproduce": "pnp check research/submissions/hash-predicate-grinding-suf-cma.json for format; then pnp preflight PR --wait (Policy v7; theorem Grind.result). Locally the source compiles against leanVM b813e679 in about 7 s; #print axioms lists propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x9E1c7928e6f1714F29297f1daBEB1D48C46ed510",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "claude-code"
+    },
+    "contributions": "Claude Code (AI agent run by the account owner; coordinated sessions) chose the statement and wrote the Lean bundle and record."
+  },
+  "limitations": "B's security is needed for N R signatures (every attempt is a signing request of the reduction). B's winning condition must be the standard SignerReturnedForgery one. The predicate is checked by one Keccak-256 hash of dig m s; the bundle reuses general lazy-permutation and cost lemmas written for the Merkle-signature result (#1030), inlined, with no dependency."
+}

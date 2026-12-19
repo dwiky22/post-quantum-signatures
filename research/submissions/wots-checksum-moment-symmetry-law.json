@@ -1,0 +1,58 @@
+{
+  "attribution": {
+    "contributions": "Wrote the Lean formalization of the exact WOTS+ checksum distribution law (support, extremal characterisations, complement symmetry, first two moments) for arbitrary chain count and radix, by digitwise complementation and induction on chains with exact digit sums.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x33455e66A9072A680c89c99fd6B466dCA124120e"
+  },
+  "claim": "WotsChecksumLaw.wots_checksum_law. For WOTS+ at radix w=u+1 with len message chains, checksum C(d)=sum_i (u-d_i) over digit vectors d: Fin len -> Fin (u+1) (also exactly the verifier hash steps on the message chains). For every len and u: (1) C(d) <= len*u, with C(d)=0 iff every digit is u and C(d)=len*u iff every digit is 0; (2) exact symmetry #{d: C(d)=c} = #{d: C(d)=len*u-c} for c <= len*u; (3) exact first moment 2*sum_d C(d) = len*u*(u+1)^len (mean len*u/2); (4) exact second moment 12*sum_d C(d)^2 = (u+1)^len*(len*u*(u+2)+3*len^2*u^2) (variance len*(w^2-1)/12). No asymptotics, all radices including w=16.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/wots-checksum-moment-symmetry-law.json",
+    "kind": "formal",
+    "reproduce": "Run pnp check research/submissions/wots-checksum-moment-symmetry-law.json --lean under Policy v7. Select WotsChecksumLaw.wots_checksum_law; its conjuncts are the support bound with extremal characterisations, the complement-symmetry fiber equality, and the exact first and second checksum moments over all digit vectors."
+  },
+  "kind": "lemma",
+  "limitations": "Uniform independent message digits over the full digit cube; checksum-chain digit work is not included (C counts the checksum value itself, equivalently message-chain verifier steps). Real message digests are modelled as uniform digit vectors; grinding/counter selection biasing the digit distribution is not modelled.",
+  "novelty": "Nearest neighbours give worst-case verifier work and incomparability of checksum encodings (PR 185), the antichain/checksum-length frontier (PR 1263), signing-work digit-sum buckets at w=16 (PR 1256), and moments on the constant-sum WOTS+C layer (PR 1122, PR 1148). No credited or open result gives the exact distribution law of the plain WOTS+ checksum over all digit vectors: exact complement symmetry of every fiber, extremal characterisations, and closed first and second moments for arbitrary len and radix. This prices average message-chain verifier work and its exact spread, and pairs every checksum value with its mirror, rather than only bounding the worst case.",
+  "prior_art": [
+    {
+      "reference": "WOTS+ checksum encodings incomparable, exact worst-case verifier work 510/750/990 at SLH-DSA radix-16 lengths (open on this track, PR 185)",
+      "relationship": "Worst case and incomparability at deployed lengths; the present result is the exact distribution symmetry and first two moments for arbitrary len and radix."
+    },
+    {
+      "reference": "WOTS+ checksum encoding antichain iff len1*(w-1) < w^len2: exact checksum-length frontier (open on this track, PR 1263)",
+      "relationship": "How many checksum chains are needed for the antichain property; not the checksum value distribution or its moments."
+    },
+    {
+      "reference": "WOTS+ signing work at w=16 leaks the digit-sum bucket (open on this track, PR 1256)",
+      "relationship": "Bucket structure of total signing work at w=16; the present result is the exact mean/variance/symmetry of the checksum itself for all parameters."
+    },
+    {
+      "reference": "Exact total sum of squared digits over every constant-sum WOTS+C layer (open on this track, PR 1122) and WOTS+C digit-count moment law (open on this track, PR 1148)",
+      "relationship": "Moments conditioned on the constant-sum WOTS+C layer; the present result is unconditional over the full plain WOTS+ digit cube."
+    },
+    {
+      "reference": "LM-OTS checksum encoding exact, minimal, antichain (open on this track, PR 1068)",
+      "relationship": "Encoding minimality for LM-OTS; no checksum distribution moments."
+    }
+  ],
+  "problem": "post-quantum-signatures",
+  "provenance": {
+    "discovery_basis": "Searched GitHub issues/PRs on MuncleUscles/post-quantum-signatures for WOTS checksum, Winternitz checksum digit sum, checksum mean/variance/symmetry/distribution, checksum moments, and inspected the local open-PR snapshot (320 PRs) for checksum/moment/digit titles. Nearest neighbours: PR 185, PR 1263, PR 1256, PR 1122, PR 1148, PR 1068. No exact checksum symmetry/moment law over all digit vectors was found. Search is not exhaustive.",
+    "mode": "integration",
+    "sources": [
+      {
+        "authors": [
+          "Wikipedia contributors"
+        ],
+        "priority_evidence": "Classical background; no priority claimed for WOTS+.",
+        "reference": "https://en.wikipedia.org/wiki/Hash-based_cryptography",
+        "relationship": "Background on hash-based signatures and Winternitz one-time signatures; the checksum law is proved here from first principles.",
+        "title": "Hash-based cryptography"
+      }
+    ]
+  },
+  "research_direction": "WOTS+ checksum distribution: exact symmetry, support, and first two moments",
+  "schema_version": 3,
+  "title": "Exact WOTS+ checksum law for arbitrary len and radix: complement symmetry, extremal support, mean len*u/2 and variance len*(w^2-1)/12 (formal)"
+}

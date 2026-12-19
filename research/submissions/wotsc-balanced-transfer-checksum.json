@@ -1,0 +1,55 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Sharp cyclic checksum size for every balanced two-digit change in leanSPHINCS WOTS+C",
+  "claim": "For the pinned WOTS+C layer of 64 digits in 0..3 summing to 128, protect the decoded vector with an independently retained additive check modulo m. For index weights, modulus 64 misses exactly magnitude-two transfers between indices 32 apart. Modulus 65 detects every nonzero sum-preserving change on two coordinates. No positive modulus below 65 works even with arbitrary natural weights. For the lower bound separates weakens protection by allowing a favorable common offset per pair and legal background. Even this requires 65. For the upper bound the offset is universal and absorbs all unchanged terms and the two baseline digits. A possible implementation compares a trusted check computed on decode with one recomputed before chain use.",
+  "novelty": "The unit-transfer optimum of 64 breaks for whole-digit errors. We classify all 32 blind unordered pairs and show that reweighting cannot repair the six-bit cyclic check. Legal backgrounds force 64 distinct residues for unit transfers and 64 distinct residues modulo 32 for double transfers if m=64. The next modulus works simultaneously for all three magnitudes. This distinguishes a change in required storage width from merely changing coefficients.",
+  "research_direction": "WOTS+C constant-sum encoding integrity and optimal redundant check width for the pinned leanSPHINCS digit layer.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e679/crates/lean_sphincs/src/wots.rs",
+      "relationship": "The pinned codeword function admits 64 radix-four digits summing to 128. A balanced two-position change preserves that test."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/848",
+      "relationship": "The unit-transfer label result motivates the index checksum. Its adjacency excludes moving two or three units at once. No proof imported."
+    }
+  ],
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e679/crates/lean_sphincs/src/wots.rs",
+        "title": "Pinned leanSPHINCS WOTS implementation",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The pinned codeword function admits 64 radix-four digits summing to 128. A balanced two-position change preserves that test.",
+        "priority_evidence": "Public Rust implementation or GitHub pull request available before this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/848",
+        "title": "Exact label number of the constant-sum WOTS+C one-swap graph is v",
+        "authors": [
+          "PR 848 contributors"
+        ],
+        "relationship": "The unit-transfer label result motivates the index checksum. Its adjacency excludes moving two or three units at once. No proof imported.",
+        "priority_evidence": "Public Rust implementation or GitHub pull request available before this submission."
+      }
+    ],
+    "discovery_basis": "Compared pinned codeword and public research records and PRs using one-swap, label number, syndrome and fault detection searches. No exhaustive priority claim."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/wotsc-balanced-transfer-checksum.json",
+    "reproduce": "Run pnp check with --lean. Balanced.result proves the exact blind pairs for 64, detection for 65 and the arbitrary-weight impossibility below 65 using two realizable sum-128 backgrounds."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xb8d8a2D3c37E6c30146bDcFa58E1a72D28A1bc77",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Codex compared the existing one-swap result with the pinned encoding, derived the cyclic lower bound, wrote the Lean proof and enumerated every coordinate pair and magnitude independently."
+  },
+  "limitations": "Only single cyclic additive checks with a trusted independent reference and two altered positions. No lower bound for nonlinear codes, no protection against coordinated modification of the tag, no change to wire format or cryptographic security claim."
+}

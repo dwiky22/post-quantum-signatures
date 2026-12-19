@@ -1,0 +1,71 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact XMSS subtree revocation cover law: any compromised leaf interval is revoked by at most 2H-2 subtree roots, optimally, with no false positives",
+  "claim": "Rev.result proves, in core Lean 4.36.0 with imports [], the exact revocation-list law for a height-H XMSS tree whose leaves 0..2^H-1 are one-time signing keys. Suppose a contiguous interval [a,b) of leaves is compromised (for example the range signed by a lost device, a rolled-back backup, or a delegated subtree) and must be revoked by publishing subtree roots: a verifier rejects a signature whose leaf index lies under any listed subtree root and accepts leaves outside all of them. The canonical revocation list revCover H a b is built by recursion on the tree halves; each entry (s,z) is an aligned dyadic subtree root covering exactly leaves [s,s+z) with z a power of two, s divisible by z, and level at most H. The theorem has five parts. (1) Exactness: the entries form a contiguous partition of [a,b), so a leaf p lies under some listed root if and only if a<=p<b: every compromised leaf is revoked and no uncompromised leaf is falsely revoked. (2) Optimality: no exact revocation list of aligned dyadic subtree roots partitioning [a,b) has fewer entries; the key step is that no aligned block of such a partition crosses the tree midpoint unless it is the whole tree, so any exact list splits at the midpoint and induction applies on both halves. (3) Worst case: for H>=2 every interval, however long, is revoked by at most 2H-2 subtree roots, and this is sharp, attained at [1,2^H-1) with Auxiliary lemmas in the source give exact popcount sizes pc(b) and pc(2^H-a) for prefix and suffix intervals. Instances: height-32 leanXMSS at most 62 roots for any compromised range; height-10 layer at most 18.",
+  "novelty": "Checked 2026-12-13 against all 1057 post-quantum-signatures PR titles and the 993-path research-branch tree: zero hits for revocation, revoke, blocklist, or denylist, and no revocation slug in the tree. The same check across the other four tracks (503 pq-theory, 804 keccak-proving, 1083 verified-ethereum, 1229 pq-evm-blueprints PR titles) found only pq-theory pr-311 on salted preimage recording under one salt revocation, a compressed-oracle recording statement with no revocation list, subtree cover, or verifier rejection law. The closest prior art in this track is different in object. Credited pr-950 (our forward-secure dyadic future cover, pc(2^H-t) node seeds) partitions the future suffix [t,2^H) into stored derivation seeds under a compromise-exposure constraint; it states no revocation semantics, covers no arbitrary interval [a,b), and has no 2H-2 worst case or false-positive characterization. Open pr-609 classifies dyadic subtrees by ancestry and interval containment but gives no cover optimum or list-size law. Credited pr-1000 (dyadic accumulator frontier for epoch roots) counts accumulator peaks, not revoked leaves. Open pr-1031 partitions leaves among parallel signers for authentication-path update cost. None of these states that an arbitrary compromised interval has an exact, optimal subtree-root revocation list of size at most 2H-2 with popcount prefix/suffix costs.",
+  "prior_art": [
+    {
+      "reference": "post-quantum-signatures credited PR #950: Exact forward-secure hash-based signer state law: dyadic future cover has popcount(2^H-t) node seeds and is optimal",
+      "relationship": "Stored derivation-tree node seeds partitioning the future suffix [t,2^H) so compromise exposes no past period. This result publishes subtree roots partitioning an arbitrary compromised interval [a,b) so a verifier rejects exactly those leaves; it proves the sharp 2H-2 worst-case list size and exactness (no false positives or negatives), which pr-950 does not state."
+    },
+    {
+      "reference": "post-quantum-signatures open PR #609: Exact dyadic subtree classification for XMSS/FORS Merkle trees: ancestry iff interval containment, disjoint-or-nested, sibling sizes sum to 2^H-1",
+      "relationship": "Structural classification of dyadic subtrees. No revocation list, cover optimality, worst-case size, or verifier rejection characterization."
+    },
+    {
+      "reference": "post-quantum-signatures credited PR #1000: Exact dyadic accumulator frontier for PQ epoch roots: popcount floor, [pc n, n] interval, exact batch merges",
+      "relationship": "Merkle mountain-range accumulator peaks for epoch roots. Here the dyadic blocks are revoked subtrees of one XMSS tree covering a compromised leaf interval exactly and optimally; different object and cost."
+    },
+    {
+      "reference": "post-quantum-signatures open PR #1031: Exact total XMSS authentication-path update cost for P parallel signers: sum max(0,2^(h-t)-P), dyadic partition optimal, 2^s minimax balance",
+      "relationship": "Leaf partition among parallel signers minimizing authentication-path update work. No compromised interval, revocation semantics, or exactness characterization."
+    }
+  ],
+  "research_direction": "Exact optimal subtree-root revocation cover for compromised XMSS leaf intervals with sharp 2H-2 worst case",
+  "provenance": {
+    "mode": "discovery",
+    "discovery_basis": "Brute force in Python for every height H<=8 and every interval [a,b) verified: the recursive half-splitting cover equals the greedy largest-aligned-block cover, partitions [a,b) into aligned dyadic blocks, matches the dynamic-programming minimum dyadic partition size, has prefix size pc(b) and suffix size pc(2^H-a), and has maximum size 2H-2 attained at [1,2^H-1). Formalized in core Lean by induction on tree height, with a no-crossing lemma (an aligned block crossing the midpoint must be the whole tree) driving optimality.",
+    "sources": [
+      {
+        "reference": "https://www.rfc-editor.org/rfc/rfc8391",
+        "title": "RFC 8391: XMSS: eXtended Merkle Signature Scheme",
+        "authors": [
+          "Andreas Huelsing",
+          "Denis Butin",
+          "Stefan-Lukas Gazdag",
+          "Joost Rijneveld",
+          "Aziz Mohaisen"
+        ],
+        "relationship": "Defines XMSS/XMSS^MT stateful hash-based signing over a Merkle tree of one-time keys, the height-H tree whose leaf intervals are revoked here, instantiated at H=32 and H=10.",
+        "priority_evidence": "RFC 8391 specifies tree heights and stateful signing but no subtree-root revocation list, cover optimum, or 2H-2 worst-case size."
+      },
+      {
+        "reference": "https://ethresear.ch/t/sphincs-minus-efficient-stateless-post-quantum-signature-verification-on-the-evm/25165",
+        "title": "SPHINCS-: Efficient Stateless Post-Quantum Signature Verification on the EVM",
+        "authors": [
+          "Nicolas Consigny"
+        ],
+        "relationship": "Defines the leanXMSS/SPHINCS- hypertree shapes whose heights are instantiated in the claim.",
+        "priority_evidence": "The study gives parameter shapes and verifier costs; no revocation cover law appears there."
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/xmss-subtree-revocation-cover-law.json",
+    "reproduce": "pnp check research/submissions/xmss-subtree-revocation-cover-law.json --lean under Policy v7; locally the artifact source compiles with Lean 4.36.0 --trust=0 -DwarningAsError=true taskset -c 0 in about 7s, zero sorry, axioms exactly propext/Classical.choice/Quot.sound, imports []. Python brute force for H<=8, every interval, plus DP minimum dyadic partition, confirms exactness, optimality, prefix/suffix popcount sizes, and the sharp 2H-2 maximum at [1,2^H-1)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7fC7Ff50Eed40d1Ad72Bd8CEC573cdF77281c371",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: exact optimal XMSS subtree revocation cover law with sharp 2H-2 worst case and popcount prefix/suffix costs, Python brute-force and DP discovery, core-Lean formalization, and duplicate check against all track PRs and the research tree."
+  },
+  "limitations": "Abstract tree model only: a listed subtree root is assumed to make the verifier reject exactly the leaves under it; no hash-function security reduction, authentication-path checking, gas, or byte-size claim is made, and how the revocation list itself is authenticated and distributed is out of scope. The compromised set is a single contiguous leaf interval; arbitrary scattered compromised sets can need more entries (one per isolated leaf in the worst case) and are not claimed. Optimality is over exact lists of aligned dyadic subtree roots with no false positives; lists that also revoke some uncompromised leaves could be shorter and are not claimed. Revoking leaves does not recover signatures already made with them."
+}

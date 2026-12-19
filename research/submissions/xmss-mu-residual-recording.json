@@ -1,0 +1,36 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact compressed-oracle instability for pooled leanXMSS key, randomizer and accepted digest targets",
+  "claim": "For U key-derived parameter targets and s randomizer and s message digest targets, let V be the pinned base-4, 64-digit sum-133 layer and T the union of parameters, randomizers and accepted message digests. Record a hit on T or the repeated output of a value in V at distinct addresses. For a uniform digest oracle with at least q+1 addresses, instability at threshold q+1 is exactly (|T|+min(q,|V minus T|))/2^128. The numerator is at most U+2s+q. A clean database and a fresh address attain the exact count.",
+  "novelty": "The flip set charges overlaps once, and adaptive collisions consume only unused accepted outputs. Placing distinct residual outputs at separate addresses shows the saturation term cannot be lowered even for overlapping transcripts.",
+  "prior_art": [
+    {
+      "reference": "VCVio.Quantum.Oracle.Compressed.Instability",
+      "relationship": "Uses the uniform fresh-cell supremum, evaluating it for a joint target and repeated-digest event."
+    },
+    {
+      "reference": "Statement.LeanXmss and Statement.HashSignatures",
+      "relationship": "Supply the chain count, target sum and little-endian digest decoder."
+    }
+  ],
+  "research_direction": "III-A: Multi-user leanXMSS compressed-oracle recording",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Derived by partitioning fresh outputs into transcript and residual collision classes. Checked pinned declarations and local novelty summaries, not an exhaustive priority search."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/xmss-mu-residual-recording.json",
+    "reproduce": "Check Main.recording in the bundled Lean 4.36 source against the pinned imports using the policy v7 verifier."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xFb5f4cbA651E91BA0C856a12E2692fb1BD290Fa2",
+    "contributions": "Designed the event, proved its exact supremum and constructed a maximizing database in Lean.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Targets are fixed digest values pooled across users, not a simulation of key generation or signing. Adaptivity is over databases and fresh addresses. The witness concerns local instability, not reachable quantum states, forgery probability or Keccak security."
+}

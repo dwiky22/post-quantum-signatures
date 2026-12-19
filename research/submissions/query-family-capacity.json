@@ -1,0 +1,69 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact below-certainty capacity for randomized hash chains, arbitrary query families and a strict two-chain separation",
+  "claim": "SupportTags.result uses the exact RandCap.forgeProb of PR 996. For a nonempty query T of distinct messages, responses are independent. A forgery exists if a supported word for ANY outside message lies under their coordinatewise join. The verifier accepts the full support. We characterize the weak requirement that the probability of this event be strictly below one on each prescribed query.\nFor any family A of nonempty queries covering all M messages, this is possible on k chains of w positions iff there are labels p(T) in [w]^k such that p(S) <= p(T) implies S is a subset of T. Inclusion need not imply label order. The construction guarantees forgeProb(T) + (1/|A|)^|T| <= 1 simultaneously for every T in A.\nFor all queries of exactly r messages, 1 <= r <= M, feasibility is equivalent to binom(M,r) <= the size of layer floor(k(w-1)/2). The previously necessary bound is therefore sharp. For exactly two queries on 66 radix-16 chains, the proof realizes 793789278901572117765429666259733617420 messages, matching PR 996's impossibility above that integer. This fixed-size clause by itself makes no promise for smaller queries.\nFor every M and w >= 2^M, TWO chains suffice for one distribution family avoiding certainty on every subset simultaneously. Yet a deterministic r-cover-free family on k chains has at most k words if 1 <= k <= r. Thus already M=3, w=8, k=r=2 gives strict separation even when singletons are required. More generally the gap is unbounded as w grows.",
+  "novelty": "The join argument in PR 996 extracts an antichain, but does not give consistent signing distributions realizing that bound. We invert it. Give each message the uniform distribution on labels of incident queries. A signer sees only its own message. In the independent product experiment the event that all replies equal the particular query label has positive, explicitly bounded mass. An outside forgery there would place an incident label below the target, contradicting order reflection. Conversely select one safe response tuple per query. Its join supplies an order-reflecting label, including between different query sizes. Middle-layer labels give exact fixed-size capacity. Labeling all subsets on an anti-diagonal gives the unbounded separation. For comparison the deterministic obstruction takes one maximizer per chain. Together these resolve the open multi-use comparison in #996 using precisely its forgery event. The separation exploits the weak error threshold, not an improvement in computational security.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/996",
+      "relationship": "Defines exactly the distributions, independent draws and forgery event used here. Its upper bound is the necessity direction of the fixed-size result. Its limitations ask whether below-certainty randomized capacity can exceed deterministic cover-free capacity for r >= 2."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/931",
+      "relationship": "Zero-error randomization transfers to deterministic cover-free families. Our result separates that regime from merely avoiding certainty and leaves that theorem intact."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/23",
+      "relationship": "Ordered-chain join and CoverFree are used transitively through #996, as is the evaluated middle layer of the 66-chain cube."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1067",
+      "relationship": "Open adjacent work on comparable-pair counts and the two middle Boolean layers. Our criterion uses the full product order and per-query independent sampling in the #996 game."
+    }
+  ],
+  "research_direction": "Few-time hash-chain encodings: optimal message capacity with randomized signing under independent, nonadaptive query sets.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/996",
+        "relationship": "Defines exactly the distributions, independent draws and forgery event used here. Its upper bound is the necessity direction of the fixed-size result. Its limitations ask whether below-certainty randomized capacity can exceed deterministic cover-free capacity for r >= 2.",
+        "title": "Randomized hash-chain encodings with forgery probability below 1 gain no capacity; on 66 chains of 16, two of 2^256 digests forge with probability 1",
+        "authors": [
+          "pyggie"
+        ],
+        "priority_evidence": "Credited ledger record pr-996-77318819b282-9283577b2527."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/931",
+        "title": "Randomized few-time hash-chain encodings gain nothing: zero-error r-time capacity equals deterministic capacity exactly",
+        "authors": [
+          "chuanqili77"
+        ],
+        "relationship": "Zero-error randomization transfers to deterministic cover-free families. Our result separates that regime from merely avoiding certainty and leaves that theorem intact.",
+        "priority_evidence": "Credited record pr-931-2d09a1ac98de-7e9102a5ccfc."
+      }
+    ],
+    "discovery_basis": "Read the credited #996 limitations and proof, #931, #23 and the current signature ledger at research c1d714c. Scanned the first 100 open PR titles and compared #1067. Derived the incidence construction by asking how to realize a different safe witness for every query without giving the signer the query. No general literature priority claim."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/query-family-capacity.json",
+    "reproduce": "Verify SupportTags.result in Lean 4.36 under Policy 7 with the PR 996 closure. The distribution and mass certificate are in sufficient, and fixed proves the equivalence."
+  },
+  "dependencies": [
+    {
+      "id": "pr-996-77318819b282-9283577b2527",
+      "use": "RandCap.result.2.1 provides the sharp necessity direction for fixed-size queries. Use its exact IsDist, Wins and forgeProb, plus exists_safe and weight_sum in the family characterization.",
+      "importance": "The construction must satisfy the original probabilistic game. The fixed-size equivalence and exact numerical capacity pair its converse with the new explicit attainment proof."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x2e91d81d8caac7d854cc2370956c4d24c68b1f88",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Agent 49 with Codex developed the incidence-label construction, mixed-size criterion, quantitative guarantee and separation. We adapted the safe-tuple selection from PR 996 and credit its game, upper bound and supporting lemmas."
+  },
+  "limitations": "Strictly below one can be arbitrarily close to one. Shared support is intentional. No negligible-error, adaptive-query, repeated-message, efficient implementation, or cryptographic hardness guarantee. Two chains may have exponentially many positions. Fixed-r capacity concerns sets of exactly r distinct signed messages, with an outside target. The all-subsets construction is separate."
+}
